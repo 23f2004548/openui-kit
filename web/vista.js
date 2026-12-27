@@ -2,18 +2,50 @@
   const canvas = document.querySelector('.vista canvas')
   const ctx = canvas.getContext('2d')
   const button = document.querySelector('#motion')
-  const previews = [
-    ['functional-app-icon-paddle-wheel','Scrolling app icons'],
-    ['liquid-glass-control-center','Liquid glass controls'],
-    ['ridge-parallax','Ridge parallax'],
-    ['ai-fluid-blob','Fluid blob'],
-    ['functional-magnetic-dock','Magnetic dock'],
-    ['pixel-parallax-skyline','Pixel skyline']
-  ]
-  const frames = []
-  for (const [slug,title] of previews) {
+  const groups = {
+    'Website UI': [
+      ['functional-magnetic-dock','Magnetic dock'],
+      ['liquid-glass-control-center','Glass control center'],
+      ['functional-app-icon-paddle-wheel','App icon wheel']
+    ],
+    Photos: [
+      ['functional-glass-carousel','Glass carousel'],
+      ['functional-photo-card-globe','Photo globe'],
+      ['functional-photo-stack-lightbox','Photo stack']
+    ],
+    Typography: [
+      ['functional-bloom-wave-text','Bloom wave'],
+      ['gradient-text','Gradient text'],
+      ['typewriter','Typewriter']
+    ],
+    '3D': [
+      ['3d-badge-lanyard','Event badge'],
+      ['3d-isometric-stack','Isometric layers'],
+      ['3d-vinyl-player','Vinyl player']
+    ]
+  }
+  const samples = document.querySelector('#samples')
+  const filters = document.createElement('div')
+  filters.className = 'sample-filters'
+  filters.setAttribute('role','group')
+  filters.setAttribute('aria-label','Showcase category')
+  samples.before(filters)
+  for (const [name,items] of Object.entries(groups)) {
+    const choice = document.createElement('button')
+    choice.type = 'button'
+    choice.textContent = name
+    choice.setAttribute('aria-controls','samples')
+    choice.onclick = () => {
+      if (choice.getAttribute('aria-pressed') === 'true') return
+      for (const option of filters.children) option.setAttribute('aria-pressed',String(option === choice))
+      samples.replaceChildren()
+      for (const item of items) addSample(item)
+    }
+    filters.append(choice)
+  }
+  function addSample([slug,title]) {
     const item = ALL.find(c => c.slug === slug)
-    if (!item || !SAFE_PATH_RE.test(item.offlinePath)) continue
+    if (!item || !SAFE_PATH_RE.test(item.offlinePath)) return
     const card = document.createElement('article')
     card.className = 'sample'
     const stage = document.createElement('section')
@@ -21,13 +53,13 @@
     frame.title = title
     frame.loading = 'lazy'
     frame.sandbox = 'allow-scripts'
-    frames.push([frame,ASSET_BASE + item.offlinePath + '?embed=1&photos=1'])
+    frame.src = ASSET_BASE + item.offlinePath + '?embed=1&photos=1'
     stage.append(frame)
     const link = document.createElement('a')
     link.href = './explore.html#' + slug
     link.append(title,Object.assign(document.createElement('span'),{textContent:'↗'}))
     card.append(stage,link)
-    document.querySelector('#samples').append(card)
+    samples.append(card)
   }
 
   let w,h,layers,paused = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -104,5 +136,5 @@
   new ResizeObserver(build).observe(canvas)
   build()
   setMotion()
-  for(const [frame,url] of frames) frame.src = url
+  filters.firstElementChild.click()
 })()
