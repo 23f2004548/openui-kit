@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Model Viewer — Vue 3 (Online)</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#09090b;--surface:#0f0f12;--surface-elevated:#16161a;
+  --border:rgba(255,255,255,0.08);--border-strong:rgba(255,255,255,0.16);
+  --text:#f4f4f5;--text-muted:#a1a1aa;--text-dim:#71717a;--accent:#a7deff;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+html,body,#app{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text)}
+button,input,select{font-family:inherit}
+a{color:inherit}
+.page{max-width:1180px;margin:0 auto;padding:36px 24px 64px}
+.header{margin-bottom:24px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.badge{font-size:12px;font-weight:500;color:var(--text-muted);background:var(--surface-elevated);border:1px solid var(--border);border-radius:999px;padding:4px 10px}
+.badge--accent{color:#a7deff;border-color:rgba(167,222,255,0.25);background:rgba(55,92,168,0.16)}
+h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacing:-0.025em}
+.subtitle{margin:0;max-width:680px;color:var(--text-muted);font-size:15px;line-height:1.55}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,350px);gap:20px;align-items:start}
+.stage{
+  position:relative;min-height:500px;width:100%;
+  background:radial-gradient(circle at 50% 44%,#141419 0%,#0b0b0e 72%,#08080a 100%);
+  border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.stage__actions{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;z-index:20;pointer-events:none}
+.icon-btn{pointer-events:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--border);background:rgba(20,20,24,0.75);backdrop-filter:blur(8px);color:var(--text-muted);cursor:pointer;transition:all .15s ease}
+.icon-btn:hover{color:var(--text);border-color:var(--border-strong);background:rgba(34,34,40,0.92)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.panel__header{display:flex;align-items:center;justify-content:space-between}
+.panel__header h2{margin:0;font-size:15px;font-weight:600}
+.panel__tag{font-size:12px;color:var(--text-muted)}
+.control{display:flex;flex-direction:column;gap:7px}
+.control--inline{flex-direction:row;align-items:center;justify-content:space-between}
+.control__row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.control__label{font-size:12.5px;color:var(--text-muted);font-weight:500}
+.control__value{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+.segmented{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.segmented--3{grid-template-columns:repeat(3,1fr)}
+.seg-btn{padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text-muted);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s ease}
+.seg-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.seg-btn--active{color:var(--text);background:rgba(255,255,255,0.11);border-color:rgba(255,255,255,0.26)}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.18)}
+.swatch:hover{transform:scale(1.09)}
+.swatch--active{border-color:#fff;box-shadow:0 0 0 2px #09090b,0 0 0 4px rgba(255,255,255,0.42)}
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;background:rgba(255,255,255,0.15);outline:none;cursor:pointer}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #09090b;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer}
+.slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #09090b;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer}
+.toggle{position:relative;width:38px;height:21px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,0.08);padding:2px;cursor:pointer;transition:background .18s ease,border-color .18s ease;flex-shrink:0}
+.toggle--on{background:#f4f4f5;border-color:#f4f4f5}
+.toggle__thumb{display:block;width:15px;height:15px;border-radius:50%;background:#a1a1aa;transform:translateX(0);transition:transform .18s ease,background .18s ease}
+.toggle--on .toggle__thumb{background:#09090b;transform:translateX(17px)}
+.action-row{display:flex;gap:8px}
+.pill-btn{flex:1;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s ease}
+.pill-btn:hover{border-color:var(--border-strong);background:rgba(255,255,255,0.1)}
+.code-box{border:1px solid var(--border);border-radius:12px;background:#09090b;overflow:hidden}
+.code-box__head{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--text-dim)}
+.copy-btn{padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text-muted);font-size:11px;cursor:pointer}
+.copy-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.code-box pre{margin:0;padding:10px 12px;font-size:11.5px;line-height:1.48;color:#d4d4d8;overflow-x:auto}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:100}
+.modal-card{max-width:460px;width:100%;background:#111115;border:1px solid var(--border-strong);border-radius:18px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,0.7)}
+.modal-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.modal-card__body{padding:18px 20px}
+.modal-card__meta{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.modal-card__title{margin:0 0 6px;font-size:20px;font-weight:600}
+.modal-card__desc{margin:0 0 16px;font-size:13.5px;line-height:1.55;color:var(--text-muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.stage{min-height:420px}}
+
+.mv-root{position:relative;width:100%;height:100%;min-height:480px;cursor:grab;overflow:hidden;touch-action:none}.mv-root:active{cursor:grabbing}.mv-canvas{display:block;width:100%;height:100%}.mv-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--text-dim);pointer-events:none}</style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      
+const { createApp, computed, onBeforeUnmount, onMounted, reactive, ref, watch } = Vue;
+
+function buildGeom(kind) {
+  const V = [], E = [];
+  if (kind === 'cube') {
+    for (const x of [-1,1]) for (const y of [-1,1]) for (const z of [-1,1]) V.push([x,y,z]);
+    for (let i=0;i<8;i++) for (let j=i+1;j<8;j++) { const diff=(i^j); if(diff===1||diff===2||diff===4) E.push([i,j]); }
+  } else if (kind === 'octa') {
+    V.push([1.4,0,0],[-1.4,0,0],[0,1.4,0],[0,-1.4,0],[0,0,1.4],[0,0,-1.4]);
+    E.push([0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]);
+  } else {
+    const N = 28, M = 14, R = 1.05, r = 0.42;
+    for (let i=0;i<N;i++) {
+      const u = (i/N)*Math.PI*2;
+      for (let j=0;j<M;j++) {
+        const v = (j/M)*Math.PI*2;
+        V.push([(R+r*Math.cos(v))*Math.cos(u), r*Math.sin(v), (R+r*Math.cos(v))*Math.sin(u)]);
+        const idx = i*M+j;
+        E.push([idx, i*M+((j+1)%M)], [idx, ((i+1)%N)*M+j]);
+      }
+    }
+  }
+  return { V, E };
+}
+function createModelViewer3D(container, initial = {}) {
+  const opts = { model: 'torus', color: '#a7deff', speed: 0.8, ...initial };
+  container.className = 'mv-root';
+  const canvas = document.createElement('canvas'); canvas.className = 'mv-canvas';
+  const hint = document.createElement('div'); hint.className = 'mv-hint'; hint.textContent = 'Drag to orbit the 3D model';
+  container.innerHTML=''; container.append(canvas, hint);
+  const ctx = canvas.getContext('2d');
+  let w=0, h=0, rx=0.45, ry=0.6, drag=false, lx=0, ly=0, geom=buildGeom(opts.model), lastTs=0, rafId=null;
+  function resize(){ const r=container.getBoundingClientRect(); w=Math.max(1,r.width); h=Math.max(1,r.height); canvas.width=w; canvas.height=h; }
+  function proj(p) {
+    const cy=Math.cos(ry),sy=Math.sin(ry), cx=Math.cos(rx),sx=Math.sin(rx);
+    const x1=p[0]*cy-p[2]*sy, z1=p[0]*sy+p[2]*cy;
+    const y2=p[1]*cx-z1*sx, z2=p[1]*sx+z1*cx;
+    const sc = Math.min(w,h)*0.48 / (3.2 - z2);
+    return [w/2 + x1*sc, h/2 + y2*sc, z2];
+  }
+  function tick(ts) {
+    const dt = lastTs ? Math.min((ts-lastTs)/1000,0.05) : 0.016; lastTs=ts;
+    if (!drag) { ry += dt * 0.7 * Number(opts.speed); rx += dt * 0.25 * Number(opts.speed); }
+    ctx.clearRect(0,0,w,h);
+    const P = geom.V.map(proj);
+    ctx.strokeStyle = opts.color;
+    for (const [a,b] of geom.E) {
+      const depth = (P[a][2] + P[b][2]) * 0.5;
+      ctx.globalAlpha = Math.max(0.14, Math.min(0.95, (depth + 1.8) / 3.1));
+      ctx.lineWidth = Math.max(0.8, (depth + 2.2) * 0.65);
+      ctx.beginPath(); ctx.moveTo(P[a][0],P[a][1]); ctx.lineTo(P[b][0],P[b][1]); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; rafId = requestAnimationFrame(tick);
+  }
+  container.addEventListener('pointerdown', (e)=>{drag=true;lx=e.clientX;ly=e.clientY;});
+  window.addEventListener('pointermove', (e)=>{if(!drag)return;ry+=(e.clientX-lx)*0.012;rx+=(e.clientY-ly)*0.012;lx=e.clientX;ly=e.clientY;});
+  window.addEventListener('pointerup', ()=>{drag=false;});
+  const ro = new ResizeObserver(resize); ro.observe(container); resize(); rafId = requestAnimationFrame(tick);
+  return { update(n){const pm=opts.model;Object.assign(opts,n);if(opts.model!==pm)geom=buildGeom(opts.model);}, replay(){rx=0.45;ry=0.6;}, destroy(){cancelAnimationFrame(rafId);ro.disconnect();} };
+}
+
+const Comp = {
+  name: "ModelViewer3D",
+  props: { config: { type: Object, required: true } },
+  setup(props, { expose }) {
+    const elRef = ref(null);
+    let inst = null;
+    onMounted(() => { if (elRef.value) inst = createModelViewer3D(elRef.value, props.config); });
+    watch(() => props.config, (v) => { if (inst) inst.update(v); }, { deep: true });
+    onBeforeUnmount(() => { if (inst) inst.destroy(); });
+    expose({ replay: () => inst && inst.replay() });
+    return { elRef };
+  },
+  template: '<div ref="elRef" style="width:100%;height:100%;"></div>',
+};
+
+createApp({
+  components: { DemoComp: Comp },
+  setup() {
+    const state = reactive({"model":"torus","color":"#a7deff","speed":0.8});
+    const controls = [{"key":"model","type":"segmented","label":"Geometry","options":[{"label":"Torus","value":"torus"},{"label":"Cube","value":"cube"},{"label":"Octahedron","value":"octa"}]},{"key":"speed","type":"range","label":"Auto spin","min":0,"max":2.5,"step":0.1,"unit":"×"},{"key":"color","type":"swatches","label":"Wire tint","options":[{"label":"Ice","value":"#a7deff","bg":"#a7deff"},{"label":"Mint","value":"#6ee7b7","bg":"#6ee7b7"},{"label":"Violet","value":"#c084fc","bg":"#c084fc"},{"label":"Amber","value":"#fde68a","bg":"#fde68a"}]}];
+    const compRef = ref(null);
+    const stageRef = ref(null);
+    const copied = ref(false);
+    const fmtVal = (c) => {
+      const v = state[c.key];
+      if (c.pct) return Math.round(v * 100) + '%';
+      if (typeof v === 'number') return (Number.isInteger(c.step) ? v : Number(v).toFixed(2)) + (c.unit || '');
+      return String(v);
+    };
+    const snippet = computed(() => ['<ModelViewer3D', ...Object.entries(state).map(([k, v]) => '  :' + k + '="' + (typeof v === 'string' ? "'" + v + "'" : v) + '"'), '/>'].join('\n'));
+    function replay() { if (compRef.value) compRef.value.replay(); }
+    async function toggleFullscreen() { try { if (document.fullscreenElement) await document.exitFullscreen(); else if (stageRef.value) await stageRef.value.requestFullscreen(); } catch {} }
+    async function copySnippet() { try { await navigator.clipboard.writeText(snippet.value); copied.value = true; setTimeout(() => (copied.value = false), 1400); } catch {} }
+    return { state, controls, compRef, stageRef, copied, fmtVal, snippet, replay, toggleFullscreen, copySnippet };
+  },
+  template: `
+    <main class="page">
+      <header class="header">
+        <div class="badges"><span class="badge">Vue 3 CDN</span><span class="badge">3D Elements</span><span class="badge badge--accent">3D Model Viewer</span></div>
+        <h1>3D Model Viewer</h1>
+        <p class="subtitle">Drag to orbit interactive 3D geometric models — cube, octahedron, or torus knot — with glowing depth-shaded edges.</p>
+      </header>
+      <section class="layout">
+        <div ref="stageRef" class="stage">
+          <div class="stage__actions">
+            <button type="button" class="icon-btn" title="Fullscreen" aria-label="Toggle fullscreen" @click="toggleFullscreen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+            <button type="button" class="icon-btn" title="Replay" aria-label="Replay preview" @click="replay"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+          </div>
+          <DemoComp ref="compRef" :config="state" />
+        </div>
+        <aside class="panel">
+          <div class="panel__header"><h2>Customize</h2><span class="panel__tag">Online (Vue 3)</span></div>
+          <div v-for="c in controls" :key="c.key" class="control" :class="{ 'control--inline': c.type === 'toggle' }">
+            <template v-if="c.type === 'range'">
+              <div class="control__row"><label class="control__label">{{ c.label }}</label><span class="control__value">{{ fmtVal(c) }}</span></div>
+              <input type="range" class="slider" :min="c.min" :max="c.max" :step="c.step" v-model.number="state[c.key]" />
+            </template>
+            <template v-else-if="c.type === 'toggle'">
+              <label class="control__label">{{ c.label }}</label>
+              <button type="button" role="switch" :aria-checked="state[c.key]" class="toggle" :class="{ 'toggle--on': state[c.key] }" @click="state[c.key] = !state[c.key]"><span class="toggle__thumb"></span></button>
+            </template>
+            <template v-else-if="c.type === 'segmented'">
+              <label class="control__label">{{ c.label }}</label>
+              <div class="segmented" :class="{ 'segmented--3': c.options.length === 3 }">
+                <button v-for="o in c.options" :key="String(o.value)" type="button" class="seg-btn" :class="{ 'seg-btn--active': state[c.key] === o.value }" @click="state[c.key] = o.value">{{ o.label }}</button>
+              </div>
+            </template>
+            <template v-else-if="c.type === 'swatches'">
+              <label class="control__label">{{ c.label }}</label>
+              <div class="swatches">
+                <button v-for="o in c.options" :key="o.value" type="button" class="swatch" :class="{ 'swatch--active': state[c.key] === o.value }" :title="o.label" :style="{ background: o.bg }" @click="state[c.key] = o.value"></button>
+              </div>
+            </template>
+          </div>
+          <div class="code-box">
+            <div class="code-box__head"><span>Vue Usage</span><button type="button" class="copy-btn" @click="copySnippet">{{ copied ? 'Copied' : 'Copy' }}</button></div>
+            <pre><code>{{ snippet }}</code></pre>
+          </div>
+        </aside>
+      </section>
+    </main>
+  `,
+}).mount('#app');
+
+    </script>
+  </body>
+</html>

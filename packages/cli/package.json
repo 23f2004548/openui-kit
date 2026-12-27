@@ -1,0 +1,13 @@
+{
+  "name": "openui-kit-cli",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI to browse and install OpenUI Kit components with npm, pnpm, yarn, or bun.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "openui": "./bin/openui.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

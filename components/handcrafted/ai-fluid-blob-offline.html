@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Fluid Blob — Offline (Zero Dependencies)</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        color-scheme: dark;
+        --bg: #09090b;
+        --surface: #0f0f12;
+        --surface-elevated: #16161a;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.14);
+        --text: #f4f4f5;
+        --text-muted: #a1a1aa;
+        --text-dim: #71717a;
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      .page {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 40px 24px 64px;
+      }
+
+      .header {
+        margin-bottom: 28px;
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .badge {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 4px 10px;
+      }
+
+      .badge--accent {
+        color: #a7deff;
+        border-color: rgba(167, 222, 255, 0.25);
+        background: rgba(55, 92, 168, 0.16);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(28px, 4vw, 40px);
+        font-weight: 600;
+        letter-spacing: -0.025em;
+      }
+
+      .subtitle {
+        margin: 0;
+        max-width: 640px;
+        color: var(--text-muted);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(300px, 360px);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .stage {
+        position: relative;
+        aspect-ratio: 1 / 0.88;
+        min-height: 440px;
+        width: 100%;
+        background: radial-gradient(circle at 50% 48%, #15151a 0%, #0d0d10 70%, #09090b 100%);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      .ai-fluid-blob {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        user-select: none;
+        touch-action: none;
+      }
+
+      .ai-fluid-blob__canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .stage__actions {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        right: 16px;
+        display: flex;
+        justify-content: space-between;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .icon-btn {
+        pointer-events: auto;
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(20, 20, 24, 0.72);
+        backdrop-filter: blur(8px);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+        background: rgba(32, 32, 38, 0.88);
+      }
+
+      .stage__caption {
+        position: absolute;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(12, 12, 15, 0.7);
+        backdrop-filter: blur(10px);
+        font-size: 12.5px;
+        white-space: nowrap;
+        z-index: 2;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        box-shadow: 0 0 8px currentColor;
+      }
+
+      .sep {
+        color: var(--text-dim);
+      }
+
+      .muted {
+        color: var(--text-muted);
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .panel__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .panel__header h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .panel__tag {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .control {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .control--inline {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .control__row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .control__label {
+        font-size: 13px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .control__value {
+        font-size: 12.5px;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .segmented {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+
+      .seg-btn {
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-elevated);
+        color: var(--text-muted);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .seg-btn:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+
+      .seg-btn--active {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .swatches {
+        display: flex;
+        gap: 10px;
+      }
+
+      .swatch {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+      }
+
+      .swatch:hover {
+        transform: scale(1.08);
+      }
+
+      .swatch--active {
+        border-color: #fff;
+        box-shadow: 0 0 0 2px #09090b, 0 0 0 4px rgba(255, 255, 255, 0.4);
+      }
+
+      .slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        outline: none;
+        cursor: pointer;
+      }
+
+      .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 2px solid #09090b;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        cursor: pointer;
+      }
+
+      .slider::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 2px solid #09090b;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        cursor: pointer;
+      }
+
+      .toggle {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.08);
+        padding: 2px;
+        cursor: pointer;
+        transition: background 0.18s ease, border-color 0.18s ease;
+      }
+
+      .toggle--on {
+        background: #f4f4f5;
+        border-color: #f4f4f5;
+      }
+
+      .toggle__thumb {
+        display: block;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #a1a1aa;
+        transform: translateX(0);
+        transition: transform 0.18s ease, background 0.18s ease;
+      }
+
+      .toggle--on .toggle__thumb {
+        background: #09090b;
+        transform: translateX(18px);
+      }
+
+      .code-box {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #09090b;
+        overflow: hidden;
+      }
+
+      .code-box__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--text-dim);
+      }
+
+      .copy-btn {
+        padding: 3px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface-elevated);
+        color: var(--text-muted);
+        font-size: 11.5px;
+        cursor: pointer;
+      }
+
+      .copy-btn:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+
+      .code-box pre {
+        margin: 0;
+        padding: 12px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #d4d4d8;
+        overflow-x: auto;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      @media (max-width: 860px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .stage {
+          min-height: 360px;
+          aspect-ratio: 1 / 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <div class="badges">
+          <span class="badge">100% Offline</span>
+          <span class="badge">Zero Dependencies</span>
+          <span class="badge badge--accent">WebGL Shader</span>
+        </div>
+        <h1>AI Fluid Blob</h1>
+        <p class="subtitle">
+          Voice assistant state indicator inside a circular glassy liquid surface with smooth
+          state transitions, Fresnel rim lighting, and interactive pointer steering.
+        </p>
+      </header>
+
+      <section class="layout">
+        <div id="stage" class="stage">
+          <div class="stage__actions">
+            <button id="btn-fullscreen" type="button" class="icon-btn" title="Fullscreen" aria-label="Toggle fullscreen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+                <path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+              </svg>
+            </button>
+            <button id="btn-replay" type="button" class="icon-btn" title="Replay preview" aria-label="Replay preview">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="blob-mount" class="ai-fluid-blob"></div>
+
+          <div class="stage__caption">
+            <span id="caption-dot" class="dot"></span>
+            <span id="caption-label">Speaking</span>
+            <span class="sep">&middot;</span>
+            <span id="caption-desc" class="muted">Energetic caustic wave crests</span>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel__header">
+            <h2>Customize</h2>
+            <span id="palette-tag" class="panel__tag">Aurora</span>
+          </div>
+
+          <div class="control">
+            <label class="control__label">State</label>
+            <div id="state-group" class="segmented" role="radiogroup" aria-label="Assistant state"></div>
+          </div>
+
+          <div class="control">
+            <label class="control__label">Palette</label>
+            <div id="palette-group" class="swatches" role="radiogroup" aria-label="Color palette"></div>
+          </div>
+
+          <div class="control">
+            <div class="control__row">
+              <label for="ctrl-size" class="control__label">Size</label>
+              <span id="val-size" class="control__value">72%</span>
+            </div>
+            <input id="ctrl-size" type="range" min="0.2" max="0.95" step="0.01" value="0.72" class="slider" />
+          </div>
+
+          <div class="control">
+            <div class="control__row">
+              <label for="ctrl-glow" class="control__label">Glow</label>
+              <span id="val-glow" class="control__value">1.00</span>
+            </div>
+            <input id="ctrl-glow" type="range" min="0" max="2" step="0.05" value="1" class="slider" />
+          </div>
+
+          <div class="control">
+            <div class="control__row">
+              <label for="ctrl-speed" class="control__label">Speed</label>
+              <span id="val-speed" class="control__value">1.00x</span>
+            </div>
+            <input id="ctrl-speed" type="range" min="0" max="2.5" step="0.05" value="1" class="slider" />
+          </div>
+
+          <div class="control control--inline">
+            <label for="ctrl-pointer" class="control__label">Follow pointer</label>
+            <button id="ctrl-pointer" type="button" role="switch" aria-checked="true" class="toggle toggle--on">
+              <span class="toggle__thumb"></span>
+            </button>
+          </div>
+
+          <div id="sim-row" class="control control--inline">
+            <label for="ctrl-sim" class="control__label">Simulate audio</label>
+            <button id="ctrl-sim" type="button" role="switch" aria-checked="true" class="toggle toggle--on">
+              <span class="toggle__thumb"></span>
+            </button>
+          </div>
+
+          <div id="level-row" class="control hidden">
+            <div class="control__row">
+              <label for="ctrl-level" class="control__label">Audio level</label>
+              <span id="val-level" class="control__value">50%</span>
+            </div>
+            <input id="ctrl-level" type="range" min="0" max="1" step="0.01" value="0.5" class="slider" />
+          </div>
+
+          <div class="code-box">
+            <div class="code-box__head">
+              <span>JS API Usage</span>
+              <button id="btn-copy" type="button" class="copy-btn">Copy</button>
+            </div>
+            <pre><code id="snippet"></code></pre>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const PALETTES = [
+        {
+          id: 'graphite',
+          label: 'Graphite',
+          colors: ['#0c0c0f', '#52525b', '#e4e4e7'],
+          swatch: 'linear-gradient(135deg, rgb(24, 24, 27), rgb(161, 161, 170))',
+        },
+        {
+          id: 'pearl',
+          label: 'Pearl',
+          colors: ['#27272a', '#a1a1aa', '#f8fafc'],
+          swatch: 'linear-gradient(135deg, rgb(212, 212, 216), rgb(255, 255, 255))',
+        },
+        {
+          id: 'aurora',
+          label: 'Aurora',
+          colors: ['#070b18', '#2f5299', '#a7deff'],
+          swatch: 'linear-gradient(135deg, rgb(55, 92, 168), rgb(167, 222, 255))',
+        },
+        {
+          id: 'ember',
+          label: 'Ember',
+          colors: ['#1a0603', '#9a3412', '#fde68a'],
+          swatch: 'linear-gradient(135deg, rgb(154, 52, 18), rgb(253, 230, 138))',
+        },
+        {
+          id: 'lagoon',
+          label: 'Lagoon',
+          colors: ['#021514', '#0f766e', '#a7f3d0'],
+          swatch: 'linear-gradient(135deg, rgb(15, 118, 110), rgb(167, 243, 208))',
+        },
+      ]
+
+      const STATES = [
+        { id: 'idle', label: 'Idle', desc: 'Calm drifting liquid folds' },
+        { id: 'listening', label: 'Listening', desc: 'Audio-reactive equatorial waveform' },
+        { id: 'thinking', label: 'Thinking', desc: 'Inward swirling vortex stream' },
+        { id: 'speaking', label: 'Speaking', desc: 'Energetic caustic wave crests' },
+      ]
+
+      const VERTEX_SHADER = `
+        attribute vec2 aPosition;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPosition * 0.5 + 0.5;
+          gl_Position = vec4(aPosition, 0.0, 1.0);
+        }
+      `
+
+      const FRAGMENT_SHADER = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+        #else
+        precision mediump float;
+        #endif
+
+        varying vec2 vUv;
+
+        uniform vec2 uResolution;
+        uniform float uTime;
+        uniform float uSize;
+        uniform float uGlow;
+        uniform float uLevel;
+        uniform vec4 uState;
+        uniform vec2 uPointer;
+        uniform vec3 uShadow;
+        uniform vec3 uLiquid;
+        uniform vec3 uHighlight;
+
+        const float PI = 3.14159265359;
+
+        mat2 rot2(float a) {
+          float c = cos(a);
+          float s = sin(a);
+          return mat2(c, -s, s, c);
+        }
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        vec3 srgbToLinear(vec3 c) {
+          return pow(max(c, vec3(0.0)), vec3(2.2));
+        }
+
+        vec3 linearToSrgb(vec3 c) {
+          return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2));
+        }
+
+        vec3 acesToneMap(vec3 x) {
+          const float a = 2.51;
+          const float b = 0.03;
+          const float c = 2.43;
+          const float d = 0.59;
+          const float e = 0.14;
+          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+        }
+
+        vec2 evalGlassFold(vec2 p, float angle, float shift, float phase, float freq, float amp, float sharp, float softFalloff) {
+          vec2 rp = rot2(angle) * p;
+          float curve = sin(rp.x * freq + phase) * amp
+                      + cos(rp.x * (freq * 0.58) - phase * 0.52 + 0.9) * (amp * 0.55)
+                      + shift;
+          float d = rp.y - curve;
+          float sideShade = smoothstep(-0.025, 0.02, d) * exp(-max(d, 0.0) * softFalloff);
+          float crest = exp(-abs(d) * sharp);
+          float softGlow = exp(-abs(d) * (sharp * 0.24));
+          return vec2(sideShade, crest * 0.95 + softGlow * 0.26);
+        }
+
+        void main() {
+          vec2 res = max(uResolution, vec2(1.0));
+          float minDim = min(res.x, res.y);
+          vec2 centered = (gl_FragCoord.xy - 0.5 * res) / (0.5 * minDim);
+          float px = 2.0 / minDim;
+
+          float radius = clamp(uSize, 0.2, 0.95);
+          vec2 q = centered / radius;
+          float r2 = dot(q, q);
+          float r = sqrt(max(r2, 0.0));
+
+          float wIdle = uState.x;
+          float wListen = uState.y;
+          float wThink = uState.z;
+          float wSpeak = uState.w;
+
+          float t = uTime;
+          float lvl = clamp(uLevel, 0.0, 1.0);
+
+          vec3 cShadow = srgbToLinear(uShadow);
+          vec3 cLiquid = srgbToLinear(uLiquid);
+          vec3 cHighlight = srgbToLinear(uHighlight);
+
+          float glowBreath = 1.0 + 0.07 * sin(t * 1.1) + (wSpeak * 0.22 + wListen * 0.14) * lvl;
+          float glowAng = atan(q.y, q.x);
+          float glowMod = 0.85 + 0.15 * sin(glowAng * 2.0 - t * 0.4 + 0.7);
+          float distOut = max(r - 0.96, 0.0);
+          float outerHalo = exp(-distOut * 4.2) * 0.14 + exp(-distOut * 1.7) * 0.045;
+          vec3 haloLin = mix(cLiquid, cHighlight, 0.48) * outerHalo * glowBreath * glowMod * uGlow;
+
+          float aa = max(px / radius * 1.5, 0.002);
+          float sphereMask = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
+
+          float nz = sqrt(max(0.0, 1.0 - min(r2, 1.0)));
+          vec3 N = normalize(vec3(q, nz + 1e-4));
+
+          vec2 ptr = uPointer * (0.22 * (1.0 - 0.4 * r2));
+          vec2 uv = q * (1.0 - 0.17 * r2) - ptr * 0.5;
+
+          float warpAmp = 0.08 + 0.06 * wSpeak * (0.4 + lvl) - 0.02 * wListen;
+          vec2 flow = uv + vec2(
+            sin(uv.y * 1.85 + t * 0.36 + uPointer.x * 1.1),
+            cos(uv.x * 1.75 - t * 0.32 + uPointer.y * 1.1)
+          ) * warpAmp;
+
+          vec3 keyDir = normalize(vec3(-0.38, 0.56, 0.74));
+          float domeLight = pow(max(dot(N, keyDir), 0.0), 2.4);
+          vec3 fluidLin = cShadow * 0.65 + cLiquid * (0.045 * domeLight);
+
+          float foldAmp = 1.0 + wSpeak * (0.38 + 0.42 * lvl) - wListen * 0.28;
+          float foldSpeed = mix(0.42, 0.92, wSpeak) + wIdle * -0.1;
+          float sharp = mix(34.0, 44.0, wSpeak) + wIdle * -4.0;
+          float intensity = wIdle * 0.72 + wListen * 0.38 + wThink * 0.48 + wSpeak * (1.02 + 0.48 * lvl);
+
+          vec2 f1 = evalGlassFold(flow, -0.78 + 0.12 * sin(t * 0.24), -0.04, t * foldSpeed * 0.8 + 0.5, 1.55, 0.30 * foldAmp, sharp, 2.35);
+          vec2 f2 = evalGlassFold(flow, 0.62 - 0.14 * cos(t * 0.21), 0.08, -t * foldSpeed * 0.72 + 2.2, 1.4, 0.28 * foldAmp, sharp * 1.05, 2.65);
+          vec2 f3 = evalGlassFold(flow, -1.92 + 0.1 * sin(t * 0.18 + 1.0), -0.18, t * foldSpeed * 0.95 - 0.9, 1.9, 0.22 * foldAmp, sharp * 1.2, 3.1);
+          vec2 f4 = evalGlassFold(flow, 1.48 + 0.12 * cos(t * 0.16), 0.16, t * foldSpeed * 0.6 + 3.4, 1.25, 0.25 * foldAmp, sharp * 0.95, 2.8);
+
+          vec2 disp = normalize(vec2(0.75, 0.66) + uPointer * 0.3) * (0.008 + 0.006 * wSpeak * lvl);
+          float rDisp = evalGlassFold(flow + disp, -0.78 + 0.12 * sin(t * 0.24), -0.04, t * foldSpeed * 0.8 + 0.5, 1.55, 0.30 * foldAmp, sharp, 2.35).y
+                      + evalGlassFold(flow + disp, 0.62 - 0.14 * cos(t * 0.21), 0.08, -t * foldSpeed * 0.72 + 2.2, 1.4, 0.28 * foldAmp, sharp * 1.05, 2.65).y;
+          float bDisp = evalGlassFold(flow - disp, -0.78 + 0.12 * sin(t * 0.24), -0.04, t * foldSpeed * 0.8 + 0.5, 1.55, 0.30 * foldAmp, sharp, 2.35).y
+                      + evalGlassFold(flow - disp, 0.62 - 0.14 * cos(t * 0.21), 0.08, -t * foldSpeed * 0.72 + 2.2, 1.4, 0.28 * foldAmp, sharp * 1.05, 2.65).y;
+
+          float glassBody = clamp(f1.x * 0.55 + f2.x * 0.48 + f3.x * 0.36 + f4.x * 0.28, 0.0, 1.2);
+          float pocketMask = smoothstep(0.0, 0.85, glassBody);
+          fluidLin = mix(fluidLin, mix(cShadow, cLiquid, 0.85) * (0.38 + 0.62 * nz), pocketMask * 0.88);
+          float overlap = f1.x * f2.x * 0.65 + f2.x * f3.x * 0.4;
+          fluidLin += mix(cLiquid, cHighlight, 0.2) * overlap * (0.28 + 0.22 * wSpeak * lvl);
+
+          float ridgeSum = f1.y * 0.65 + f2.y * 0.6 + f3.y * 0.42 + f4.y * 0.3;
+          float base12 = max(f1.y + f2.y, 1e-4);
+          float rShift = clamp((rDisp - (f1.y + f2.y)) / (base12 + 0.35), -0.35, 0.35);
+          float bShift = clamp((bDisp - (f1.y + f2.y)) / (base12 + 0.35), -0.35, 0.35);
+          float satHint = length(cHighlight - vec3(dot(cHighlight, vec3(0.3333))));
+          float dispStrength = 0.45 + 0.4 * satHint;
+          vec3 prismMod = vec3(1.0 + rShift * dispStrength, 1.0, 1.0 + bShift * dispStrength);
+          vec3 causticLin = mix(cLiquid, cHighlight, 0.78) * ridgeSum * prismMod;
+          fluidLin += causticLin * intensity * (0.48 + 0.28 * (1.0 - r * 0.35));
+
+          if (wSpeak > 0.005) {
+            vec2 sp = rot2(-0.55 + 0.1 * sin(t * 0.48)) * flow;
+            float wave1 = sin(sp.x * 2.4 - t * 2.2) * (0.14 + 0.16 * lvl) + cos(sp.x * 1.3 + t * 1.1) * 0.16;
+            float d1 = sp.y - wave1;
+            float spSheen = smoothstep(-0.02, 0.03, d1) * exp(-max(d1, 0.0) * 3.8) * 0.28;
+            float spEdge = exp(-abs(d1) * 36.0) * (0.48 + 0.38 * lvl) + exp(-abs(d1) * 9.0) * 0.12;
+            float spMask = smoothstep(0.98, 0.25, r);
+            fluidLin += (cLiquid * spSheen + mix(cLiquid, cHighlight, 0.8) * spEdge) * spMask * wSpeak * 0.68;
+          }
+
+          if (wThink > 0.005) {
+            float vr = length(uv);
+            float ang = atan(uv.y, uv.x);
+            float spiralCoord = ang + 3.6 * log(max(vr, 0.045)) - t * 1.85;
+            float s1 = 0.5 + 0.5 * sin(spiralCoord * 2.0);
+            float s2 = 0.5 + 0.5 * sin(spiralCoord * 2.0 + PI);
+
+            float armBody = pow(s1, 2.8) * 0.45 + pow(s2, 3.2) * 0.34;
+            float armCrest = pow(s1, 18.0) * 0.95 + pow(s2, 20.0) * 0.62;
+
+            float twist = 2.9 / (vr + 0.4) - t * 1.3;
+            vec2 sv = rot2(twist) * uv;
+            float sCurve = exp(-abs(sv.y - sin(sv.x * 2.8) * 0.16) * 20.0) * 0.42;
+
+            float radialFade = smoothstep(0.99, 0.16, vr) * smoothstep(0.015, 0.15, vr);
+            float coreGlow = exp(-vr * 4.2) * (0.45 + 0.25 * sin(t * 2.4));
+
+            vec3 vortexLin = mix(cShadow, cLiquid, 0.85) * armBody * smoothstep(1.0, 0.1, vr);
+            vortexLin += mix(cLiquid, cHighlight, 0.85) * (armCrest + sCurve) * radialFade;
+            vortexLin += cHighlight * coreGlow * 0.42;
+
+            fluidLin = mix(fluidLin, cShadow * 0.45 + vortexLin, wThink * 0.9);
+          }
+
+          if (wListen > 0.005) {
+            vec2 wp = rot2(uPointer.y * 0.06) * q;
+            float edgeTaper = smoothstep(0.94, 0.16, abs(wp.x));
+            edgeTaper = edgeTaper * edgeTaper * (3.0 - 2.0 * edgeTaper);
+
+            float amp = (0.04 + 0.24 * lvl) * edgeTaper;
+            float wy1 = sin(wp.x * 6.4 - t * 4.1) * amp
+                      + sin(wp.x * 12.8 + t * 5.8) * amp * 0.34
+                      + sin(wp.x * 3.1 - t * 2.0) * amp * 0.24;
+            float wy2 = sin(wp.x * 5.1 + t * 3.3 + 1.1) * amp * 0.68
+                      - sin(wp.x * 10.2 - t * 4.8) * amp * 0.2;
+            float wy3 = cos(wp.x * 3.9 - t * 2.5) * amp * 0.42;
+
+            float d1 = abs(wp.y - wy1);
+            float d2 = abs(wp.y - wy2);
+            float d3 = abs(wp.y - wy3);
+
+            float l1 = exp(-d1 * 56.0) * 1.15 + exp(-d1 * 12.0) * 0.28;
+            float l2 = exp(-d2 * 40.0) * 0.52 + exp(-d2 * 10.0) * 0.16;
+            float l3 = exp(-d3 * 30.0) * 0.26;
+            float eqHalo = exp(-abs(wp.y) * 5.8) * edgeTaper * (0.14 + 0.2 * lvl);
+
+            vec3 waveLin = mix(cLiquid, cHighlight, 0.85) * (l1 + l2 + l3) * edgeTaper
+                         + cLiquid * eqHalo
+                         + cHighlight * exp(-d1 * 88.0) * edgeTaper * (0.45 + 0.4 * lvl);
+
+            fluidLin = mix(fluidLin, fluidLin * 0.52 + waveLin, wListen);
+          }
+
+          float innerGlass = smoothstep(0.72, 0.94, r) * (1.0 - smoothstep(0.94, 1.0, r));
+          fluidLin *= mix(1.0, 0.68, innerGlass * 0.72);
+
+          float rimSoft = pow(1.0 - nz, 3.6);
+          float rimSharp = pow(1.0 - nz, 8.2);
+          float keyRim = 0.42 + 0.58 * max(dot(normalize(vec2(-0.5, 0.78)), normalize(q + 1e-4)), 0.0);
+          float bounceRim = 0.28 * max(dot(normalize(vec2(0.72, -0.52)), normalize(q + 1e-4)), 0.0);
+          float rimWeight = keyRim + bounceRim;
+
+          vec3 rimLin = mix(cLiquid, cHighlight, 0.72);
+          fluidLin += rimLin * (rimSoft * 0.22 + rimSharp * 0.44) * rimWeight;
+
+          vec2 specPos = q - vec2(-0.28, 0.42);
+          float domeSpec = exp(-dot(specPos, specPos) * 7.2) * 0.085;
+          fluidLin += mix(cLiquid, cHighlight, 0.65) * domeSpec;
+
+          float edgeHairline = smoothstep(0.955, 0.99, r) * (1.0 - smoothstep(0.992, 1.005, r));
+          fluidLin += cHighlight * edgeHairline * 0.22 * rimWeight;
+
+          vec3 outLin = haloLin * (1.0 - sphereMask * 0.88) + fluidLin * sphereMask;
+          vec3 mapped = linearToSrgb(acesToneMap(outLin * 1.18));
+
+          float haloLum = max(haloLin.r, max(haloLin.g, haloLin.b));
+          float alpha = clamp(sphereMask + sqrt(max(haloLum, 0.0)) * 0.88, 0.0, 1.0);
+
+          float dither = (hash21(gl_FragCoord.xy + fract(t) * 19.0) - 0.5) / 255.0;
+          gl_FragColor = vec4(clamp(mapped + dither, 0.0, 1.0), alpha);
+        }
+      `
+
+      function parseHexToRgb(hex) {
+        let cleaned = String(hex).trim().replace(/^#/, '')
+        if (cleaned.length === 3) {
+          cleaned = cleaned
+            .split('')
+            .map((ch) => ch + ch)
+            .join('')
+        }
+        if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) return [0.5, 0.5, 0.5]
+        const n = parseInt(cleaned, 16)
+        return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+      }
+
+      function stateToWeights(state) {
+        if (state === 'listening') return [0, 1, 0, 0]
+        if (state === 'thinking') return [0, 0, 1, 0]
+        if (state === 'speaking') return [0, 0, 0, 1]
+        return [1, 0, 0, 0]
+      }
+
+      function simulateVoiceLevel(t, speaking) {
+        if (speaking) {
+          const phrase = 0.5 + 0.5 * Math.sin(t * 1.15)
+          const syllable =
+            0.5 +
+            0.3 * Math.sin(t * 6.4 + 0.6) +
+            0.16 * Math.sin(t * 11.3 + 1.9) +
+            0.1 * Math.cos(t * 3.7)
+          const pause = Math.max(0, Math.min(1, phrase * 1.35 - 0.1))
+          return Math.max(0.08, Math.min(1, syllable * (0.45 + 0.55 * pause)))
+        }
+        const ambient =
+          0.42 +
+          0.28 * Math.sin(t * 3.1) +
+          0.18 * Math.sin(t * 7.2 + 0.9) +
+          0.08 * Math.cos(t * 13.0)
+        return Math.max(0.12, Math.min(0.95, ambient))
+      }
+
+      /**
+       * Reusable standalone WebGL AI Fluid Blob component (zero dependencies).
+       * Usage: const blob = createAiFluidBlob(el, { state: 'speaking', colors: [...] })
+       *        blob.update({ state: 'thinking' })
+       *        blob.replay()
+       *        blob.destroy()
+       */
+      function createAiFluidBlob(container, initialOptions = {}) {
+        const opts = {
+          state: 'idle',
+          level: undefined,
+          colors: ['#0c0c0f', '#52525b', '#e4e4e7'],
+          size: 0.62,
+          glow: 1,
+          speed: 1,
+          interactive: true,
+          label: undefined,
+          ...initialOptions,
+        }
+
+        const canvas = document.createElement('canvas')
+        canvas.className = 'ai-fluid-blob__canvas'
+        container.innerHTML = ''
+        container.appendChild(canvas)
+        container.setAttribute('role', 'img')
+
+        function applyAria() {
+          if (opts.label) {
+            container.setAttribute('aria-label', opts.label)
+            container.removeAttribute('aria-hidden')
+          } else {
+            container.removeAttribute('aria-label')
+            container.setAttribute('aria-hidden', 'true')
+          }
+        }
+        applyAria()
+
+        let gl = null
+        let program = null
+        let buffer = null
+        let ctx2d = null
+        let rafId = null
+        let u = {}
+
+        const reducedMotionQuery = window.matchMedia
+          ? window.matchMedia('(prefers-reduced-motion: reduce)')
+          : null
+        let prefersReducedMotion = reducedMotionQuery ? reducedMotionQuery.matches : false
+
+        let lastTimestamp = 0
+        let elapsed = 0
+        let curWeights = stateToWeights(opts.state)
+        let curLevel = 0.35
+        let curPointer = [0, 0]
+        let targetPointer = [0, 0]
+        let curShadow = parseHexToRgb(opts.colors[0])
+        let curLiquid = parseHexToRgb(opts.colors[1])
+        let curHighlight = parseHexToRgb(opts.colors[2])
+        let widthPx = 0
+        let heightPx = 0
+
+        function compile(context, type, src) {
+          const shader = context.createShader(type)
+          if (!shader) return null
+          context.shaderSource(shader, src)
+          context.compileShader(shader)
+          if (!context.getShaderParameter(shader, context.COMPILE_STATUS)) {
+            console.warn('[AiFluidBlob]', context.getShaderInfoLog(shader))
+            context.deleteShader(shader)
+            return null
+          }
+          return shader
+        }
+
+        function initWebGL() {
+          const context = canvas.getContext('webgl', {
+            alpha: true,
+            antialias: true,
+            premultipliedAlpha: false,
+            powerPreference: 'high-performance',
+          })
+          if (!context) return false
+          const vs = compile(context, context.VERTEX_SHADER, VERTEX_SHADER)
+          const fs = compile(context, context.FRAGMENT_SHADER, FRAGMENT_SHADER)
+          if (!vs || !fs) return false
+          const prog = context.createProgram()
+          if (!prog) return false
+          context.attachShader(prog, vs)
+          context.attachShader(prog, fs)
+          context.linkProgram(prog)
+          context.deleteShader(vs)
+          context.deleteShader(fs)
+          if (!context.getProgramParameter(prog, context.LINK_STATUS)) {
+            console.warn('[AiFluidBlob]', context.getProgramInfoLog(prog))
+            context.deleteProgram(prog)
+            return false
+          }
+          const buf = context.createBuffer()
+          context.bindBuffer(context.ARRAY_BUFFER, buf)
+          context.bufferData(
+            context.ARRAY_BUFFER,
+            new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+            context.STATIC_DRAW,
+          )
+          const loc = context.getAttribLocation(prog, 'aPosition')
+          context.enableVertexAttribArray(loc)
+          context.vertexAttribPointer(loc, 2, context.FLOAT, false, 0, 0)
+
+          gl = context
+          program = prog
+          buffer = buf
+          u = {}
+          for (const name of [
+            'uResolution',
+            'uTime',
+            'uSize',
+            'uGlow',
+            'uLevel',
+            'uState',
+            'uPointer',
+            'uShadow',
+            'uLiquid',
+            'uHighlight',
+          ]) {
+            u[name] = context.getUniformLocation(prog, name)
+          }
+          return true
+        }
+
+        function getSize() {
+          return Math.min(0.95, Math.max(0.2, Number(opts.size) || 0.62))
+        }
+        function getGlow() {
+          return Math.min(2, Math.max(0, opts.glow === undefined ? 1 : Number(opts.glow)))
+        }
+        function getSpeed() {
+          return Math.max(0, opts.speed === undefined ? 1 : Number(opts.speed))
+        }
+
+        function resizeCanvas() {
+          const rect = container.getBoundingClientRect()
+          const dpr = Math.min(window.devicePixelRatio || 1, 2)
+          const w = Math.max(1, Math.round(rect.width * dpr))
+          const h = Math.max(1, Math.round(rect.height * dpr))
+          if (w !== widthPx || h !== heightPx) {
+            widthPx = w
+            heightPx = h
+            canvas.width = w
+            canvas.height = h
+            if (gl) gl.viewport(0, 0, w, h)
+          }
+        }
+
+        function stepState(dt, instant = false) {
+          const targetW = stateToWeights(opts.state)
+          const tShadow = parseHexToRgb(opts.colors[0])
+          const tLiquid = parseHexToRgb(opts.colors[1])
+          const tHigh = parseHexToRgb(opts.colors[2])
+          const isListen = opts.state === 'listening'
+          const isSpeak = opts.state === 'speaking'
+          const targetLevel =
+            typeof opts.level === 'number'
+              ? Math.max(0, Math.min(1, opts.level))
+              : isListen || isSpeak
+                ? simulateVoiceLevel(elapsed, isSpeak)
+                : 0.15
+
+          const k = instant ? 1 : 1 - Math.exp(-dt * 7.5)
+          const kC = instant ? 1 : 1 - Math.exp(-dt * 6.0)
+          const kP = instant ? 1 : 1 - Math.exp(-dt * 8.0)
+
+          for (let i = 0; i < 4; i++) curWeights[i] += (targetW[i] - curWeights[i]) * k
+          for (let i = 0; i < 3; i++) {
+            curShadow[i] += (tShadow[i] - curShadow[i]) * kC
+            curLiquid[i] += (tLiquid[i] - curLiquid[i]) * kC
+            curHighlight[i] += (tHigh[i] - curHighlight[i]) * kC
+          }
+          curLevel += (targetLevel - curLevel) * (instant ? 1 : 1 - Math.exp(-dt * 12.0))
+          const pxT = opts.interactive ? targetPointer[0] : 0
+          const pyT = opts.interactive ? targetPointer[1] : 0
+          curPointer[0] += (pxT - curPointer[0]) * kP
+          curPointer[1] += (pyT - curPointer[1]) * kP
+        }
+
+        function drawFrame() {
+          if (gl && program) {
+            gl.useProgram(program)
+            gl.clearColor(0, 0, 0, 0)
+            gl.clear(gl.COLOR_BUFFER_BIT)
+            gl.uniform2f(u.uResolution, widthPx, heightPx)
+            gl.uniform1f(u.uTime, elapsed)
+            gl.uniform1f(u.uSize, getSize())
+            gl.uniform1f(u.uGlow, getGlow())
+            gl.uniform1f(u.uLevel, curLevel)
+            gl.uniform4f(u.uState, curWeights[0], curWeights[1], curWeights[2], curWeights[3])
+            gl.uniform2f(u.uPointer, curPointer[0], curPointer[1])
+            gl.uniform3f(u.uShadow, curShadow[0], curShadow[1], curShadow[2])
+            gl.uniform3f(u.uLiquid, curLiquid[0], curLiquid[1], curLiquid[2])
+            gl.uniform3f(u.uHighlight, curHighlight[0], curHighlight[1], curHighlight[2])
+            gl.drawArrays(gl.TRIANGLES, 0, 6)
+          } else if (ctx2d) {
+            const cx = widthPx / 2
+            const cy = heightPx / 2
+            const r = (Math.min(widthPx, heightPx) / 2) * getSize()
+            ctx2d.clearRect(0, 0, widthPx, heightPx)
+            const g = ctx2d.createRadialGradient(cx - r * 0.28, cy - r * 0.3, r * 0.08, cx, cy, r)
+            g.addColorStop(0, opts.colors[2])
+            g.addColorStop(0.55, opts.colors[1])
+            g.addColorStop(1, opts.colors[0])
+            ctx2d.fillStyle = g
+            ctx2d.beginPath()
+            ctx2d.arc(cx, cy, r, 0, Math.PI * 2)
+            ctx2d.fill()
+          }
+        }
+
+        function tick(now) {
+          const dt = lastTimestamp ? Math.min((now - lastTimestamp) / 1000, 0.05) : 0.016
+          lastTimestamp = now
+          const frozen = prefersReducedMotion || getSpeed() === 0
+          if (!frozen) elapsed += dt * getSpeed()
+          stepState(dt, frozen)
+          drawFrame()
+          rafId = frozen ? null : requestAnimationFrame(tick)
+        }
+
+        function ensureLoopOrDraw(instantSnap = false) {
+          const frozen = prefersReducedMotion || getSpeed() === 0
+          if (frozen) {
+            if (rafId !== null) {
+              cancelAnimationFrame(rafId)
+              rafId = null
+            }
+            stepState(0.016, instantSnap)
+            drawFrame()
+            return
+          }
+          if (rafId === null) {
+            lastTimestamp = 0
+            rafId = requestAnimationFrame(tick)
+          }
+        }
+
+        function onPointerMove(e) {
+          if (!opts.interactive) return
+          const rect = container.getBoundingClientRect()
+          if (!rect.width || !rect.height) return
+          targetPointer[0] = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1))
+          targetPointer[1] = Math.max(-1, Math.min(1, -(((e.clientY - rect.top) / rect.height) * 2 - 1)))
+        }
+
+        function onPointerLeave() {
+          targetPointer[0] = 0
+          targetPointer[1] = 0
+        }
+
+        function onContextLost(e) {
+          e.preventDefault()
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId)
+            rafId = null
+          }
+        }
+
+        function onContextRestored() {
+          if (initWebGL()) {
+            widthPx = 0
+            heightPx = 0
+            resizeCanvas()
+            ensureLoopOrDraw(true)
+          }
+        }
+
+        function onReducedMotion(e) {
+          prefersReducedMotion = e.matches
+          ensureLoopOrDraw(e.matches)
+        }
+
+        container.addEventListener('pointermove', onPointerMove)
+        container.addEventListener('pointerleave', onPointerLeave)
+        canvas.addEventListener('webglcontextlost', onContextLost)
+        canvas.addEventListener('webglcontextrestored', onContextRestored)
+        reducedMotionQuery?.addEventListener('change', onReducedMotion)
+
+        if (!initWebGL()) ctx2d = canvas.getContext('2d')
+        resizeCanvas()
+        const resizeObserver = new ResizeObserver(() => {
+          resizeCanvas()
+          drawFrame()
+        })
+        resizeObserver.observe(container)
+        ensureLoopOrDraw(prefersReducedMotion || getSpeed() === 0)
+
+        return {
+          update(next) {
+            Object.assign(opts, next)
+            applyAria()
+            ensureLoopOrDraw(prefersReducedMotion || getSpeed() === 0)
+          },
+          replay() {
+            elapsed = 0
+            curWeights = stateToWeights(opts.state)
+            curShadow = parseHexToRgb(opts.colors[0])
+            curLiquid = parseHexToRgb(opts.colors[1])
+            curHighlight = parseHexToRgb(opts.colors[2])
+            ensureLoopOrDraw(true)
+          },
+          destroy() {
+            if (rafId !== null) cancelAnimationFrame(rafId)
+            resizeObserver.disconnect()
+            container.removeEventListener('pointermove', onPointerMove)
+            container.removeEventListener('pointerleave', onPointerLeave)
+            canvas.removeEventListener('webglcontextlost', onContextLost)
+            canvas.removeEventListener('webglcontextrestored', onContextRestored)
+            reducedMotionQuery?.removeEventListener('change', onReducedMotion)
+            if (gl) {
+              if (buffer) gl.deleteBuffer(buffer)
+              if (program) gl.deleteProgram(program)
+            }
+          },
+        }
+      }
+
+      window.createAiFluidBlob = createAiFluidBlob
+
+      // ----- Playground UI wiring -----
+      const uiState = {
+        state: 'speaking',
+        paletteId: 'aurora',
+        size: 0.72,
+        glow: 1.0,
+        speed: 1.0,
+        interactive: true,
+        simulateAudio: true,
+        audioLevel: 0.5,
+      }
+
+      const stage = document.getElementById('stage')
+      const stateGroup = document.getElementById('state-group')
+      const paletteGroup = document.getElementById('palette-group')
+      const paletteTag = document.getElementById('palette-tag')
+      const captionDot = document.getElementById('caption-dot')
+      const captionLabel = document.getElementById('caption-label')
+      const captionDesc = document.getElementById('caption-desc')
+      const ctrlSize = document.getElementById('ctrl-size')
+      const ctrlGlow = document.getElementById('ctrl-glow')
+      const ctrlSpeed = document.getElementById('ctrl-speed')
+      const ctrlPointer = document.getElementById('ctrl-pointer')
+      const ctrlSim = document.getElementById('ctrl-sim')
+      const ctrlLevel = document.getElementById('ctrl-level')
+      const simRow = document.getElementById('sim-row')
+      const levelRow = document.getElementById('level-row')
+      const valSize = document.getElementById('val-size')
+      const valGlow = document.getElementById('val-glow')
+      const valSpeed = document.getElementById('val-speed')
+      const valLevel = document.getElementById('val-level')
+      const snippetEl = document.getElementById('snippet')
+      const btnCopy = document.getElementById('btn-copy')
+      const btnReplay = document.getElementById('btn-replay')
+      const btnFullscreen = document.getElementById('btn-fullscreen')
+
+      function getPalette() {
+        return PALETTES.find((p) => p.id === uiState.paletteId) || PALETTES[2]
+      }
+      function getStateMeta() {
+        return STATES.find((s) => s.id === uiState.state) || STATES[3]
+      }
+
+      const blob = createAiFluidBlob(document.getElementById('blob-mount'), {
+        state: uiState.state,
+        colors: getPalette().colors,
+        size: uiState.size,
+        glow: uiState.glow,
+        speed: uiState.speed,
+        interactive: uiState.interactive,
+        label: 'AI assistant is ' + uiState.state,
+      })
+
+      STATES.forEach((item) => {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'seg-btn'
+        btn.setAttribute('role', 'radio')
+        btn.dataset.state = item.id
+        btn.textContent = item.label
+        btn.addEventListener('click', () => {
+          uiState.state = item.id
+          syncUI()
+        })
+        stateGroup.appendChild(btn)
+      })
+
+      PALETTES.forEach((p) => {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'swatch'
+        btn.setAttribute('role', 'radio')
+        btn.setAttribute('aria-label', p.label)
+        btn.title = p.label
+        btn.dataset.palette = p.id
+        btn.style.background = p.swatch
+        btn.addEventListener('click', () => {
+          uiState.paletteId = p.id
+          syncUI()
+        })
+        paletteGroup.appendChild(btn)
+      })
+
+      function syncUI() {
+        const palette = getPalette()
+        const meta = getStateMeta()
+        const supportsAudio = uiState.state === 'listening' || uiState.state === 'speaking'
+        const effectiveLevel =
+          !supportsAudio || uiState.simulateAudio ? undefined : uiState.audioLevel
+
+        blob.update({
+          state: uiState.state,
+          colors: palette.colors,
+          size: uiState.size,
+          glow: uiState.glow,
+          speed: uiState.speed,
+          interactive: uiState.interactive,
+          level: effectiveLevel,
+          label: 'AI assistant is ' + uiState.state,
+        })
+
+        stateGroup.querySelectorAll('.seg-btn').forEach((el) => {
+          const active = el.dataset.state === uiState.state
+          el.classList.toggle('seg-btn--active', active)
+          el.setAttribute('aria-checked', String(active))
+        })
+
+        paletteGroup.querySelectorAll('.swatch').forEach((el) => {
+          const active = el.dataset.palette === uiState.paletteId
+          el.classList.toggle('swatch--active', active)
+          el.setAttribute('aria-checked', String(active))
+        })
+
+        paletteTag.textContent = palette.label
+        captionDot.style.backgroundColor = palette.colors[2]
+        captionLabel.textContent = meta.label
+        captionDesc.textContent = meta.desc
+
+        valSize.textContent = Math.round(uiState.size * 100) + '%'
+        valGlow.textContent = uiState.glow.toFixed(2)
+        valSpeed.textContent = uiState.speed.toFixed(2) + 'x'
+        valLevel.textContent = Math.round(uiState.audioLevel * 100) + '%'
+
+        ctrlPointer.classList.toggle('toggle--on', uiState.interactive)
+        ctrlPointer.setAttribute('aria-checked', String(uiState.interactive))
+        ctrlSim.classList.toggle('toggle--on', uiState.simulateAudio)
+        ctrlSim.setAttribute('aria-checked', String(uiState.simulateAudio))
+
+        simRow.classList.toggle('hidden', !supportsAudio)
+        levelRow.classList.toggle('hidden', !supportsAudio || uiState.simulateAudio)
+
+        const c = palette.colors
+        snippetEl.textContent = [
+          'const blob = createAiFluidBlob(el, {',
+          `  state: '${uiState.state}',`,
+          `  colors: ['${c[0]}', '${c[1]}', '${c[2]}'],`,
+          `  size: ${uiState.size.toFixed(2)},`,
+          `  glow: ${uiState.glow.toFixed(2)},`,
+          `  speed: ${uiState.speed.toFixed(2)},`,
+          uiState.interactive ? null : '  interactive: false,',
+          effectiveLevel !== undefined ? `  level: ${effectiveLevel.toFixed(2)},` : null,
+          '})',
+        ]
+          .filter(Boolean)
+          .join('\n')
+      }
+
+      ctrlSize.addEventListener('input', () => {
+        uiState.size = parseFloat(ctrlSize.value)
+        syncUI()
+      })
+      ctrlGlow.addEventListener('input', () => {
+        uiState.glow = parseFloat(ctrlGlow.value)
+        syncUI()
+      })
+      ctrlSpeed.addEventListener('input', () => {
+        uiState.speed = parseFloat(ctrlSpeed.value)
+        syncUI()
+      })
+      ctrlLevel.addEventListener('input', () => {
+        uiState.audioLevel = parseFloat(ctrlLevel.value)
+        syncUI()
+      })
+      ctrlPointer.addEventListener('click', () => {
+        uiState.interactive = !uiState.interactive
+        syncUI()
+      })
+      ctrlSim.addEventListener('click', () => {
+        uiState.simulateAudio = !uiState.simulateAudio
+        syncUI()
+      })
+      btnReplay.addEventListener('click', () => blob.replay())
+      btnFullscreen.addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen()
+          else await stage.requestFullscreen()
+        } catch {}
+      })
+      btnCopy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(snippetEl.textContent)
+          btnCopy.textContent = 'Copied'
+          setTimeout(() => (btnCopy.textContent = 'Copy'), 1500)
+        } catch {}
+      })
+
+      syncUI()
+    </script>
+  </body>
+</html>

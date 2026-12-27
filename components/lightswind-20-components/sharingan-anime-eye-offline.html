@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sharingan Anime Eye — Offline (Zero Dependencies)</title>
+    <style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#09090b;--surface:#0f0f12;--surface-elevated:#16161a;
+  --border:rgba(255,255,255,0.08);--border-strong:rgba(255,255,255,0.16);
+  --text:#f4f4f5;--text-muted:#a1a1aa;--text-dim:#71717a;--accent:#a7deff;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+html,body,#app{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text)}
+button,input,select{font-family:inherit}
+a{color:inherit}
+.page{max-width:1180px;margin:0 auto;padding:36px 24px 64px}
+.header{margin-bottom:24px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.badge{font-size:12px;font-weight:500;color:var(--text-muted);background:var(--surface-elevated);border:1px solid var(--border);border-radius:999px;padding:4px 10px}
+.badge--accent{color:#a7deff;border-color:rgba(167,222,255,0.25);background:rgba(55,92,168,0.16)}
+h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacing:-0.025em}
+.subtitle{margin:0;max-width:680px;color:var(--text-muted);font-size:15px;line-height:1.55}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,350px);gap:20px;align-items:start}
+.stage{
+  position:relative;min-height:500px;width:100%;
+  background:radial-gradient(circle at 50% 44%,#141419 0%,#0b0b0e 72%,#08080a 100%);
+  border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.stage__actions{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;z-index:20;pointer-events:none}
+.icon-btn{pointer-events:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--border);background:rgba(20,20,24,0.75);backdrop-filter:blur(8px);color:var(--text-muted);cursor:pointer;transition:all .15s ease}
+.icon-btn:hover{color:var(--text);border-color:var(--border-strong);background:rgba(34,34,40,0.92)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.panel__header{display:flex;align-items:center;justify-content:space-between}
+.panel__header h2{margin:0;font-size:15px;font-weight:600}
+.panel__tag{font-size:12px;color:var(--text-muted)}
+.control{display:flex;flex-direction:column;gap:7px}
+.control--inline{flex-direction:row;align-items:center;justify-content:space-between}
+.control__row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.control__label{font-size:12.5px;color:var(--text-muted);font-weight:500}
+.control__value{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+.segmented{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.segmented--3{grid-template-columns:repeat(3,1fr)}
+.seg-btn{padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text-muted);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s ease}
+.seg-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.seg-btn--active{color:var(--text);background:rgba(255,255,255,0.11);border-color:rgba(255,255,255,0.26)}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.18)}
+.swatch:hover{transform:scale(1.09)}
+.swatch--active{border-color:#fff;box-shadow:0 0 0 2px #09090b,0 0 0 4px rgba(255,255,255,0.42)}
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;background:rgba(255,255,255,0.15);outline:none;cursor:pointer}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #09090b;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer}
+.slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #09090b;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer}
+.toggle{position:relative;width:38px;height:21px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,0.08);padding:2px;cursor:pointer;transition:background .18s ease,border-color .18s ease;flex-shrink:0}
+.toggle--on{background:#f4f4f5;border-color:#f4f4f5}
+.toggle__thumb{display:block;width:15px;height:15px;border-radius:50%;background:#a1a1aa;transform:translateX(0);transition:transform .18s ease,background .18s ease}
+.toggle--on .toggle__thumb{background:#09090b;transform:translateX(17px)}
+.action-row{display:flex;gap:8px}
+.pill-btn{flex:1;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s ease}
+.pill-btn:hover{border-color:var(--border-strong);background:rgba(255,255,255,0.1)}
+.code-box{border:1px solid var(--border);border-radius:12px;background:#09090b;overflow:hidden}
+.code-box__head{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--text-dim)}
+.copy-btn{padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text-muted);font-size:11px;cursor:pointer}
+.copy-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.code-box pre{margin:0;padding:10px 12px;font-size:11.5px;line-height:1.48;color:#d4d4d8;overflow-x:auto}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:100}
+.modal-card{max-width:460px;width:100%;background:#111115;border:1px solid var(--border-strong);border-radius:18px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,0.7)}
+.modal-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.modal-card__body{padding:18px 20px}
+.modal-card__meta{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.modal-card__title{margin:0 0 6px;font-size:20px;font-weight:600}
+.modal-card__desc{margin:0 0 16px;font-size:13.5px;line-height:1.55;color:var(--text-muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.stage{min-height:420px}}
+
+
+.se-root{position:relative;width:100%;height:100%;min-height:500px;overflow:hidden;background:#050507;cursor:pointer}
+.se-canvas{display:block;width:100%;height:100%}
+.se-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--text-dim);pointer-events:none}
+</style>
+  </head>
+  <body>
+    
+<main class="page">
+  <header class="header">
+    <div class="badges">
+      <span class="badge">100% Offline</span>
+      <span class="badge">Zero Dependencies</span>
+      <span class="badge badge--accent">Sharingan Anime Eye</span>
+    </div>
+    <h1>Sharingan Anime Eye</h1>
+    <p class="subtitle">A procedural anime eye drawn as an ASCII glyph grid — tracks your pointer, blinks autonomously, and cycles 5 iris forms.</p>
+  </header>
+  <section class="layout">
+    <div id="stage" class="stage">
+      <div class="stage__actions">
+        <button id="btn-fs" type="button" class="icon-btn" title="Fullscreen" aria-label="Toggle fullscreen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+        <button id="btn-replay" type="button" class="icon-btn" title="Replay" aria-label="Replay preview"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      </div>
+      <div id="mount" style="width:100%;height:100%"></div>
+    </div>
+    <aside class="panel">
+      <div class="panel__header"><h2>Customize</h2><span class="panel__tag">Offline (Vanilla JS)</span></div>
+      <div id="controls" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div class="code-box">
+        <div class="code-box__head"><span>JS API Usage</span><button id="btn-copy" type="button" class="copy-btn">Copy</button></div>
+        <pre><code id="snippet"></code></pre>
+      </div>
+    </aside>
+  </section>
+</main>
+    <script>
+      
+
+const SE_TONES = { ember: '#ef4444', silver: '#e4e4e7', violet: '#a855f7', cyan: '#22d3ee', gold: '#fbbf24', emerald: '#10b981' };
+const SE_FORMS = ['bare', 'twin', 'triad', 'pinwheel', 'eclipse'];
+const GLYPHS = ' .:-=+*#%@';
+function createSharinganEye(container, initial = {}) {
+  const opts = { form: 'triad', tone: 'ember', rotationSpeed: 1, eyeScale: 1, ...initial };
+  container.className = 'se-root';
+  const canvas = document.createElement('canvas'); canvas.className = 'se-canvas';
+  const hint = document.createElement('div'); hint.className = 'se-hint'; hint.textContent = 'Move pointer to track · Click to cycle iris form';
+  container.innerHTML = ''; container.append(canvas, hint);
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, t = 0, px = 0, py = 0, gx = 0, gy = 0, blink = 0, nextBlink = 3.2, lastTs = 0, rafId = null;
+
+  function resize() {
+    const r = container.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = Math.max(1, Math.round(r.width * dpr)); h = Math.max(1, Math.round(r.height * dpr));
+    canvas.width = w; canvas.height = h;
+  }
+
+  function sampleIris(dx, dy, R) {
+    const r = Math.hypot(dx, dy) / R;
+    const a = Math.atan2(dy, dx) - t * Number(opts.rotationSpeed) * 0.9;
+    if (r < 0.22) return -1; // pupil
+    if (r > 0.95) return 0;
+    const f = opts.form;
+    if (f === 'bare') return 0.55 - Math.abs(r - 0.62) * 0.8;
+    if (f === 'twin' || f === 'triad') {
+      const k = f === 'twin' ? 2 : 3;
+      const ring = Math.exp(-Math.abs(r - 0.6) * 16) * 0.7;
+      let tomoe = 0;
+      for (let i = 0; i < k; i++) {
+        const ta = (i * Math.PI * 2) / k;
+        const tx = Math.cos(ta) * 0.6, ty = Math.sin(ta) * 0.6;
+        const d = Math.hypot(dx / R - tx, dy / R - ty);
+        if (d < 0.14) tomoe = 1;
+      }
+      if (tomoe) return -1;
+      return Math.max(0.28, ring + 0.35 * (1 - r));
+    }
+    if (f === 'pinwheel') {
+      const s = Math.sin(a * 3 + r * 4.5);
+      return s > 0.15 ? -1 : 0.78 * (1 - r * 0.35);
+    }
+    // eclipse
+    const blade = Math.abs(Math.sin(a * 3 + Math.sin(r * 5) * 0.6));
+    return blade < 0.26 ? -1 : 0.85 - r * 0.35;
+  }
+
+  function tick(ts) {
+    const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016; lastTs = ts;
+    t += dt;
+    nextBlink -= dt;
+    if (nextBlink <= 0) { blink = 1; nextBlink = 2.8 + Math.random() * 3.5; }
+    blink = Math.max(0, blink - dt * 5.2);
+    const openY = Math.cos(blink * Math.PI * 0.5);
+
+    gx += (px - gx) * 0.12; gy += (py - gy) * 0.12;
+    ctx.fillStyle = '#050507'; ctx.fillRect(0, 0, w, h);
+
+    const cx = w / 2, cy = h / 2;
+    const eyeW = Math.min(w, h) * 0.44 * Number(opts.eyeScale);
+    const eyeH = eyeW * 0.48 * Math.max(0.06, openY);
+    const irisR = eyeW * 0.42;
+    const ix = cx + gx * eyeW * 0.26;
+    const iy = cy + gy * eyeH * 0.28;
+    const col = SE_TONES[opts.tone] || SE_TONES.ember;
+
+    const cell = Math.max(9, Math.round(Math.min(w, h) / 48));
+    ctx.font = '700 ' + cell + 'px ui-monospace, SFMono-Regular, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+    for (let y = cell; y < h; y += cell) {
+      for (let x = cell; x < w; x += cell) {
+        const nx = (x - cx) / eyeW;
+        const ny = (y - cy) / Math.max(4, eyeH);
+        const almond = nx * nx + ny * ny * 1.15;
+        if (almond > 1.0) continue;
+        // Sclera vs iris
+        const idist = Math.hypot(x - ix, y - iy);
+        let lum = 0.28 + (1 - almond) * 0.2;
+        let chCol = '#52525b';
+        if (idist < irisR) {
+          const val = sampleIris(x - ix, y - iy, irisR);
+          if (val < 0) { lum = 0.15; chCol = '#09090b'; }
+          else { lum = Math.min(1, 0.35 + val * 0.72); chCol = col; }
+        } else if (almond > 0.82) {
+          lum = 0.85; chCol = '#e4e4e7';
+        }
+        const gi = Math.max(0, Math.min(GLYPHS.length - 1, Math.floor(lum * (GLYPHS.length - 1))));
+        ctx.fillStyle = chCol;
+        ctx.globalAlpha = Math.max(0.18, lum);
+        ctx.fillText(GLYPHS[gi], x, y);
+      }
+    }
+    ctx.globalAlpha = 1;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function onMove(e) { const r = container.getBoundingClientRect(); px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)); py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)); }
+  function onClick() { const i = (SE_FORMS.indexOf(opts.form) + 1) % SE_FORMS.length; opts.form = SE_FORMS[i]; }
+  container.addEventListener('pointermove', onMove); container.addEventListener('click', onClick);
+  const ro = new ResizeObserver(resize); ro.observe(container); resize(); rafId = requestAnimationFrame(tick);
+  return {
+    update(next) { Object.assign(opts, next); },
+    replay() { t = 0; blink = 1; },
+    destroy() { cancelAnimationFrame(rafId); ro.disconnect(); container.removeEventListener('pointermove', onMove); container.removeEventListener('click', onClick); },
+  };
+}
+window.createSharinganEye = createSharinganEye;
+
+const state = {"form":"triad","tone":"ember","rotationSpeed":1,"eyeScale":1};
+const controls = [{"key":"form","type":"segmented","label":"Iris form","options":[{"label":"Bare","value":"bare"},{"label":"Twin","value":"twin"},{"label":"Triad","value":"triad"},{"label":"Pinwheel","value":"pinwheel"},{"label":"Eclipse","value":"eclipse"}]},{"key":"tone","type":"swatches","label":"Tone","options":[{"label":"Ember","value":"ember","bg":"#ef4444"},{"label":"Silver","value":"silver","bg":"#e4e4e7"},{"label":"Violet","value":"violet","bg":"#a855f7"},{"label":"Cyan","value":"cyan","bg":"#22d3ee"},{"label":"Gold","value":"gold","bg":"#fbbf24"},{"label":"Emerald","value":"emerald","bg":"#10b981"}]},{"key":"rotationSpeed","type":"range","label":"Spin speed","min":0,"max":3,"step":0.1,"unit":"×"},{"key":"eyeScale","type":"range","label":"Eye scale","min":0.7,"max":1.3,"step":0.02,"unit":"×"}];
+const inst = createSharinganEye(document.getElementById('mount'), state);
+const ctrlHost = document.getElementById('controls');
+const snippetEl = document.getElementById('snippet');
+const stageEl = document.getElementById('stage');
+
+function fmtVal(c) {
+  const v = state[c.key];
+  if (c.pct) return Math.round(v * 100) + '%';
+  if (typeof v === 'number') return (Number.isInteger(c.step) ? v : Number(v).toFixed(2)) + (c.unit || '');
+  return String(v);
+}
+
+function updateSnippet() {
+  const props = Object.entries(state).map(([k, v]) => '  ' + k + ': ' + (typeof v === 'string' ? "'" + v + "'" : v) + ',');
+  snippetEl.textContent = ['const inst = createSharinganEye(el, {', ...props, '});'].join('\n');
+}
+
+const updaters = [];
+controls.forEach((c) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'control' + (c.type === 'toggle' ? ' control--inline' : '');
+  if (c.type === 'range') {
+    const row = document.createElement('div'); row.className = 'control__row';
+    const lbl = document.createElement('label'); lbl.className = 'control__label'; lbl.textContent = c.label;
+    const val = document.createElement('span'); val.className = 'control__value';
+    const inp = document.createElement('input'); inp.type = 'range'; inp.className = 'slider';
+    inp.min = c.min; inp.max = c.max; inp.step = c.step; inp.value = state[c.key];
+    inp.addEventListener('input', () => { state[c.key] = parseFloat(inp.value); inst.update(state); syncAll(); });
+    row.append(lbl, val); wrap.append(row, inp);
+    updaters.push(() => { val.textContent = fmtVal(c); inp.value = state[c.key]; });
+  } else if (c.type === 'toggle') {
+    const lbl = document.createElement('label'); lbl.className = 'control__label'; lbl.textContent = c.label;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('role', 'switch'); btn.className = 'toggle';
+    btn.innerHTML = '<span class="toggle__thumb"></span>';
+    btn.addEventListener('click', () => { state[c.key] = !state[c.key]; inst.update(state); syncAll(); });
+    wrap.append(lbl, btn);
+    updaters.push(() => { btn.classList.toggle('toggle--on', !!state[c.key]); btn.setAttribute('aria-checked', String(!!state[c.key])); });
+  } else if (c.type === 'segmented') {
+    const lbl = document.createElement('label'); lbl.className = 'control__label'; lbl.textContent = c.label;
+    const seg = document.createElement('div'); seg.className = 'segmented' + (c.options.length === 3 ? ' segmented--3' : '');
+    const btns = c.options.map((o) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'seg-btn'; b.textContent = o.label;
+      b.addEventListener('click', () => { state[c.key] = o.value; inst.update(state); syncAll(); });
+      seg.appendChild(b); return { b, v: o.value };
+    });
+    wrap.append(lbl, seg);
+    updaters.push(() => btns.forEach(({ b, v }) => b.classList.toggle('seg-btn--active', state[c.key] === v)));
+  } else if (c.type === 'swatches') {
+    const lbl = document.createElement('label'); lbl.className = 'control__label'; lbl.textContent = c.label;
+    const sw = document.createElement('div'); sw.className = 'swatches';
+    const btns = c.options.map((o) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch'; b.title = o.label; b.style.background = o.bg;
+      b.addEventListener('click', () => { state[c.key] = o.value; inst.update(state); syncAll(); });
+      sw.appendChild(b); return { b, v: o.value };
+    });
+    wrap.append(lbl, sw);
+    updaters.push(() => btns.forEach(({ b, v }) => b.classList.toggle('swatch--active', state[c.key] === v)));
+  }
+  ctrlHost.appendChild(wrap);
+});
+
+function syncAll() { updaters.forEach((fn) => fn()); updateSnippet(); }
+document.getElementById('btn-replay').addEventListener('click', () => inst.replay());
+document.getElementById('btn-fs').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await stageEl.requestFullscreen();
+  } catch {}
+});
+document.getElementById('btn-copy').addEventListener('click', async (e) => {
+  try {
+    await navigator.clipboard.writeText(snippetEl.textContent);
+    e.currentTarget.textContent = 'Copied';
+    setTimeout(() => { e.currentTarget.textContent = 'Copy'; }, 1400);
+  } catch {}
+});
+syncAll();
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Planet System — Vue 3 (Online)</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#09090b;--surface:#0f0f12;--surface-elevated:#16161a;
+  --border:rgba(255,255,255,0.08);--border-strong:rgba(255,255,255,0.16);
+  --text:#f4f4f5;--text-muted:#a1a1aa;--text-dim:#71717a;--accent:#a7deff;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+html,body,#app{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text)}
+button,input,select{font-family:inherit}
+a{color:inherit}
+.page{max-width:1180px;margin:0 auto;padding:36px 24px 64px}
+.header{margin-bottom:24px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.badge{font-size:12px;font-weight:500;color:var(--text-muted);background:var(--surface-elevated);border:1px solid var(--border);border-radius:999px;padding:4px 10px}
+.badge--accent{color:#a7deff;border-color:rgba(167,222,255,0.25);background:rgba(55,92,168,0.16)}
+h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacing:-0.025em}
+.subtitle{margin:0;max-width:680px;color:var(--text-muted);font-size:15px;line-height:1.55}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,350px);gap:20px;align-items:start}
+.stage{
+  position:relative;min-height:500px;width:100%;
+  background:radial-gradient(circle at 50% 44%,#141419 0%,#0b0b0e 72%,#08080a 100%);
+  border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.stage__actions{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;z-index:20;pointer-events:none}
+.icon-btn{pointer-events:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--border);background:rgba(20,20,24,0.75);backdrop-filter:blur(8px);color:var(--text-muted);cursor:pointer;transition:all .15s ease}
+.icon-btn:hover{color:var(--text);border-color:var(--border-strong);background:rgba(34,34,40,0.92)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.panel__header{display:flex;align-items:center;justify-content:space-between}
+.panel__header h2{margin:0;font-size:15px;font-weight:600}
+.panel__tag{font-size:12px;color:var(--text-muted)}
+.control{display:flex;flex-direction:column;gap:7px}
+.control--inline{flex-direction:row;align-items:center;justify-content:space-between}
+.control__row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.control__label{font-size:12.5px;color:var(--text-muted);font-weight:500}
+.control__value{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+.segmented{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.segmented--3{grid-template-columns:repeat(3,1fr)}
+.seg-btn{padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text-muted);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s ease}
+.seg-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.seg-btn--active{color:var(--text);background:rgba(255,255,255,0.11);border-color:rgba(255,255,255,0.26)}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.18)}
+.swatch:hover{transform:scale(1.09)}
+.swatch--active{border-color:#fff;box-shadow:0 0 0 2px #09090b,0 0 0 4px rgba(255,255,255,0.42)}
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;background:rgba(255,255,255,0.15);outline:none;cursor:pointer}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #09090b;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer}
+.slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #09090b;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer}
+.toggle{position:relative;width:38px;height:21px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,0.08);padding:2px;cursor:pointer;transition:background .18s ease,border-color .18s ease;flex-shrink:0}
+.toggle--on{background:#f4f4f5;border-color:#f4f4f5}
+.toggle__thumb{display:block;width:15px;height:15px;border-radius:50%;background:#a1a1aa;transform:translateX(0);transition:transform .18s ease,background .18s ease}
+.toggle--on .toggle__thumb{background:#09090b;transform:translateX(17px)}
+.action-row{display:flex;gap:8px}
+.pill-btn{flex:1;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s ease}
+.pill-btn:hover{border-color:var(--border-strong);background:rgba(255,255,255,0.1)}
+.code-box{border:1px solid var(--border);border-radius:12px;background:#09090b;overflow:hidden}
+.code-box__head{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--text-dim)}
+.copy-btn{padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text-muted);font-size:11px;cursor:pointer}
+.copy-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.code-box pre{margin:0;padding:10px 12px;font-size:11.5px;line-height:1.48;color:#d4d4d8;overflow-x:auto}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:100}
+.modal-card{max-width:460px;width:100%;background:#111115;border:1px solid var(--border-strong);border-radius:18px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,0.7)}
+.modal-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.modal-card__body{padding:18px 20px}
+.modal-card__meta{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.modal-card__title{margin:0 0 6px;font-size:20px;font-weight:600}
+.modal-card__desc{margin:0 0 16px;font-size:13.5px;line-height:1.55;color:var(--text-muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.stage{min-height:420px}}
+
+
+.ps-root{position:relative;width:100%;height:100%;min-height:500px;overflow:hidden;cursor:grab;user-select:none;touch-action:none}
+.ps-root:active{cursor:grabbing}
+.ps-canvas{display:block;width:100%;height:100%}
+.ps-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--text-dim);pointer-events:none}
+</style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      
+const { createApp, computed, onBeforeUnmount, onMounted, reactive, ref, watch } = Vue;
+
+function createPlanetSystem(container, initial = {}) {
+  const opts = { type: 1, showRings: true, showMoons: true, rotationSpeed: 1, tilt: 18, glow: 1, size: 0.72, interactive: true, ...initial };
+  container.className = 'ps-root';
+  const canvas = document.createElement('canvas');
+  canvas.className = 'ps-canvas';
+  const hint = document.createElement('div'); hint.className = 'ps-hint'; hint.textContent = 'Drag to rotate · Arrow keys to tilt';
+  container.innerHTML = '';
+  container.append(canvas, hint);
+
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, yaw = 0.6, pitch = 0, dragging = false, lx = 0, ly = 0, orbitT = 0, lastTs = 0, rafId = null;
+  const stars = Array.from({ length: 120 }, (_, i) => ({
+    x: (Math.sin(i * 12.9898) * 43758.5453) % 1,
+    y: (Math.sin(i * 78.233) * 19341.123) % 1,
+    r: 0.6 + Math.abs(Math.sin(i * 4.7)) * 1.4,
+    a: 0.2 + Math.abs(Math.cos(i * 3.1)) * 0.65,
+  })).map(s => ({ x: Math.abs(s.x), y: Math.abs(s.y), r: s.r, a: s.a }));
+
+  function resize() {
+    const r = container.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = Math.max(1, Math.round(r.width * dpr));
+    h = Math.max(1, Math.round(r.height * dpr));
+    canvas.width = w; canvas.height = h;
+  }
+
+  function hash(x, y) {
+    const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  }
+  function noise(x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const fx = x - ix, fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+  function fbm(x, y) {
+    return noise(x, y) * 0.55 + noise(x * 2.1, y * 2.1) * 0.28 + noise(x * 4.3, y * 4.3) * 0.17;
+  }
+
+  function drawRings(cx, cy, r, tiltRad, frontOnly) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tiltRad);
+    ctx.beginPath();
+    if (frontOnly) ctx.rect(-r * 2.2, 0, r * 4.4, r * 1.4);
+    else ctx.rect(-r * 2.2, -r * 1.4, r * 4.4, r * 1.4);
+    ctx.clip();
+    const bands = [
+      { rad: 1.38, width: r * 0.08, col: 'rgba(180,198,230,0.22)' },
+      { rad: 1.54, width: r * 0.16, col: opts.type === 2 ? 'rgba(253,230,138,0.28)' : 'rgba(218,200,175,0.48)' },
+      { rad: 1.72, width: r * 0.05, col: 'rgba(120,145,190,0.22)' },
+      { rad: 1.88, width: r * 0.14, col: opts.type === 0 ? 'rgba(147,197,253,0.3)' : 'rgba(195,212,240,0.34)' },
+    ];
+    for (const b of bands) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * b.rad, r * b.rad * 0.28, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = b.col;
+      ctx.lineWidth = b.width;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawMoon(cx, cy, R, dist, phase, tiltRad, size, col) {
+    const mx = cx + Math.cos(phase) * dist * Math.cos(tiltRad) - Math.sin(phase) * dist * 0.22 * Math.sin(tiltRad);
+    const my = cy + Math.cos(phase) * dist * Math.sin(tiltRad) + Math.sin(phase) * dist * 0.26 * Math.cos(tiltRad);
+    const mg = ctx.createRadialGradient(mx - size * 0.35, my - size * 0.35, size * 0.1, mx, my, size);
+    mg.addColorStop(0, col);
+    mg.addColorStop(0.65, '#64748b');
+    mg.addColorStop(1, '#0f172a');
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.arc(mx, my, size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    // Subtle starfield
+    for (const s of stars) {
+      ctx.fillStyle = 'rgba(226,232,240,' + (s.a * (0.7 + 0.3 * Math.sin(orbitT * 1.4 + s.x * 20))) + ')';
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const cx = w / 2, cy = h / 2;
+    const R = (Math.min(w, h) / 2) * Number(opts.size) * (opts.showRings ? 0.68 : 0.88);
+    const tiltRad = (Number(opts.tilt) * Math.PI) / 180;
+    const t = Number(opts.type);
+
+    // Outer atmosphere / corona glow
+    if (opts.glow > 0) {
+      const glowCol = t === 2 ? '251,191,36' : t === 0 ? '96,165,250' : t === 3 ? '203,213,225' : '125,180,255';
+      const gg = ctx.createRadialGradient(cx, cy, R * 0.86, cx, cy, R * (1.35 + 0.25 * opts.glow));
+      gg.addColorStop(0, 'rgba(' + glowCol + ',' + Math.min(0.62, 0.26 * opts.glow) + ')');
+      gg.addColorStop(1, 'rgba(' + glowCol + ',0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.75, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Back moon
+    if (opts.showMoons && Math.sin(orbitT) < 0) {
+      drawMoon(cx, cy, R, R * 1.55, orbitT, tiltRad, R * 0.14, '#e2e8f0');
+    }
+    if (opts.showRings) drawRings(cx, cy, R, tiltRad, false);
+
+    // Textured planet sphere
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+    ctx.translate(cx, cy); ctx.rotate(tiltRad);
+    const base = ctx.createRadialGradient(-R * 0.34, -R * 0.32, R * 0.1, 0, 0, R * 1.1);
+    if (t === 0) { base.addColorStop(0, '#38bdf8'); base.addColorStop(0.55, '#1d4ed8'); base.addColorStop(1, '#091433'); }
+    else if (t === 1) { base.addColorStop(0, '#e0f2fe'); base.addColorStop(0.35, '#93c5fd'); base.addColorStop(0.7, '#3b5998'); base.addColorStop(1, '#111827'); }
+    else if (t === 2) { base.addColorStop(0, '#fffbeb'); base.addColorStop(0.45, '#fbbf24'); base.addColorStop(0.85, '#ea580c'); base.addColorStop(1, '#7c2d12'); }
+    else { base.addColorStop(0, '#e4e4e7'); base.addColorStop(0.6, '#71717a'); base.addColorStop(1, '#18181b'); }
+    ctx.fillStyle = base;
+    ctx.fillRect(-R * 1.2, -R * 1.2, R * 2.4, R * 2.4);
+
+    // Procedural surface detail stripes / continents / craters (smooth soft stamps)
+    const step = Math.max(4, Math.round(R / 28));
+    for (let y = -R; y <= R; y += step) {
+      const ny = y / R;
+      const rowW = Math.sqrt(Math.max(0, 1 - ny * ny));
+      if (t === 1) {
+        const band = fbm(ny * 5.2 + 1.2, Math.sin(yaw * 0.3) * 0.3);
+        ctx.fillStyle = band > 0.52 ? 'rgba(253,230,138,' + ((band - 0.5) * 0.85) + ')' : 'rgba(30,58,138,' + ((0.55 - band) * 0.65) + ')';
+        ctx.fillRect(-R * rowW, y, R * rowW * 2, step + 1);
+      } else {
+        for (let x = -R * rowW; x <= R * rowW; x += step) {
+          const nx = x / R;
+          const lon = Math.asin(Math.max(-1, Math.min(1, nx / Math.max(0.01, rowW)))) + yaw;
+          const lat = Math.asin(Math.max(-1, Math.min(1, ny))) + pitch;
+          const n = fbm(lon * 1.8 + 4, lat * 2.2 + 4);
+          if (t === 0 && n > 0.53) {
+            ctx.fillStyle = n > 0.68 ? 'rgba(241,245,249,0.52)' : 'rgba(34,197,94,0.55)';
+            ctx.beginPath(); ctx.arc(x, y, step * 1.15, 0, Math.PI * 2); ctx.fill();
+          } else if (t === 2) {
+            ctx.fillStyle = n > 0.52 ? 'rgba(255,251,235,0.28)' : 'rgba(194,65,12,0.28)';
+            ctx.beginPath(); ctx.arc(x, y, step * 1.2, 0, Math.PI * 2); ctx.fill();
+          } else if (t === 3 && n < 0.44) {
+            ctx.fillStyle = 'rgba(24,24,27,0.34)';
+            ctx.beginPath(); ctx.arc(x, y, step * 1.05, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+    }
+
+    // Terminator shadow (skipped on glowing star)
+    if (t !== 2) {
+      const sh = ctx.createRadialGradient(-R * 0.42, -R * 0.34, R * 0.25, R * 0.16, R * 0.14, R * 1.15);
+      sh.addColorStop(0, 'rgba(0,0,0,0)');
+      sh.addColorStop(0.62, 'rgba(2,6,23,0.28)');
+      sh.addColorStop(1, 'rgba(2,6,23,0.88)');
+      ctx.fillStyle = sh;
+      ctx.fillRect(-R * 1.2, -R * 1.2, R * 2.4, R * 2.4);
+    }
+
+    // Soft feathered Fresnel rim
+    const rimCol = t === 2 ? 'rgba(254,243,199,0.55)' : t === 3 ? 'rgba(228,228,231,0.25)' : 'rgba(167,222,255,0.38)';
+    ctx.strokeStyle = rimCol;
+    ctx.lineWidth = Math.max(1.2, R * 0.016);
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.992, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    if (opts.showRings) drawRings(cx, cy, R, tiltRad, true);
+    if (opts.showMoons && Math.sin(orbitT) >= 0) {
+      drawMoon(cx, cy, R, R * 1.55, orbitT, tiltRad, R * 0.14, '#e2e8f0');
+    }
+    if (opts.showMoons && t === 1) {
+      drawMoon(cx, cy, R, R * 1.92, -orbitT * 0.72 + 1.9, tiltRad * 0.7, R * 0.09, '#fde68a');
+    }
+  }
+
+  function tick(ts) {
+    const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
+    lastTs = ts;
+    if (!dragging) yaw += dt * 0.45 * Number(opts.rotationSpeed);
+    orbitT += dt * 0.65 * Number(opts.rotationSpeed);
+    draw();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function onDown(e) { if (!opts.interactive) return; dragging = true; lx = e.clientX; ly = e.clientY; }
+  function onMove(e) { if (!dragging) return; yaw += (e.clientX - lx) * 0.01; pitch = Math.max(-0.9, Math.min(0.9, pitch + (e.clientY - ly) * 0.008)); lx = e.clientX; ly = e.clientY; }
+  function onUp() { dragging = false; }
+  function onKey(e) {
+    if (!opts.interactive) return;
+    if (e.key === 'ArrowLeft') yaw -= 0.15;
+    if (e.key === 'ArrowRight') yaw += 0.15;
+    if (e.key === 'ArrowUp') opts.tilt = Math.min(45, Number(opts.tilt) + 3);
+    if (e.key === 'ArrowDown') opts.tilt = Math.max(-45, Number(opts.tilt) - 3);
+  }
+
+  container.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('keydown', onKey);
+  const ro = new ResizeObserver(resize); ro.observe(container);
+  resize();
+  rafId = requestAnimationFrame(tick);
+
+  return {
+    update(next) { Object.assign(opts, next); },
+    replay() { yaw = 0.6; pitch = 0; orbitT = 0; },
+    destroy() {
+      cancelAnimationFrame(rafId); ro.disconnect();
+      container.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('keydown', onKey);
+    },
+  };
+}
+
+const Comp = {
+  name: "PlanetSystem",
+  props: { config: { type: Object, required: true } },
+  emits: ['mounted'],
+  setup(props, { expose }) {
+    const elRef = ref(null);
+    let inst = null;
+    onMounted(() => {
+      if (elRef.value) inst = createPlanetSystem(elRef.value, props.config);
+    });
+    watch(() => props.config, (v) => { if (inst) inst.update(v); }, { deep: true });
+    onBeforeUnmount(() => { if (inst) inst.destroy(); });
+    expose({ replay: () => inst && inst.replay() });
+    return { elRef };
+  },
+  template: '<div ref="elRef" style="width:100%;height:100%;"></div>',
+};
+
+createApp({
+  components: { DemoComp: Comp },
+  setup() {
+    const state = reactive({"type":1,"showRings":true,"showMoons":true,"rotationSpeed":1,"tilt":18,"glow":1,"size":0.72,"interactive":true});
+    const controls = [{"key":"type","type":"segmented","label":"Celestial body","options":[{"label":"Earth","value":0},{"label":"Gas giant","value":1},{"label":"Star","value":2},{"label":"Moon","value":3}]},{"key":"size","type":"range","label":"Size","min":0.35,"max":0.95,"step":0.01,"pct":true},{"key":"rotationSpeed","type":"range","label":"Rotation","min":-2,"max":2.5,"step":0.1,"unit":"×"},{"key":"tilt","type":"range","label":"Tilt","min":-45,"max":45,"step":1,"unit":"°"},{"key":"glow","type":"range","label":"Atmosphere glow","min":0,"max":2,"step":0.05},{"key":"showRings","type":"toggle","label":"Planetary rings"},{"key":"showMoons","type":"toggle","label":"Orbiting moons"}];
+    const compRef = ref(null);
+    const stageRef = ref(null);
+    const copied = ref(false);
+
+    const fmtVal = (c) => {
+      const v = state[c.key];
+      if (c.pct) return Math.round(v * 100) + '%';
+      if (typeof v === 'number') return (Number.isInteger(c.step) ? v : Number(v).toFixed(2)) + (c.unit || '');
+      return String(v);
+    };
+
+    const snippet = computed(() => {
+      const lines = Object.entries(state).map(([k, v]) => '  :' + k + '="' + (typeof v === 'string' ? "'" + v + "'" : v) + '"');
+      return ['<PlanetSystem', ...lines, '/>'].join('\n');
+    });
+
+    function replay() { if (compRef.value) compRef.value.replay(); }
+    async function toggleFullscreen() {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (stageRef.value) await stageRef.value.requestFullscreen();
+      } catch {}
+    }
+    async function copySnippet() {
+      try {
+        await navigator.clipboard.writeText(snippet.value);
+        copied.value = true; setTimeout(() => (copied.value = false), 1400);
+      } catch {}
+    }
+
+    return { state, controls, compRef, stageRef, copied, fmtVal, snippet, replay, toggleFullscreen, copySnippet };
+  },
+  template: `
+    <main class="page">
+      <header class="header">
+        <div class="badges">
+          <span class="badge">Vue 3 CDN</span>
+          <span class="badge">Single HTML File</span>
+          <span class="badge badge--accent">Planet System</span>
+        </div>
+        <h1>Planet System</h1>
+        <p class="subtitle">Drag to rotate Earth, a ringed gas giant, a glowing star, or a cratered moon with atmospheric scattering and orbiting moons.</p>
+      </header>
+      <section class="layout">
+        <div ref="stageRef" class="stage">
+          <div class="stage__actions">
+            <button type="button" class="icon-btn" title="Fullscreen" aria-label="Toggle fullscreen" @click="toggleFullscreen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+            <button type="button" class="icon-btn" title="Replay" aria-label="Replay preview" @click="replay"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+          </div>
+          <DemoComp ref="compRef" :config="state" />
+        </div>
+        <aside class="panel">
+          <div class="panel__header"><h2>Customize</h2><span class="panel__tag">Online (Vue 3)</span></div>
+          <div v-for="c in controls" :key="c.key" class="control" :class="{ 'control--inline': c.type === 'toggle' }">
+            <template v-if="c.type === 'range'">
+              <div class="control__row"><label class="control__label">{{ c.label }}</label><span class="control__value">{{ fmtVal(c) }}</span></div>
+              <input type="range" class="slider" :min="c.min" :max="c.max" :step="c.step" v-model.number="state[c.key]" />
+            </template>
+            <template v-else-if="c.type === 'toggle'">
+              <label class="control__label">{{ c.label }}</label>
+              <button type="button" role="switch" :aria-checked="state[c.key]" class="toggle" :class="{ 'toggle--on': state[c.key] }" @click="state[c.key] = !state[c.key]"><span class="toggle__thumb"></span></button>
+            </template>
+            <template v-else-if="c.type === 'segmented'">
+              <label class="control__label">{{ c.label }}</label>
+              <div class="segmented">
+                <button v-for="o in c.options" :key="String(o.value)" type="button" class="seg-btn" :class="{ 'seg-btn--active': state[c.key] === o.value }" @click="state[c.key] = o.value">{{ o.label }}</button>
+              </div>
+            </template>
+            <template v-else-if="c.type === 'swatches'">
+              <label class="control__label">{{ c.label }}</label>
+              <div class="swatches">
+                <button v-for="o in c.options" :key="o.value" type="button" class="swatch" :class="{ 'swatch--active': state[c.key] === o.value }" :title="o.label" :style="{ background: o.bg }" @click="state[c.key] = o.value"></button>
+              </div>
+            </template>
+          </div>
+          <div class="code-box">
+            <div class="code-box__head"><span>Vue Usage</span><button type="button" class="copy-btn" @click="copySnippet">{{ copied ? 'Copied' : 'Copy' }}</button></div>
+            <pre><code>{{ snippet }}</code></pre>
+          </div>
+        </aside>
+      </section>
+    </main>
+  `,
+}).mount('#app');
+
+    </script>
+  </body>
+</html>

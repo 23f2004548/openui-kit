@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenUI Kit — Free Open-Source Component Library, CLI &amp; MCP</title>
+    <style>
+      *,*::before,*::after{box-sizing:border-box}
+      :root{
+        color-scheme:dark;
+        --bg:#060609;--surface:#0e0e12;--surface-2:#14141a;
+        --border:rgba(255,255,255,0.085);--border-strong:rgba(255,255,255,0.18);
+        --text:#f5f5f7;--muted:#9a9aa2;--dim:#6b6b73;--accent:#a7deff;
+        font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+        -webkit-font-smoothing:antialiased;
+      }
+      html,body{margin:0;padding:0;background:var(--bg);color:var(--text);min-height:100%}
+      a{color:inherit;text-decoration:none}
+      button,input,select{font-family:inherit}
+      .nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;background:rgba(6,6,9,0.78);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+      .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-0.02em}
+      .brand__mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#38bdf8,#6366f1);display:grid;place-items:center;color:#050508;font-weight:900;font-size:14px}
+      .nav-tabs{display:flex;gap:6px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--border)}
+      .ntab{padding:7px 14px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer}
+      .ntab.is-act{background:#fff;color:#09090b;font-weight:600}
+      .pm-pills{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--surface);border:1px solid var(--border)}
+      .pm{padding:5px 9px;border-radius:7px;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer}
+      .pm.is-act{background:rgba(167,222,255,0.16);color:#e0f2fe}
+      .wrap{max-width:1260px;margin:0 auto;padding:36px 24px 80px}
+      .hero{text-align:center;max-width:780px;margin:0 auto 32px}
+      .hero__pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid rgba(167,222,255,0.28);background:rgba(55,92,168,0.16);font-size:12px;color:#dbeafe;margin-bottom:16px}
+      .hero h1{margin:0 0 12px;font-size:clamp(32px,5vw,54px);line-height:1.06;letter-spacing:-0.035em;font-weight:700}
+      .hero p{margin:0 auto 22px;font-size:16px;line-height:1.55;color:var(--muted);max-width:620px}
+      .cmd-bar{display:inline-flex;align-items:center;gap:12px;padding:11px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border-strong);font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px;color:#e4e4e7;max-width:100%}
+      .copy-sm{padding:5px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:11.5px;cursor:pointer;font-family:Inter,sans-serif}
+      .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin-top:20px;font-size:13px;color:var(--dim)}
+      .stats b{color:var(--text)}
+      .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:28px 0 14px}
+      .search{flex:1;min-width:220px;max-width:360px;padding:10px 14px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13.5px;outline:none}
+      .search:focus{border-color:rgba(167,222,255,0.45)}
+      .sel{padding:10px 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;outline:none}
+      .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+      .chip{padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;cursor:pointer}
+      .chip.is-act{background:#fff;border-color:#fff;color:#09090b;font-weight:600}
+      .count{font-size:12.5px;color:var(--dim);margin-bottom:14px}
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+      .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:9px;transition:border-color .15s,transform .15s;cursor:pointer}
+      .card:hover{border-color:var(--border-strong);transform:translateY(-2px)}
+      .card__top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+      .tag{padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--muted)}
+      .tag--hc{color:#a7deff;border-color:rgba(167,222,255,0.3);background:rgba(55,92,168,0.18)}
+      .card h3{margin:0;font-size:16px;font-weight:600}
+      .card p{margin:0;font-size:12.5px;line-height:1.48;color:var(--muted);flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .card__cmd{font-family:ui-monospace,monospace;font-size:11px;color:#d4d4d8;background:#07070a;border:1px solid var(--border);border-radius:8px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .more{display:block;margin:24px auto 0;padding:11px 24px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:13px;font-weight:500;cursor:pointer}
+      .docs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+      .doc-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+      .doc-card h3{margin:0;font-size:18px}
+      .doc-card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+      .code{margin:0;padding:14px;border-radius:12px;background:#07070a;border:1px solid var(--border);font-family:ui-monospace,monospace;font-size:12px;line-height:1.55;color:#e4e4e7;overflow-x:auto}
+      .modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.82);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px}
+      .modal.is-open{display:flex}
+      .modal__box{width:min(1040px,100%);max-height:92vh;background:#0d0d11;border:1px solid var(--border-strong);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+      .modal__head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border)}
+      .modal__head h2{margin:0;font-size:18px}
+      .modal__frame{width:100%;height:500px;border:0;background:#050507}
+      .modal__foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+      .btn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+      .btn--pri{background:#fff;border-color:#fff;color:#09090b;font-weight:600}
+      .hidden{display:none!important}
+      @media(max-width:760px){.nav{flex-wrap:wrap;padding:12px 16px}.modal__frame{height:360px}}
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="brand">
+        <span class="brand__mark">O</span>
+        <span>OpenUI Kit</span>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="ntab is-act" data-view="browse">Components</button>
+        <button type="button" class="ntab" data-view="cli">CLI</button>
+        <button type="button" class="ntab" data-view="mcp">MCP for Agents</button>
+      </nav>
+      <div class="pm-pills" aria-label="Package manager">
+        <button type="button" class="pm is-act" data-pm="npm">npm</button>
+        <button type="button" class="pm" data-pm="pnpm">pnpm</button>
+        <button type="button" class="pm" data-pm="yarn">yarn</button>
+        <button type="button" class="pm" data-pm="bun">bun</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="view-browse">
+        <div class="hero">
+          <div class="hero__pill">MIT Open Source &middot; 100% Free &middot; Works Offline</div>
+          <h1>Every UI component you need, free for you &amp; your friends.</h1>
+          <p>
+            Browse live WebGL shaders, liquid glass widgets, 3D galleries, AI orbs, KPI dashboards,
+            and micro-interactions. Install via CLI with any package manager or connect directly to your AI agent via MCP.
+          </p>
+          <div class="cmd-bar">
+            <span id="hero-cmd">npx openui-kit add ai-fluid-blob</span>
+            <button type="button" class="copy-sm" id="hero-copy">Copy</button>
+          </div>
+          <div class="stats" id="hero-stats"></div>
+        </div>
+
+        <div class="toolbar">
+          <input id="q" type="search" class="search" placeholder="Search all components, shaders, dashboards…" />
+          <select id="cat-sel" class="sel" aria-label="Filter category"></select>
+        </div>
+        <div id="source-chips" class="chips"></div>
+        <div id="count" class="count"></div>
+        <section id="grid" class="grid"></section>
+        <button id="more" type="button" class="more hidden"></button>
+      </section>
+
+      <section id="view-cli" class="hidden">
+        <div class="hero" style="margin-bottom:28px">
+          <div class="hero__pill">Zero-Dependency Node CLI</div>
+          <h1>Install with any package manager.</h1>
+          <p>Works directly with npm, pnpm, yarn, and bun — outputs standalone offline HTML, online Vue 3 CDN HTML, or drop-in <code>.vue</code> SFCs.</p>
+        </div>
+        <div class="docs-grid" id="cli-docs"></div>
+      </section>
+
+      <section id="view-mcp" class="hidden">
+        <div class="hero" style="margin-bottom:28px">
+          <div class="hero__pill">Stdio JSON-RPC 2.0 MCP Server</div>
+          <h1>Built for every AI coding agent.</h1>
+          <p>Zero npm dependencies. Paste the config below into Antigravity, Claude Desktop, Cursor, Windsurf, or VS Code Copilot so agents can search, inspect, and install any component.</p>
+        </div>
+        <div class="docs-grid" id="mcp-docs"></div>
+      </section>
+    </main>
+
+    <div id="modal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal__box">
+        <div class="modal__head">
+          <div>
+            <h2 id="m-title"></h2>
+            <span id="m-sub" style="font-size:12px;color:var(--muted)"></span>
+          </div>
+          <button type="button" class="btn" id="m-close">Close</button>
+        </div>
+        <iframe id="m-frame" class="modal__frame" title="Component live preview"></iframe>
+        <div class="modal__foot">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <code id="m-cmd" style="font-size:12px;padding:7px 10px;border-radius:8px;background:#07070a;border:1px solid var(--border)"></code>
+            <button type="button" class="btn" id="m-copy">Copy CLI</button>
+            <button type="button" class="btn" id="m-copy-vue">Copy Vue CLI</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a id="m-online" target="_blank" class="btn">Open Vue CDN HTML</a>
+            <a id="m-offline" target="_blank" class="btn btn--pri">Open Offline HTML</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="./catalog.js"></script>
+    <script>
+      const DATA = window.OPENUI_CATALOG || { totalComponents: 0, components: [], sources: {}, categories: {} }
+      const ALL = DATA.components
+      const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
+      let pm = 'npm', source = 'all', cat = 'all', query = '', limit = 60, activeItem = null
+
+      const qEl = document.getElementById('q')
+      const catSel = document.getElementById('cat-sel')
+      const srcChips = document.getElementById('source-chips')
+      const countEl = document.getElementById('count')
+      const gridEl = document.getElementById('grid')
+      const moreEl = document.getElementById('more')
+      const heroCmd = document.getElementById('hero-cmd')
+      const heroStats = document.getElementById('hero-stats')
+      const modal = document.getElementById('modal')
+      const mTitle = document.getElementById('m-title')
+      const mSub = document.getElementById('m-sub')
+      const mFrame = document.getElementById('m-frame')
+      const mCmd = document.getElementById('m-cmd')
+      const mOnline = document.getElementById('m-online')
+      const mOffline = document.getElementById('m-offline')
+
+      const cmdFor = (slug, extra = '') => `${PM_PREFIX[pm]} @23f2004548/openui-kit add ${slug}${extra ? ' ' + extra : ''}`
+
+      heroStats.innerHTML = `<span><b>${ALL.length.toLocaleString()}</b> unique components</span><span><b>${Object.keys(DATA.categories).length}</b> categories</span><span><b>${Object.keys(DATA.sources).length}</b> collections</span><span><b>MIT</b> free forever</span>`
+
+      // Populate category select
+      const sortedCats = Object.entries(DATA.categories).sort((a, b) => b[1] - a[1])
+      catSel.innerHTML = `<option value="all">All categories (${ALL.length})</option>` + sortedCats.map(([k, v]) => `<option value="${k}">${k} (${v})</option>`).join('')
+      catSel.onchange = () => { cat = catSel.value; limit = 60; renderGrid() }
+
+      // Populate source filter chips
+      const srcList = [['all', ALL.length], ...Object.entries(DATA.sources)]
+      function renderSrcChips() {
+        srcChips.innerHTML = srcList.map(([k, v]) => `<button type="button" class="chip${source === k ? ' is-act' : ''}" data-src="${k}">${k === 'all' ? 'All packs' : k} (${v})</button>`).join('')
+        srcChips.querySelectorAll('.chip').forEach((b) => {
+          b.onclick = () => { source = b.dataset.src; limit = 60; renderSrcChips(); renderGrid() }
+        })
+      }
+
+      function renderGrid() {
+        const list = ALL.filter((c) =>
+          (source === 'all' || c.source === source) &&
+          (cat === 'all' || c.category === cat) &&
+          (!query || c.slug.includes(query) || c.title.toLowerCase().includes(query) || c.category.toLowerCase().includes(query) || c.description.toLowerCase().includes(query)),
+        )
+        countEl.textContent = `Showing ${Math.min(limit, list.length)} of ${list.length.toLocaleString()} matching components`
+        gridEl.innerHTML = list.slice(0, limit).map((c) => `
+          <article class="card" data-slug="${c.slug}">
+            <div class="card__top">
+              <span class="tag${c.source === 'handcrafted' ? ' tag--hc' : ''}">${c.source}</span>
+              <span>${c.category}</span>
+            </div>
+            <h3>${c.title}</h3>
+            <p>${c.description}</p>
+            <div class="card__cmd">$ ${cmdFor(c.slug)}</div>
+          </article>
+        `).join('')
+        gridEl.querySelectorAll('.card').forEach((el) => {
+          el.onclick = () => openModal(el.dataset.slug)
+        })
+        if (list.length > limit) {
+          moreEl.classList.remove('hidden')
+          moreEl.textContent = `Load ${Math.min(90, list.length - limit)} more (${(list.length - limit).toLocaleString()} remaining)`
+        } else {
+          moreEl.classList.add('hidden')
+        }
+      }
+
+      function openModal(slug) {
+        const item = ALL.find((c) => c.slug === slug)
+        if (!item) return
+        activeItem = item
+        mTitle.textContent = item.title
+        mSub.textContent = `${item.slug} · ${item.category} · ${item.source}`
+        mCmd.textContent = cmdFor(item.slug)
+        // Relative paths work seamlessly inside GitHub Pages, Vercel, and local file://
+        const offUrl = `../${item.offlinePath}`
+        const onUrl = `../${item.onlinePath}`
+        mOffline.href = offUrl
+        mOnline.href = onUrl
+        mFrame.src = offUrl
+        modal.classList.add('is-open')
+      }
+
+      function closeModal() {
+        modal.classList.remove('is-open')
+        mFrame.src = 'about:blank'
+        activeItem = null
+      }
+
+      document.getElementById('m-close').onclick = closeModal
+      modal.onclick = (e) => { if (e.target === modal) closeModal() }
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal() })
+
+      async function copyText(text, btn, label) {
+        try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = label }, 1300) } catch {}
+      }
+
+      document.getElementById('hero-copy').onclick = (e) => copyText(heroCmd.textContent, e.currentTarget, 'Copy')
+      document.getElementById('m-copy').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug), e.currentTarget, 'Copy CLI')
+      document.getElementById('m-copy-vue').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug, '--format vue'), e.currentTarget, 'Copy Vue CLI')
+
+      function renderDocs() {
+        const run = PM_PREFIX[pm]
+        heroCmd.textContent = cmdFor('ai-fluid-blob')
+        document.getElementById('cli-docs').innerHTML = `
+          <div class="doc-card"><h3>1. Run Locally (Right Now)</h3><p>Before publishing to npm, run the zero-dependency CLI directly from the repo folder:</p><pre class="code">node packages/cli/bin/openui.mjs categories
+node packages/cli/bin/openui.mjs search aurora
+node packages/cli/bin/openui.mjs add ai-fluid-blob --format vue</pre></div>
+          <div class="doc-card"><h3>2. With ${pm.toUpperCase()} (Once Published)</h3><p>Works identically with npx, pnpm dlx, yarn dlx, and bunx (fetches from GitHub Pages automatically):</p><pre class="code">${run} @23f2004548/openui-kit init --framework vue
+${run} @23f2004548/openui-kit search "plasma"
+${run} @23f2004548/openui-kit info ai-fluid-blob
+${run} @23f2004548/openui-kit add ai-fluid-blob --format vue
+${run} @23f2004548/openui-kit add velour-bolster --format offline</pre></div>
+          <div class="doc-card"><h3>3. Config File (openui.json)</h3><p>Point your project to your GitHub Pages registry URL:</p><pre class="code">{
+  "name": "openui-kit",
+  "framework": "vue",
+  "componentsDir": "src/components/openui",
+  "defaultFormat": "vue",
+  "registryUrl": "https://23f2004548.github.io/openui-kit"
+}</pre></div>`
+
+        const mcpPath = 'C:\\\\Users\\\\HP\\\\.gemini\\\\antigravity\\\\scratch\\\\openui-kit\\\\packages\\\\mcp\\\\src\\\\server.mjs'
+        document.getElementById('mcp-docs').innerHTML = `
+          <div class="doc-card"><h3>Antigravity / Claude Desktop / Cursor</h3><p>Add to your MCP config JSON (<code>mcp_config.json</code>, <code>claude_desktop_config.json</code>, or <code>.cursor/mcp.json</code>):</p><pre class="code">{
+  "mcpServers": {
+    "openui-kit": {
+      "command": "node",
+      "args": ["${mcpPath}"]
+    }
+  }
+}</pre></div>
+          <div class="doc-card"><h3>Windsurf / Cline / VS Code Copilot</h3><p>Use the same zero-dependency stdio MCP server once published or cloned locally:</p><pre class="code">{
+  "servers": {
+    "openui-kit": {
+      "type": "stdio",
+      "command": "${run}",
+      "args": ["openui-kit-mcp"]
+    }
+  }
+}</pre></div>
+          <div class="doc-card"><h3>Available MCP Tools</h3><p>Every AI agent automatically gets 4 ready-to-use tools:</p><pre class="code">• list_categories   → All categories & counts
+• search_components → Search by query/category/pack
+• get_component     → Metadata, CLI cmds & source code
+• install_component → Write .vue/.html straight to disk</pre></div>`
+      }
+
+      document.querySelectorAll('.pm').forEach((b) => {
+        b.onclick = () => {
+          pm = b.dataset.pm
+          document.querySelectorAll('.pm').forEach((x) => x.classList.toggle('is-act', x.dataset.pm === pm))
+          renderDocs()
+          renderGrid()
+          if (activeItem) mCmd.textContent = cmdFor(activeItem.slug)
+        }
+      })
+
+      document.querySelectorAll('.ntab').forEach((b) => {
+        b.onclick = () => {
+          const v = b.dataset.view;
+          document.querySelectorAll('.ntab').forEach((x) => x.classList.toggle('is-act', x.dataset.view === v));
+          ['browse', 'cli', 'mcp'].forEach((k) => document.getElementById('view-' + k).classList.toggle('hidden', k !== v));
+        }
+      })
+
+      qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); limit = 60; renderGrid() })
+      moreEl.onclick = () => { limit += 90; renderGrid() }
+
+      renderSrcChips()
+      renderDocs()
+      renderGrid()
+    </script>
+  </body>
+</html>

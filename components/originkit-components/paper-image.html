@@ -1,0 +1,159 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Paper Image — OriginKit Recreation (Vue 3)</title><script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script><style>
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#09090b;--surface:#0f0f12;--surface-elevated:#16161a;
+  --border:rgba(255,255,255,0.08);--border-strong:rgba(255,255,255,0.16);
+  --text:#f4f4f5;--text-muted:#a1a1aa;--text-dim:#71717a;--accent:#a7deff;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+html,body,#app{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text)}
+button,input,select{font-family:inherit}
+a{color:inherit}
+.page{max-width:1180px;margin:0 auto;padding:36px 24px 64px}
+.header{margin-bottom:24px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.badge{font-size:12px;font-weight:500;color:var(--text-muted);background:var(--surface-elevated);border:1px solid var(--border);border-radius:999px;padding:4px 10px}
+.badge--accent{color:#a7deff;border-color:rgba(167,222,255,0.25);background:rgba(55,92,168,0.16)}
+h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacing:-0.025em}
+.subtitle{margin:0;max-width:680px;color:var(--text-muted);font-size:15px;line-height:1.55}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,350px);gap:20px;align-items:start}
+.stage{
+  position:relative;min-height:500px;width:100%;
+  background:radial-gradient(circle at 50% 44%,#141419 0%,#0b0b0e 72%,#08080a 100%);
+  border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.stage__actions{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;z-index:20;pointer-events:none}
+.icon-btn{pointer-events:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--border);background:rgba(20,20,24,0.75);backdrop-filter:blur(8px);color:var(--text-muted);cursor:pointer;transition:all .15s ease}
+.icon-btn:hover{color:var(--text);border-color:var(--border-strong);background:rgba(34,34,40,0.92)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.panel__header{display:flex;align-items:center;justify-content:space-between}
+.panel__header h2{margin:0;font-size:15px;font-weight:600}
+.panel__tag{font-size:12px;color:var(--text-muted)}
+.control{display:flex;flex-direction:column;gap:7px}
+.control--inline{flex-direction:row;align-items:center;justify-content:space-between}
+.control__row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.control__label{font-size:12.5px;color:var(--text-muted);font-weight:500}
+.control__value{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+.segmented{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.segmented--3{grid-template-columns:repeat(3,1fr)}
+.seg-btn{padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text-muted);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s ease}
+.seg-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.seg-btn--active{color:var(--text);background:rgba(255,255,255,0.11);border-color:rgba(255,255,255,0.26)}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.18)}
+.swatch:hover{transform:scale(1.09)}
+.swatch--active{border-color:#fff;box-shadow:0 0 0 2px #09090b,0 0 0 4px rgba(255,255,255,0.42)}
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;background:rgba(255,255,255,0.15);outline:none;cursor:pointer}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #09090b;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer}
+.slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #09090b;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer}
+.toggle{position:relative;width:38px;height:21px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,0.08);padding:2px;cursor:pointer;transition:background .18s ease,border-color .18s ease;flex-shrink:0}
+.toggle--on{background:#f4f4f5;border-color:#f4f4f5}
+.toggle__thumb{display:block;width:15px;height:15px;border-radius:50%;background:#a1a1aa;transform:translateX(0);transition:transform .18s ease,background .18s ease}
+.toggle--on .toggle__thumb{background:#09090b;transform:translateX(17px)}
+.action-row{display:flex;gap:8px}
+.pill-btn{flex:1;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s ease}
+.pill-btn:hover{border-color:var(--border-strong);background:rgba(255,255,255,0.1)}
+.code-box{border:1px solid var(--border);border-radius:12px;background:#09090b;overflow:hidden}
+.code-box__head{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--text-dim)}
+.copy-btn{padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-elevated);color:var(--text-muted);font-size:11px;cursor:pointer}
+.copy-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.code-box pre{margin:0;padding:10px 12px;font-size:11.5px;line-height:1.48;color:#d4d4d8;overflow-x:auto}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:100}
+.modal-card{max-width:460px;width:100%;background:#111115;border:1px solid var(--border-strong);border-radius:18px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,0.7)}
+.modal-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.modal-card__body{padding:18px 20px}
+.modal-card__meta{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.modal-card__title{margin:0 0 6px;font-size:20px;font-weight:600}
+.modal-card__desc{margin:0 0 16px;font-size:13.5px;line-height:1.55;color:var(--text-muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.stage{min-height:420px}}
+
+:root{--bg:#050309;--surface:#101013;--surface-elevated:#16161a;--border:rgba(255,255,255,0.09);--border-strong:rgba(255,255,255,0.18);--text:#f5f5f7;--text-muted:#8e8e93;--text-dim:#636366;--accent:#e4e4e7}
+.stage{background:#000}
+
+.eng-fill{position:relative;width:100%;height:100%;min-height:460px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.eng-canvas{display:block;width:100%;height:100%}
+.lg-panel{position:relative;z-index:2;width:min(380px,92%);padding:20px;border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,0.14),rgba(255,255,255,0.04));border:1px solid rgba(255,255,255,0.24);backdrop-filter:blur(22px) saturate(160%);box-shadow:0 30px 80px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.3);display:flex;flex-direction:column;gap:14px}
+.lg-bg{position:absolute;inset:0;filter:blur(36px);opacity:.78}
+.lg-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lg-chip{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);font-size:12.5px;color:#f4f4f5;cursor:pointer;transition:all .18s}
+.lg-chip.is-act,.lg-chip:hover{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.4)}
+.ai-card{position:relative;z-index:2;width:min(440px,92%);padding:20px;border-radius:18px;background:#101016;border:1px solid rgba(255,255,255,0.14);box-shadow:0 24px 64px rgba(0,0,0,0.65);display:flex;flex-direction:column;gap:12px}
+.ai-code{margin:0;padding:12px;border-radius:10px;background:#07070a;border:1px solid rgba(255,255,255,0.08);font-family:ui-monospace,monospace;font-size:12px;line-height:1.5;overflow-x:auto;color:#d4d4d8}
+.kpi-card{position:relative;z-index:2;width:min(540px,94%);padding:20px;border-radius:18px;background:#0e0e13;border:1px solid rgba(255,255,255,0.13);box-shadow:0 24px 64px rgba(0,0,0,0.6);display:flex;flex-direction:column;gap:14px}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi-tile{padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)}
+.kpi-tile small{display:block;font-size:11px;color:#a1a1aa;margin-bottom:4px}
+.kpi-tile b{font-size:19px;font-weight:700;display:block}
+.kpi-delta{font-size:11px;color:#34d399;margin-top:2px;display:block}
+.kpi-delta.neg{color:#fb7185}
+.kpi-svg{width:100%;height:190px;display:block}
+.kpi-tip{font-size:12px;color:#a1a1aa;text-align:center}
+
+
+.c3-stage{position:relative;width:100%;height:100%;min-height:460px;display:flex;align-items:center;justify-content:center;perspective:1100px;overflow:hidden;padding:24px}
+.c3-box{position:relative;width:270px;height:320px;border-radius:18px;overflow:hidden;background:#131318;border:1px solid rgba(255,255,255,0.2);box-shadow:0 30px 80px rgba(0,0,0,0.68);transform-style:preserve-3d;transition:transform .22s ease-out;cursor:pointer}
+.c3-box img{width:100%;height:100%;object-fit:cover;display:block}
+.c3-ov{position:absolute;inset:auto 14px 14px 14px;padding:10px 12px;border-radius:12px;background:rgba(9,9,11,0.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.12)}
+.c3-ov b{display:block;font-size:14px}.c3-ov span{font-size:11.5px;color:#a1a1aa}
+.bt-btn{position:relative;min-width:190px;padding:15px 32px;border-radius:14px;border:1px solid rgba(255,255,255,0.24);background:#18181d;color:#f4f4f5;font-size:15px;font-weight:600;cursor:pointer;overflow:hidden;box-shadow:0 18px 46px rgba(0,0,0,0.55);transition:transform .2s cubic-bezier(.22,1,.36,1),background .2s,border-color .2s}
+.bt-btn:hover{transform:translateY(-2px) scale(1.03)}
+.tx-box{max-width:560px;padding:32px;text-align:center}
+.tx-big{margin:0;font-size:clamp(34px,6vw,68px);font-weight:800;letter-spacing:-0.03em;line-height:1.1}
+.fm-box{width:min(420px,92%);padding:22px;border-radius:18px;background:#101015;border:1px solid rgba(255,255,255,0.14);box-shadow:0 24px 64px rgba(0,0,0,0.62);display:flex;flex-direction:column;gap:12px}
+.fm-in{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#09090d;color:#f4f4f5;font-size:13.5px;outline:none}
+.fm-in:focus{border-color:rgba(167,222,255,0.5)}
+.bk-wrap{width:min(580px,94%);padding:20px;border-radius:18px;background:#0e0e13;border:1px solid rgba(255,255,255,0.13);display:flex;flex-direction:column;gap:12px}
+.bk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bk-tile{padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:12.5px}
+.bk-tile b{display:block;font-size:14px;margin-bottom:4px}
+
+.ld-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;height:100%;min-height:460px}
+.ld-ring{position:relative;width:96px;height:96px;border-radius:50%}
+.ld-ring i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--ld-col,#f5f5f7);animation:ldSpin var(--ld-dur,1.2s) linear infinite}
+.ld-ring i:nth-child(2){inset:12px;border-top-color:var(--ld-col2,#71717a);animation-duration:calc(var(--ld-dur,1.2s)*1.45);animation-direction:reverse}
+.ld-ring i:nth-child(3){inset:24px;border-top-color:var(--ld-col,#f5f5f7);animation-duration:calc(var(--ld-dur,1.2s)*0.8)}
+@keyframes ldSpin{to{transform:rotate(360deg)}}
+.bd-card{position:relative;width:330px;height:210px;border-radius:20px;padding:1.5px;overflow:hidden;background:rgba(255,255,255,0.08)}
+.bd-spin{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;background:conic-gradient(from 0deg,transparent 72%,var(--bd-col,#a7deff) 92%,#fff 98%,transparent 100%);animation:ldSpin 3.4s linear infinite}
+.bd-inner{position:relative;z-index:2;width:100%;height:100%;border-radius:18.5px;background:#0a0a0c;padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+.gm-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;width:100%;height:100%;min-height:460px}
+.gm-cv{border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#050507;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
+.gm-hud{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#a1a1aa}
+</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"116","slug":"paper-image","title":"Paper Image","category":"Image","kind":"components","engine":"card3d","variant":"","mode":15,"colorA":"#0284c7","colorB":"#7dd3fc","badge":"OriginKit · Image","desc":"Textured paper-curl/crinkle image effect.","label":"Paper Image"};
+const PRINTS_C3 = [{"id":"alpine-dawn","title":"Alpine Dawn","meta":"01 · Switzerland","desc":"Crisp glacier ridges illuminated by early morning apricot sunlight above a quiet valley mist.","src":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23172554%22%2F%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22%2360a5fa%22%2F%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23fed7aa%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23fb923c%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22m1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23e0f2fe%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231e3a8a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22800%22%20fill%3D%22url(%23sky)%22%2F%3E%3Ccircle%20cx%3D%22445%22%20cy%3D%22240%22%20r%3D%2278%22%20fill%3D%22%23fef3c7%22%20opacity%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M0%20540%20L165%20310%20L300%20470%20L430%20290%20L640%20520%20L640%20800%20L0%20800Z%22%20fill%3D%22%231e293b%22%20opacity%3D%220.65%22%2F%3E%3Cpath%20d%3D%22M0%20600%20L140%20410%20L255%20520%20L385%20350%20L545%20540%20L640%20470%20L640%20800%20L0%20800Z%22%20fill%3D%22url(%23m1)%22%2F%3E%3Cpath%20d%3D%22M0%20660%20Q200%20610%20380%20655%20T640%20640%20L640%20800%20L0%20800Z%22%20fill%3D%22%230f172a%22%2F%3E%3Cellipse%20cx%3D%22320%22%20cy%3D%22690%22%20rx%3D%22280%22%20ry%3D%2238%22%20fill%3D%22%23bae6fd%22%20opacity%3D%220.18%22%2F%3E%3C%2Fsvg%3E"},{"id":"desert-dune","title":"Sienna Dunes","meta":"02 · Namibia","desc":"Wind-carved sweeping sand crests splitting warm terracotta light and deep indigo shadows.","src":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23431407%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%23c2410c%22%2F%3E%3Cstop%20offset%3D%2285%25%22%20stop-color%3D%22%23fdba74%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23fef3c7%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22d1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ea580c%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%237c2d12%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22800%22%20fill%3D%22url(%23s)%22%2F%3E%3Ccircle%20cx%3D%22190%22%20cy%3D%22260%22%20r%3D%2264%22%20fill%3D%22%23fffbeb%22%20opacity%3D%220.88%22%2F%3E%3Cpath%20d%3D%22M0%20490%20Q180%20390%20380%20480%20T640%20460%20L640%20800%20L0%20800Z%22%20fill%3D%22%239a3412%22%2F%3E%3Cpath%20d%3D%22M0%20590%20Q240%20440%20430%20610%20T640%20560%20L640%20800%20L0%20800Z%22%20fill%3D%22url(%23d1)%22%2F%3E%3Cpath%20d%3D%22M0%20680%20Q180%20570%20360%20700%20T640%20650%20L640%20800%20L0%20800Z%22%20fill%3D%22%232a0a04%22%2F%3E%3Cpath%20d%3D%22M180%20490%20Q320%20570%20430%20610%22%20stroke%3D%22%23fde68a%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20opacity%3D%220.45%22%2F%3E%3C%2Fsvg%3E"},{"id":"nordic-aurora","title":"Polar Curtain","meta":"03 · Iceland","desc":"Ribbons of mint and sapphire solar light drifting silently over volcanic coastal peaks.","src":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22n%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23020617%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23042f2e%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2334d399%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%2240%25%22%20stop-color%3D%22%236ee7b7%22%20stop-opacity%3D%220.75%22%2F%3E%3Cstop%20offset%3D%2270%25%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%220.65%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23818cf8%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22800%22%20fill%3D%22url(%23n)%22%2F%3E%3Cpath%20d%3D%22M-40%20310%20Q140%20160%20320%20260%20T680%20180%20L680%20440%20Q460%20360%20280%20430%20T-40%20390Z%22%20fill%3D%22url(%23a)%22%2F%3E%3Cpath%20d%3D%22M-20%20220%20Q200%20100%20390%20230%20T660%20150%22%20stroke%3D%22%23a7f3d0%22%20stroke-width%3D%228%22%20fill%3D%22none%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22240%22%20cy%3D%2280%22%20r%3D%221.5%22%20fill%3D%22%23e0f2fe%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%22110%22%20r%3D%222.2%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22410%22%20cy%3D%2260%22%20r%3D%221.5%22%20fill%3D%22%23cffafe%22%2F%3E%3Cpath%20d%3D%22M0%20610%20L140%20490%20L260%20580%20L420%20450%20L560%20570%20L640%20520%20L640%20800%20L0%20800Z%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22640%22%20width%3D%22640%22%20height%3D%22160%22%20fill%3D%22%23030712%22%2F%3E%3Cellipse%20cx%3D%22310%22%20cy%3D%22700%22%20rx%3D%22220%22%20ry%3D%2230%22%20fill%3D%22%2334d399%22%20opacity%3D%220.16%22%2F%3E%3C%2Fsvg%3E"},{"id":"mist-forest","title":"Cedar Fog","meta":"04 · Oregon","desc":"Layered evergreen ridges dissolving into silver rain clouds after a quiet Pacific storm.","src":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%23334155%22%2F%3E%3Cstop%20offset%3D%2280%25%22%20stop-color%3D%22%2394a3b8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231e293b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22800%22%20fill%3D%22url(%23f)%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22300%22%20r%3D%22120%22%20fill%3D%22%23e2e8f0%22%20opacity%3D%220.16%22%2F%3E%3Cpath%20d%3D%22M0%20440%20Q190%20360%20360%20430%20T640%20410%20L640%20800%20L0%20800Z%22%20fill%3D%22%231e293b%22%20opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M0%20530%20Q180%20460%20380%20540%20T640%20495%20L640%20800%20L0%20800Z%22%20fill%3D%22%23142322%22%2F%3E%3Cpath%20d%3D%22M0%20630%20Q220%20560%20410%20640%20T640%20590%20L640%20800%20L0%20800Z%22%20fill%3D%22%230b1514%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22470%22%20width%3D%22640%22%20height%3D%2240%22%20fill%3D%22%23cbd5e1%22%20opacity%3D%220.1%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22575%22%20width%3D%22640%22%20height%3D%2235%22%20fill%3D%22%23cbd5e1%22%20opacity%3D%220.08%22%2F%3E%3C%2Fsvg%3E"},{"id":"obsidian-arch","title":"Nocturne Arch","meta":"05 · Tokyo","desc":"Minimalist concrete geometry illuminated by soft cyan moonlight and crisp diagonal shadows.","src":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2318181b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%233f3f46%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2309090b%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23e0f2fe%22%20stop-opacity%3D%220.4%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22800%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M120%20800%20L120%20260%20A200%20200%200%200%201%20520%20260%20L520%20800%20L420%20800%20L420%20270%20A100%20100%200%200%200%20220%20270%20L220%20800Z%22%20fill%3D%22%2327272a%22%2F%3E%3Cpath%20d%3D%22M220%20270%20A100%20100%200%200%201%20420%20270%20L420%20800%20L220%20800Z%22%20fill%3D%22%2309090b%22%2F%3E%3Cpolygon%20points%3D%22220%2C270%20420%2C170%20420%2C560%20220%2C660%22%20fill%3D%22url(%23beam)%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22360%22%20r%3D%2238%22%20fill%3D%22%23e0f2fe%22%20opacity%3D%220.82%22%2F%3E%3C%2Fsvg%3E"},{"id":"sunset-lagoon","title":"Coral Horizon","meta":"06 · Maldives","desc":"Mirror-still tropical water reflecting violet dusk clouds and warm amber horizon light.","src":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22c%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23311042%22%2F%3E%3Cstop%20offset%3D%2235%25%22%20stop-color%3D%22%239d174d%22%2F%3E%3Cstop%20offset%3D%2256%25%22%20stop-color%3D%22%23fb7185%22%2F%3E%3Cstop%20offset%3D%2268%25%22%20stop-color%3D%22%23fde68a%22%2F%3E%3Cstop%20offset%3D%2270%25%22%20stop-color%3D%22%230f766e%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23042f2e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22800%22%20fill%3D%22url(%23c)%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22495%22%20r%3D%2276%22%20fill%3D%22%23fef08a%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22190%22%20y%3D%22556%22%20width%3D%22260%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23fef08a%22%20opacity%3D%220.65%22%2F%3E%3Crect%20x%3D%22225%22%20y%3D%22576%22%20width%3D%22190%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23fda4af%22%20opacity%3D%220.5%22%2F%3E%3Crect%20x%3D%22255%22%20y%3D%22596%22%20width%3D%22130%22%20height%3D%223%22%20rx%3D%221.5%22%20fill%3D%22%23fde68a%22%20opacity%3D%220.4%22%2F%3E%3Crect%20x%3D%22280%22%20y%3D%22618%22%20width%3D%2280%22%20height%3D%223%22%20rx%3D%221.5%22%20fill%3D%22%2399f6e4%22%20opacity%3D%220.3%22%2F%3E%3C%2Fsvg%3E"},{"id":"cobalt-wave","title":"Indigo Tide","meta":"07 · Azores","desc":"Layered deep-ocean swells breaking into glassy cobalt contours beneath silver haze.","src":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22w%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230c4a6e%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%231d4ed8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22800%22%20fill%3D%22url(%23w)%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22210%22%20r%3D%2295%22%20fill%3D%22%23bae6fd%22%20opacity%3D%220.22%22%2F%3E%3Cpath%20d%3D%22M0%20390%20Q160%20310%20340%20400%20T640%20360%20L640%20800%20L0%20800Z%22%20fill%3D%22%231e40af%22%20opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M0%20500%20Q190%20410%20390%20520%20T640%20470%20L640%20800%20L0%20800Z%22%20fill%3D%22%23172554%22%20opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M0%20620%20Q150%20540%20320%20640%20T640%20590%20L640%20800%20L0%20800Z%22%20fill%3D%22%23091124%22%2F%3E%3Cpath%20d%3D%22M0%20500%20Q190%20410%20390%20520%20T640%20470%22%20stroke%3D%22%237dd3fc%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20opacity%3D%220.48%22%2F%3E%3C%2Fsvg%3E"},{"id":"prism-studio","title":"Glass Study","meta":"08 · Studio","desc":"Refractive frosted spheres floating inside soft lavender and pearl studio illumination.","src":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22p%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231e1b4b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%234338ca%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22o1%22%20cx%3D%2235%25%22%20cy%3D%2230%25%22%20r%3D%2265%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23e0e7ff%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231e1b4b%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22o2%22%20cx%3D%2235%25%22%20cy%3D%2230%25%22%20r%3D%2265%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f5d0fe%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23a855f7%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231e1b4b%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22800%22%20fill%3D%22url(%23p)%22%2F%3E%3Ccircle%20cx%3D%22270%22%20cy%3D%22360%22%20r%3D%22155%22%20fill%3D%22url(%23o1)%22%2F%3E%3Ccircle%20cx%3D%22420%22%20cy%3D%22495%22%20r%3D%22110%22%20fill%3D%22url(%23o2)%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22205%22%20cy%3D%22285%22%20r%3D%2236%22%20fill%3D%22%23fff%22%20opacity%3D%220.3%22%2F%3E%3C%2Fsvg%3E"}];
+function createEngineComponent(container, spec, initial={}){
+  const opts={tilt:16,speed:1,accent:spec.colorA||'#a7deff',...initial};
+  container.className='c3-stage';
+  const p=PRINTS_C3[(spec.mode||0)%PRINTS_C3.length];
+  let flipped=false, spin=0, rafId=null, lastTs=0;
+  const box=document.createElement('div'); box.className='c3-box';
+  if(spec.variant==='device'){
+    box.style.width='220px'; box.style.height='390px'; box.style.borderRadius='32px'; box.style.borderWidth='6px'; box.style.borderColor='#27272a';
+  } else if(spec.variant==='laptop'){
+    box.style.width='380px'; box.style.height='240px'; box.style.borderRadius='16px'; box.style.borderBottom='12px solid #3f3f46';
+  } else if(spec.variant==='card'){
+    box.style.width='340px'; box.style.height='212px';
+  } else if(spec.variant==='cube'){
+    box.style.width='210px'; box.style.height='210px'; box.style.borderColor=opts.accent;
+  }
+  box.innerHTML='<img src="'+p.src+'" alt="'+spec.title+'"/><div class="c3-ov"><b>'+spec.title+'</b><span>'+(spec.desc||p.meta)+'</span></div>';
+  container.innerHTML=''; container.appendChild(box);
+  let px=0,py=0,hover=false;
+  function tick(ts){
+    const dt=lastTs?Math.min((ts-lastTs)/1000,0.05):0.016; lastTs=ts;
+    if(!hover) spin+=dt*22*Number(opts.speed);
+    const rx=hover?(-py*Number(opts.tilt)):Math.sin(spin*0.03)*6;
+    const ry=hover?(px*Number(opts.tilt)):(flipped?180:Math.cos(spin*0.025)*12);
+    box.style.transform='rotateX('+rx.toFixed(1)+'deg) rotateY('+ry.toFixed(1)+'deg)';
+    rafId=requestAnimationFrame(tick);
+  }
+  container.addEventListener('pointermove',(e)=>{const r=container.getBoundingClientRect();px=((e.clientX-r.left)/r.width)*2-1;py=((e.clientY-r.top)/r.height)*2-1;hover=true;});
+  container.addEventListener('pointerleave',()=>{hover=false;px=0;py=0;});
+  box.addEventListener('click',()=>{flipped=!flipped;});
+  rafId=requestAnimationFrame(tick);
+  return {update(n){Object.assign(opts,n);},replay(){flipped=false;spin=0;},destroy(){cancelAnimationFrame(rafId);}};
+};createApp({setup(){const r=ref(null);let i=null;onMounted(()=>{i=createEngineComponent(r.value,SPEC,{});});onBeforeUnmount(()=>{i&&i.destroy();});return{r};},template:'<main class="page"><header class="header"><div class="badges"><span class="badge">Vue 3 CDN</span><span class="badge">Image</span><span class="badge badge--accent">Paper Image</span></div><h1>Paper Image</h1><p class="subtitle">Textured paper-curl/crinkle image effect.</p></header><div class="stage" style="min-height:500px"><div ref="r" style="width:100%;height:100%"></div></div></main>'}).mount("#app");</script></body></html>

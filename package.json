@@ -1,0 +1,45 @@
+{
+  "name": "@23f2004548/openui-kit",
+  "version": "1.0.0",
+  "description": "Free, open-source UI component library (2,212+ components) with zero-dependency CLI (npm/pnpm/yarn/bun) and stdio MCP server for AI agents.",
+  "license": "MIT",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "packages/cli/bin/openui.mjs",
+    "packages/mcp/src/server.mjs",
+    "registry/index.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "openui": "./packages/cli/bin/openui.mjs",
+    "openui-kit": "./packages/cli/bin/openui.mjs",
+    "openui-mcp": "./packages/mcp/src/server.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/23f2004548/openui-kit.git"
+  },
+  "homepage": "https://23f2004548.github.io/openui-kit/",
+  "keywords": [
+    "ui",
+    "components",
+    "vue",
+    "webgl",
+    "shaders",
+    "cli",
+    "mcp",
+    "open-source"
+  ],
+  "scripts": {
+    "cli": "node ./packages/cli/bin/openui.mjs",
+    "mcp": "node ./packages/mcp/src/server.mjs",
+    "web": "npx --yes http-server . -p 4321 -c-1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
