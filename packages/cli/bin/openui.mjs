@@ -18,8 +18,40 @@ function readConfig() {
   return {}
 }
 
+const DEFAULT_REMOTE_BASE = 'https://23f2004548.github.io/openui-kit'
+const SLUG_RE = /^[a-z0-9-]+$/
+const MAX_REGISTRY_BYTES = 5 * 1024 * 1024
+const MAX_ASSET_BYTES = 2 * 1024 * 1024
+const FETCH_TIMEOUT_MS = 10000
+
+function validateRemoteBase(raw) {
+  const cleaned = String(raw || '').trim().replace(/\/+$/, '')
+  if (!cleaned) return ''
+  let u
+  try { u = new URL(cleaned) } catch { throw new Error(`Invalid registry URL: ${cleaned}`) }
+  const isLocalHttp = u.protocol === 'http:' && ['localhost', '127.0.0.1', '::1', '[::1]'].includes(u.hostname)
+  if (u.protocol !== 'https:' && !isLocalHttp) {
+    throw new Error(`Insecure registry URL rejected (must use https://): ${cleaned}`)
+  }
+  return cleaned
+}
+
 const cfg = readConfig()
-const REMOTE_BASE = (process.env.OPENUI_REGISTRY_URL || cfg.registryUrl || 'https://23f2004548.github.io/openui-kit').replace(/\/+$/, '')
+const rawRemote = process.env.OPENUI_REGISTRY_URL || cfg.registryUrl || DEFAULT_REMOTE_BASE
+const REMOTE_BASE = validateRemoteBase(rawRemote)
+if (cfg.registryUrl && !process.env.OPENUI_REGISTRY_URL && REMOTE_BASE !== DEFAULT_REMOTE_BASE) {
+  console.warn(`[openui] Warning: openui.json overrides registryUrl to third-party host: ${REMOTE_BASE}`)
+}
+
+async function fetchWithLimits(url, maxBytes) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), redirect: 'follow' })
+  if (!res.ok) return { ok: false, status: res.status, text: '' }
+  const cl = Number(res.headers.get('content-length') || '0')
+  if (cl > maxBytes) throw new Error(`Remote response too large (${cl} bytes > ${maxBytes}): ${url}`)
+  const buf = Buffer.from(await res.arrayBuffer())
+  if (buf.length > maxBytes) throw new Error(`Remote response exceeded limit (${buf.length} bytes > ${maxBytes}): ${url}`)
+  return { ok: true, status: res.status, text: buf.toString('utf8') }
+}
 
 function getFlag(name, fallback = undefined) {
   const idx = args.indexOf(`--${name}`)
@@ -41,10 +73,22 @@ function getPositionalArgs(start = 1) {
   return out
 }
 
+function validateRelPath(relPath) {
+  let decoded
+  try { decoded = decodeURIComponent(String(relPath || '')) } catch { throw new Error(`Malformed asset path: ${relPath}`) }
+  const normalized = decoded.replace(/\\/g, '/').replace(/^\/+/, '')
+  if (!normalized || normalized.includes('\0') || normalized.split('/').some((seg) => seg === '..' || seg === '.')) {
+    throw new Error(`Unsafe component path rejected: ${relPath}`)
+  }
+  return normalized
+}
+
 function safeResolveInside(base, relPath) {
-  const normalized = path.resolve(base, String(relPath || ''))
-  const prefix = base.endsWith(path.sep) ? base : base + path.sep
-  if (normalized !== base && !normalized.startsWith(prefix)) {
+  const clean = validateRelPath(relPath)
+  const resolvedBase = path.resolve(base)
+  const normalized = path.resolve(resolvedBase, clean)
+  const prefix = resolvedBase.endsWith(path.sep) ? resolvedBase : resolvedBase + path.sep
+  if (normalized !== resolvedBase && !normalized.startsWith(prefix)) {
     throw new Error(`Unsafe component path rejected: ${relPath}`)
   }
   return normalized
@@ -53,9 +97,9 @@ function safeResolveInside(base, relPath) {
 async function loadRegistry() {
   if (REMOTE_BASE) {
     try {
-      const res = await fetch(`${REMOTE_BASE}/registry/index.json`)
+      const res = await fetchWithLimits(`${REMOTE_BASE}/registry/index.json`, MAX_REGISTRY_BYTES)
       if (res.ok) {
-        const data = await res.json()
+        const data = JSON.parse(res.text)
         if (data && Array.isArray(data.components)) return data
         console.warn('[openui] Remote registry returned invalid JSON shape, falling back to local registry.')
       } else {
@@ -73,17 +117,16 @@ async function loadRegistry() {
 }
 
 async function readComponentAsset(relPath) {
+  const cleanRel = validateRelPath(relPath)
   // 1) Try local repo copy first (instant, works offline) with traversal guard
-  const absLocal = safeResolveInside(ROOT, relPath)
+  const absLocal = safeResolveInside(ROOT, cleanRel)
   if (fs.existsSync(absLocal)) return fs.readFileSync(absLocal, 'utf8')
-  // 2) Fetch from configured remote host (GitHub Pages / Vercel / Cloudflare Pages / GitHub Raw)
+  // 2) Fetch from configured remote host (HTTPS-enforced, timeout & size capped)
   if (REMOTE_BASE) {
-    const cleanRel = String(relPath).replace(/^\/+/, '')
-    if (cleanRel.includes('..')) throw new Error(`Unsafe remote asset path rejected: ${relPath}`)
     const url = `${REMOTE_BASE}/${cleanRel}`
-    const res = await fetch(url)
+    const res = await fetchWithLimits(url, MAX_ASSET_BYTES)
     if (!res.ok) throw new Error(`Failed to fetch ${url} (HTTP ${res.status})`)
-    return await res.text()
+    return res.text
   }
   throw new Error(`File not found locally (${absLocal}). Set OPENUI_REGISTRY_URL or registryUrl in openui.json.`)
 }
@@ -145,7 +188,7 @@ Commands:
   list [category] [--limit 30]                         List components
   search <query> [--limit 20]                          Search components
   info <slug>                                          Show details & install commands
-  add <slug> [--format offline|online|vue] [--dir .]   Install component into your project
+  add <slug> [--format offline|online|vue] [--dir .] [--force]  Install component into your project
   help                                                 Show this help message
 `)
 }
@@ -162,7 +205,7 @@ async function main() {
       process.exit(1)
     }
     const dir = getFlag('dir', fw === 'vue' ? 'src/components/openui' : 'components/openui')
-    const regUrl = getFlag('registry', cfg.registryUrl || 'https://23f2004548.github.io/openui-kit')
+    const regUrl = validateRemoteBase(getFlag('registry', cfg.registryUrl || DEFAULT_REMOTE_BASE))
     const outCfg = { name: 'openui-kit', version: registry.version, framework: fw, componentsDir: dir, defaultFormat: fw === 'vue' ? 'vue' : 'offline', registryUrl: regUrl }
     const out = path.resolve(process.cwd(), 'openui.json')
     fs.writeFileSync(out, JSON.stringify(outCfg, null, 2) + '\n', 'utf8')
@@ -171,7 +214,7 @@ async function main() {
   }
 
   if (cmd === 'categories') {
-    const counts = {}
+    const counts = Object.create(null)
     for (const c of items) counts[c.category] = (counts[c.category] || 0) + 1
     const rows = Object.entries(counts).sort((a, b) => b[1] - a[1])
     console.log(`\n${items.length} total components across ${rows.length} categories:\n`)
@@ -227,11 +270,16 @@ async function main() {
     const item = items.find((c) => c.slug === slug)
     if (!item) { console.error(`Component not found: ${slug}\nTry: openui search ${slug}`); process.exit(1) }
 
+    if (!SLUG_RE.test(item.slug)) {
+      console.error(`Unsafe component slug rejected: ${item.slug}`)
+      process.exit(1)
+    }
     const format = getFlag('format', cfg.defaultFormat || (item.vuePath ? 'vue' : 'offline'))
     if (!['offline', 'online', 'vue'].includes(format)) {
       console.error(`Invalid --format "${format}". Expected "offline", "online", or "vue".`)
       process.exit(1)
     }
+    const force = args.includes('--force')
     const targetDir = path.resolve(process.cwd(), getFlag('dir', cfg.componentsDir || 'src/components/openui'))
     fs.mkdirSync(targetDir, { recursive: true })
 
@@ -239,17 +287,20 @@ async function main() {
       const code = item.vuePath
         ? await readComponentAsset(item.vuePath)
         : wrapHtmlAsVueSfc(await readComponentAsset(item.offlinePath), item)
-      const outPath = path.join(targetDir, `${toPascal(item.slug)}.vue`)
+      const outPath = safeResolveInside(targetDir, `${toPascal(item.slug)}.vue`)
+      if (fs.existsSync(outPath) && !force) throw new Error(`Refusing to overwrite existing file (pass --force): ${outPath}`)
       fs.writeFileSync(outPath, code, 'utf8')
       console.log(`Installed Vue SFC -> ${outPath}`)
     } else if (format === 'online') {
       const code = await readComponentAsset(item.onlinePath)
-      const outPath = path.join(targetDir, `${item.slug}.html`)
+      const outPath = safeResolveInside(targetDir, `${item.slug}.html`)
+      if (fs.existsSync(outPath) && !force) throw new Error(`Refusing to overwrite existing file (pass --force): ${outPath}`)
       fs.writeFileSync(outPath, code, 'utf8')
       console.log(`Installed online Vue CDN HTML -> ${outPath}`)
     } else {
       const code = await readComponentAsset(item.offlinePath)
-      const outPath = path.join(targetDir, `${item.slug}-offline.html`)
+      const outPath = safeResolveInside(targetDir, `${item.slug}-offline.html`)
+      if (fs.existsSync(outPath) && !force) throw new Error(`Refusing to overwrite existing file (pass --force): ${outPath}`)
       fs.writeFileSync(outPath, code, 'utf8')
       console.log(`Installed offline HTML -> ${outPath}`)
     }

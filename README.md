@@ -7,25 +7,16 @@ Free, MIT-licensed open-source UI component platform containing **2,212+ unique 
 - **Zero-Dependency stdio MCP Server (`packages/mcp/src/server.mjs`)** — Works with **Antigravity**, **Claude Desktop**, **Cursor**, **Windsurf**, **Cline**, **Zed**, and **VS Code Copilot**.
 - **Auto GitHub Pages Workflow (`.github/workflows/pages.yml`)** — Pushing to `main` automatically publishes the website, `registry/index.json`, and all 4,400+ HTML files free on GitHub Pages.
 
-## Final 3 Commands to Publish Live for Friends
+## Quick Start
 
-### 1. Replace placeholder username
-Replace `YOUR_USERNAME` / `@your-username` in:
-- `package.json`
-- `packages/cli/bin/openui.mjs`
-- `packages/mcp/src/server.mjs`
-- `web/index.html`
-
-### 2. Push to GitHub (auto-deploys website + remote registry!)
-Create an empty public GitHub repository named `openui-kit`, then run:
+### 1. Local development
+Serve locally (bound to `127.0.0.1` only):
 ```bash
-cd openui-kit
-git add .
-git commit -m "feat: initial OpenUI Kit release (2,212 components, CLI, MCP, Pages)"
-git remote add origin https://github.com/23f2004548/openui-kit.git
-git push -u origin main
+npm run web
 ```
-Enable **Settings → Pages → Source: GitHub Actions**. Your live site & remote registry will be at:
+
+### 2. GitHub Pages (auto-deploys website + remote registry)
+Pushing to `main` runs `.github/workflows/pages.yml` and publishes to:
 `https://23f2004548.github.io/openui-kit/`
 
 ### 3. Publish CLI + MCP to npm (~20 KB package!)

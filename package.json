@@ -37,7 +37,7 @@
   "scripts": {
     "cli": "node ./packages/cli/bin/openui.mjs",
     "mcp": "node ./packages/mcp/src/server.mjs",
-    "web": "npx --yes http-server . -p 4321 -c-1"
+    "web": "npx --yes http-server . -a 127.0.0.1 -p 4321 -c-1"
   },
   "engines": {
     "node": ">=18"

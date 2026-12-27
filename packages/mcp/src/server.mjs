@@ -11,15 +11,56 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..', '..', '..')
 const LOCAL_REGISTRY_PATH = path.join(ROOT, 'registry', 'index.json')
-const REMOTE_BASE = (process.env.OPENUI_REGISTRY_URL || 'https://23f2004548.github.io/openui-kit').replace(/\/+$/, '')
+const DEFAULT_REMOTE_BASE = 'https://23f2004548.github.io/openui-kit'
+const SLUG_RE = /^[a-z0-9-]+$/
+const MAX_REGISTRY_BYTES = 5 * 1024 * 1024
+const MAX_ASSET_BYTES = 2 * 1024 * 1024
+const FETCH_TIMEOUT_MS = 10000
 
-function safeResolveInside(base, relPath) {
-  const normalized = path.resolve(base, String(relPath || ''))
-  const prefix = base.endsWith(path.sep) ? base : base + path.sep
-  if (normalized !== base && !normalized.startsWith(prefix)) {
+function validateRemoteBase(raw) {
+  const cleaned = String(raw || '').trim().replace(/\/+$/, '')
+  if (!cleaned) return ''
+  let u
+  try { u = new URL(cleaned) } catch { throw new Error(`Invalid OPENUI_REGISTRY_URL: ${cleaned}`) }
+  const isLocalHttp = u.protocol === 'http:' && ['localhost', '127.0.0.1', '::1', '[::1]'].includes(u.hostname)
+  if (u.protocol !== 'https:' && !isLocalHttp) {
+    throw new Error(`Insecure OPENUI_REGISTRY_URL rejected (must use https://): ${cleaned}`)
+  }
+  return cleaned
+}
+
+const REMOTE_BASE = validateRemoteBase(process.env.OPENUI_REGISTRY_URL || DEFAULT_REMOTE_BASE)
+const ALLOWED_ROOT = process.env.OPENUI_ALLOWED_ROOT ? path.resolve(process.env.OPENUI_ALLOWED_ROOT) : null
+
+function validateRelPath(relPath) {
+  let decoded
+  try { decoded = decodeURIComponent(String(relPath || '')) } catch { throw new Error(`Malformed asset path: ${relPath}`) }
+  const normalized = decoded.replace(/\\/g, '/').replace(/^\/+/, '')
+  if (!normalized || normalized.includes('\0') || normalized.split('/').some((seg) => seg === '..' || seg === '.')) {
     throw new Error(`Unsafe asset path rejected: ${relPath}`)
   }
   return normalized
+}
+
+function safeResolveInside(base, relPath) {
+  const clean = validateRelPath(relPath)
+  const resolvedBase = path.resolve(base)
+  const normalized = path.resolve(resolvedBase, clean)
+  const prefix = resolvedBase.endsWith(path.sep) ? resolvedBase : resolvedBase + path.sep
+  if (normalized !== resolvedBase && !normalized.startsWith(prefix)) {
+    throw new Error(`Unsafe asset path rejected: ${relPath}`)
+  }
+  return normalized
+}
+
+async function fetchWithLimits(url, maxBytes) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), redirect: 'follow' })
+  if (!res.ok) return { ok: false, status: res.status, text: '' }
+  const cl = Number(res.headers.get('content-length') || '0')
+  if (cl > maxBytes) throw new Error(`Remote response too large (${cl} bytes > ${maxBytes})`)
+  const buf = Buffer.from(await res.arrayBuffer())
+  if (buf.length > maxBytes) throw new Error(`Remote response exceeded limit (${buf.length} bytes > ${maxBytes})`)
+  return { ok: true, status: res.status, text: buf.toString('utf8') }
 }
 
 let cachedRegistry = null
@@ -27,9 +68,9 @@ async function getRegistry() {
   if (cachedRegistry) return cachedRegistry
   if (REMOTE_BASE) {
     try {
-      const res = await fetch(`${REMOTE_BASE}/registry/index.json`)
+      const res = await fetchWithLimits(`${REMOTE_BASE}/registry/index.json`, MAX_REGISTRY_BYTES)
       if (res.ok) {
-        const data = await res.json()
+        const data = JSON.parse(res.text)
         if (data && Array.isArray(data.components)) {
           cachedRegistry = data
           return cachedRegistry
@@ -42,16 +83,15 @@ async function getRegistry() {
 }
 
 async function readAsset(relPath) {
-  const local = safeResolveInside(ROOT, relPath)
+  const cleanRel = validateRelPath(relPath)
+  const local = safeResolveInside(ROOT, cleanRel)
   if (fs.existsSync(local)) return fs.readFileSync(local, 'utf8')
   if (REMOTE_BASE) {
-    const cleanRel = String(relPath).replace(/^\/+/, '')
-    if (cleanRel.includes('..')) throw new Error(`Unsafe remote asset path rejected: ${relPath}`)
-    const res = await fetch(`${REMOTE_BASE}/${cleanRel}`)
-    if (res.ok) return await res.text()
-    throw new Error(`Remote fetch failed (${res.status}): ${relPath}`)
+    const res = await fetchWithLimits(`${REMOTE_BASE}/${cleanRel}`, MAX_ASSET_BYTES)
+    if (res.ok) return res.text
+    throw new Error(`Remote fetch failed (${res.status}): ${cleanRel}`)
   }
-  throw new Error(`Asset missing locally (${relPath}); set OPENUI_REGISTRY_URL.`)
+  throw new Error(`Asset missing locally (${cleanRel}); set OPENUI_REGISTRY_URL.`)
 }
 
 const TOOLS = [
@@ -85,7 +125,12 @@ const TOOLS = [
     description: 'Install an OpenUI Kit component directly into a target directory on disk.',
     inputSchema: {
       type: 'object',
-      properties: { slug: { type: 'string' }, targetDir: { type: 'string' }, format: { type: 'string', enum: ['offline', 'online', 'vue'] } },
+      properties: {
+        slug: { type: 'string' },
+        targetDir: { type: 'string' },
+        format: { type: 'string', enum: ['offline', 'online', 'vue'] },
+        overwrite: { type: 'boolean' },
+      },
       required: ['slug', 'targetDir'],
       additionalProperties: false,
     },
@@ -99,9 +144,9 @@ async function handleToolCall(name, args = {}) {
   const reg = await getRegistry()
   const items = reg.components
   if (name === 'list_categories') {
-    const counts = {}
+    const counts = Object.create(null)
     for (const c of items) counts[c.category] = (counts[c.category] || 0) + 1
-    return textResult({ totalComponents: items.length, categories: counts })
+    return textResult({ totalComponents: items.length, categories: { ...counts } })
   }
   if (name === 'search_components') {
     const q = String(args.query || '').toLowerCase()
@@ -125,16 +170,29 @@ async function handleToolCall(name, args = {}) {
   if (name === 'install_component') {
     const item = items.find((c) => c.slug === args.slug)
     if (!item) return { isError: true, ...textResult(`Component not found: ${args.slug}`) }
+    if (!SLUG_RE.test(item.slug)) return { isError: true, ...textResult(`Unsafe component slug rejected: ${item.slug}`) }
     if (!args.targetDir || !String(args.targetDir).trim()) {
       return { isError: true, ...textResult('Missing required argument: targetDir') }
     }
     const dest = path.resolve(String(args.targetDir).trim())
+    if (ALLOWED_ROOT) {
+      const prefix = ALLOWED_ROOT.endsWith(path.sep) ? ALLOWED_ROOT : ALLOWED_ROOT + path.sep
+      if (dest !== ALLOWED_ROOT && !dest.startsWith(prefix)) {
+        return { isError: true, ...textResult(`targetDir outside OPENUI_ALLOWED_ROOT (${ALLOWED_ROOT})`) }
+      }
+    }
     fs.mkdirSync(dest, { recursive: true })
     const fmt = args.format || (item.vuePath ? 'vue' : 'offline')
-    let outFile = ''
-    if (fmt === 'vue' && item.vuePath) { outFile = path.join(dest, `${toPascal(item.slug)}.vue`); fs.writeFileSync(outFile, await readAsset(item.vuePath), 'utf8') }
-    else if (fmt === 'online') { outFile = path.join(dest, `${item.slug}.html`); fs.writeFileSync(outFile, await readAsset(item.onlinePath), 'utf8') }
-    else { outFile = path.join(dest, `${item.slug}-offline.html`); fs.writeFileSync(outFile, await readAsset(item.offlinePath), 'utf8') }
+    let fileName = `${item.slug}-offline.html`
+    let content = ''
+    if (fmt === 'vue' && item.vuePath) { fileName = `${toPascal(item.slug)}.vue`; content = await readAsset(item.vuePath) }
+    else if (fmt === 'online') { fileName = `${item.slug}.html`; content = await readAsset(item.onlinePath) }
+    else { content = await readAsset(item.offlinePath) }
+    const outFile = safeResolveInside(dest, fileName)
+    if (fs.existsSync(outFile) && !args.overwrite) {
+      return { isError: true, ...textResult(`Refusing to overwrite existing file without overwrite=true: ${outFile}`) }
+    }
+    fs.writeFileSync(outFile, content, 'utf8')
     return textResult({ installed: true, slug: item.slug, format: fmt, file: outFile })
   }
   return { isError: true, ...textResult(`Unknown tool: ${name}`) }
