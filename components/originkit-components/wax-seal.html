@@ -130,7 +130,7 @@ function createEngineComponent(container, spec, initial={}){
   const opts={tilt:16,speed:1,accent:spec.colorA||'#a7deff',...initial};
   container.className='c3-stage';
   const p=PRINTS_C3[(spec.mode||0)%PRINTS_C3.length];
-  if (new URLSearchParams(location.search).has("photos")) p.src = "../photos/wax-db2777.svg";
+  if (new URLSearchParams(location.search).has("photos")) p.src = (location.protocol === "file:" ? "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NTAgNDQwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2RiMjc3NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEwMTQyMyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1NTAiIGhlaWdodD0iNDQwIiBmaWxsPSJ1cmwoI2cpIi8+PGcgZmlsbD0id2hpdGUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC13ZWlnaHQ9ImJvbGQiPjxwYXRoIGQ9Ik0wIDBsMjc1IDE1NUw1NTAgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTBiYzk0IiBzdHJva2Utd2lkdGg9IjUiLz48Y2lyY2xlIGN4PSIyNzUiIGN5PSIxNDIiIHI9Ijg2IiBmaWxsPSIjOWUxNTM0IiBzdHJva2U9IiM2YTE0MjMiIHN0cm9rZS13aWR0aD0iMTAiLz48Y2lyY2xlIGN4PSIyNzUiIGN5PSIxNDIiIHI9IjY4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmMzY3NzgiIHN0cm9rZS13aWR0aD0iMyIvPjx0ZXh0IHg9IjI0MiIgeT0iMTY0IiBmb250LXNpemU9Ijc2IiBmaWxsPSIjZmZjNjk3Ij7inKY8L3RleHQ+PC9nPjwvc3ZnPg==" : "../photos/wax-db2777.svg");
   let flipped=false, spin=0, rafId=null, lastTs=0;
   const box=document.createElement('div'); box.className='c3-box';
   if(spec.variant==='device'){
