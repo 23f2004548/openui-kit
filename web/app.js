@@ -4,6 +4,10 @@ const ALL = Array.isArray(DATA.components) ? DATA.components : []
 const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
 const SAFE_PATH_RE = /^components\/[a-zA-Z0-9/_-]+\.html$/
 let pm = 'npm', source = 'all', cat = 'all', query = '', limit = 60, activeItem = null
+try {
+  const savedPm = localStorage.getItem('openui-pm')
+  if (savedPm && PM_PREFIX[savedPm]) pm = savedPm
+} catch {}
 
 const qEl = document.getElementById('q')
 const catSel = document.getElementById('cat-sel')
@@ -248,8 +252,10 @@ ${run} @23f2004548/openui-kit add velour-bolster --format offline</pre></div>
 }
 
 document.querySelectorAll('.pm').forEach((b) => {
+  b.classList.toggle('is-act', b.dataset.pm === pm)
   b.onclick = () => {
     pm = b.dataset.pm
+    try { localStorage.setItem('openui-pm', pm) } catch {}
     document.querySelectorAll('.pm').forEach((x) => x.classList.toggle('is-act', x.dataset.pm === pm))
     renderDocs()
     renderGrid()

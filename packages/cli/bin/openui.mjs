@@ -136,32 +136,71 @@ function toPascal(slug) {
 }
 
 function wrapHtmlAsVueSfc(html, item) {
-  const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/i)
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
-  const js = scripts.at(-1)?.[1]?.trim() || ''
+  const styleMatch = html.match(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/i)
+  const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
+    .filter((m) => !/\bsrc=/i.test(m[0].slice(0, m[0].indexOf('>'))))
+  const fullJs = scripts.at(-1)?.[1]?.trim() || ''
   const css = styleMatch?.[1]?.trim() || ''
+  const name = toPascal(item.slug)
+
+  // Extract pure component engine code without demo panel DOM wiring (#controls/#snippet/#stage)
+  const factoryMatch = fullJs.match(/window\.(create\w+)\s*=/)
+  const factoryName = factoryMatch?.[1] || ''
+  const cutMarkers = [
+    '\nconst state =',
+    '\nconst inst =',
+    '\nwindow.createComponent(',
+    ';window.createComponent(',
+    'window.createComponent(document.getElementById',
+  ]
+  let pureJs = fullJs
+  for (const marker of cutMarkers) {
+    const idx = pureJs.indexOf(marker)
+    if (idx !== -1) pureJs = pureJs.slice(0, idx)
+  }
+  const safeJs = pureJs.replace(/<\/script>/gi, '<\\/script>').trim()
+  const initCall = factoryName && factoryName !== 'createComponent'
+    ? `const factory = window.${factoryName}\n    if (typeof factory === 'function') inst = factory(el, { ...props.options })`
+    : `if (typeof createEngineComponent === 'function') inst = createEngineComponent(el, SPEC, { ...props.options })`
+
   return `<script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+const props = defineProps({
+  options: { type: Object, default: () => ({}) },
+})
+
 const elRef = ref(null)
-let cleanup = null
+let inst = null
+
 onMounted(() => {
   const el = elRef.value
   if (!el) return
   try {
-    ${js
-      .replace(/document\.getElementById\(["'](?:mount|blob-mount)["']\)/g, 'el')
-      .replace(/const inst = (window\.create\w+\()/g, 'const inst = $1')
-      .replace(/<\/script>/gi, '<\\/script>')}
-    if (typeof inst !== 'undefined' && inst && typeof inst.destroy === 'function') {
-      cleanup = () => inst.destroy()
-    }
+    ${safeJs}
+    ${initCall}
   } catch (err) {
-    console.warn('[${toPascal(item.slug)}] init error:', err)
+    console.warn('[${name}] init error:', err)
   }
 })
-onBeforeUnmount(() => { if (typeof cleanup === 'function') cleanup() })
+
+watch(() => props.options, (next) => {
+  if (inst && typeof inst.update === 'function') inst.update({ ...next })
+}, { deep: true })
+
+onBeforeUnmount(() => {
+  if (inst && typeof inst.destroy === 'function') inst.destroy()
+  inst = null
+})
+
+defineExpose({
+  replay: () => inst && typeof inst.replay === 'function' && inst.replay(),
+  update: (next) => inst && typeof inst.update === 'function' && inst.update(next),
+})
 </script>
-<template><div ref="elRef" class="openui-component" /></template>
+<template>
+  <div ref="elRef" class="openui-component" />
+</template>
 <style scoped>
 .openui-component { position: relative; width: 100%; height: 100%; min-height: 360px; }
 ${css}

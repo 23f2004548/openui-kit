@@ -3,9 +3,13 @@
 Free, MIT-licensed open-source UI component platform containing **2,212+ unique clean-room components** with:
 
 - **Self-contained Web Portal (`web/index.html`)** — Lightswind/OriginKit-style searchable catalog with live interactive iframe previews, package manager switcher, and MCP config generator.
+- **Full Documentation Site (`web/docs.html`)** — 13-page Lightswind / shadcn / Vue-inspired docs with `Ctrl+K` docs + component search, global PM tabs, API tables, and strict CSP.
 - **Zero-Dependency CLI (`packages/cli/bin/openui.mjs`)** — Supports **npm (`npx`)**, **pnpm (`pnpm dlx`)**, **yarn (`yarn dlx`)**, and **bun (`bunx`)**. Fetches from your GitHub Pages URL automatically (with local repo fallback!).
 - **Zero-Dependency stdio MCP Server (`packages/mcp/src/server.mjs`)** — Works with **Antigravity**, **Claude Desktop**, **Cursor**, **Windsurf**, **Cline**, **Zed**, and **VS Code Copilot**.
-- **Auto GitHub Pages Workflow (`.github/workflows/pages.yml`)** — Pushing to `main` automatically publishes the website, `registry/index.json`, and all 4,400+ HTML files free on GitHub Pages.
+- **Auto GitHub Pages Workflow (`.github/workflows/pages.yml`)** — Pushing to `main` automatically publishes the website, docs, `registry/index.json`, and all 4,400+ HTML files free on GitHub Pages.
+
+**Live Portal:** https://23f2004548.github.io/openui-kit/  
+**Live Docs:** https://23f2004548.github.io/openui-kit/docs.html
 
 ## Quick Start
 
@@ -19,7 +23,7 @@ npm run web
 Pushing to `main` runs `.github/workflows/pages.yml` and publishes to:
 `https://23f2004548.github.io/openui-kit/`
 
-### 3. Publish CLI + MCP to npm (~20 KB package!)
+### 3. Publish CLI + MCP to npm (~92 kB gzipped!)
 ```bash
 npm login
 npm publish --access public
