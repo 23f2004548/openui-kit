@@ -294,7 +294,6 @@ Photos from [Unsplash](https://unsplash.com/license), including selections found
 | fluid-image-reveal | 1 | [Marcelo Quinan](https://unsplash.com/photos/upywS5QFwr8) |
 | foil-cube | 1 | [Giu Vicente](https://unsplash.com/photos/Bi4szXGcCAM) |
 | frost-glass-card | 1 | [Pedro Gandra](https://unsplash.com/photos/PKVcQXEcfLU) |
-| functional-app-icon-paddle-wheel | 1 | [Kristian Karlsson](https://unsplash.com/photos/3V6ZTpZS-ag) |
 | functional-bookshelf-cover-flip | 1 | [Samantha Sophia](https://unsplash.com/photos/NaWKMlp3tVs) |
 | functional-card-swap | 1 | [Oliver & Hen Pritchard-Barrett](https://unsplash.com/photos/Xwk4gkiMNGc) |
 | functional-carousel | 1 | [Griffin Keller](https://unsplash.com/photos/leHDA08Lbpc) |
