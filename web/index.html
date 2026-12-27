@@ -184,38 +184,116 @@
 
       const cmdFor = (slug, extra = '') => `${PM_PREFIX[pm]} @23f2004548/openui-kit add ${slug}${extra ? ' ' + extra : ''}`
 
+      const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
       heroStats.innerHTML = `<span><b>${ALL.length.toLocaleString()}</b> unique components</span><span><b>${Object.keys(DATA.categories).length}</b> categories</span><span><b>${Object.keys(DATA.sources).length}</b> collections</span><span><b>MIT</b> free forever</span>`
 
-      // Populate category select
-      const sortedCats = Object.entries(DATA.categories).sort((a, b) => b[1] - a[1])
-      catSel.innerHTML = `<option value="all">All categories (${ALL.length})</option>` + sortedCats.map(([k, v]) => `<option value="${k}">${k} (${v})</option>`).join('')
-      catSel.onchange = () => { cat = catSel.value; limit = 60; renderGrid() }
+      function matchesQuery(c) {
+        return !query || c.slug.includes(query) || c.title.toLowerCase().includes(query) || c.category.toLowerCase().includes(query) || c.description.toLowerCase().includes(query)
+      }
 
-      // Populate source filter chips
-      const srcList = [['all', ALL.length], ...Object.entries(DATA.sources)]
+      // Dynamic pack-aware category dropdown (prevents picking a category with 0 items in the active pack)
+      function renderCatSelect() {
+        const pool = ALL.filter((c) => (source === 'all' || c.source === source) && matchesQuery(c))
+        const counts = {}
+        pool.forEach((c) => { counts[c.category] = (counts[c.category] || 0) + 1 })
+        if (cat !== 'all' && !counts[cat]) {
+          // If the selected category exists in another pack, switch back to All packs automatically
+          const globalCount = ALL.filter((c) => c.category === cat && matchesQuery(c)).length
+          if (globalCount > 0) {
+            source = 'all'
+            const allPool = ALL.filter(matchesQuery)
+            Object.keys(counts).forEach((k) => delete counts[k])
+            allPool.forEach((c) => { counts[c.category] = (counts[c.category] || 0) + 1 })
+          } else {
+            cat = 'all'
+          }
+        }
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1])
+        const totalInPool = Object.values(counts).reduce((a, b) => a + b, 0)
+        catSel.innerHTML =
+          `<option value="all">All categories (${totalInPool.toLocaleString()})</option>` +
+          sorted.map(([k, v]) => `<option value="${escHtml(k)}">${escHtml(k)} (${v})</option>`).join('')
+        catSel.value = cat
+      }
+      catSel.onchange = () => { cat = catSel.value; limit = 60; renderSrcChips(); renderGrid() }
+
+      // Dynamic category-aware pack filter chips
+      const srcOrder = ['all', ...Object.keys(DATA.sources)]
       function renderSrcChips() {
-        srcChips.innerHTML = srcList.map(([k, v]) => `<button type="button" class="chip${source === k ? ' is-act' : ''}" data-src="${k}">${k === 'all' ? 'All packs' : k} (${v})</button>`).join('')
-        srcChips.querySelectorAll('.chip').forEach((b) => {
-          b.onclick = () => { source = b.dataset.src; limit = 60; renderSrcChips(); renderGrid() }
+        const srcCounts = { all: 0 }
+        Object.keys(DATA.sources).forEach((k) => { srcCounts[k] = 0 })
+        ALL.filter((c) => (cat === 'all' || c.category === cat) && matchesQuery(c)).forEach((c) => {
+          srcCounts.all++
+          srcCounts[c.source] = (srcCounts[c.source] || 0) + 1
         })
+        srcChips.innerHTML = srcOrder
+          .map((k) => `<button type="button" class="chip${source === k ? ' is-act' : ''}" data-src="${k}">${k === 'all' ? 'All packs' : k} (${(srcCounts[k] || 0).toLocaleString()})</button>`)
+          .join('')
+        srcChips.querySelectorAll('.chip').forEach((b) => {
+          b.onclick = () => {
+            source = b.dataset.src
+            limit = 60
+            // If current category doesn't exist in the newly chosen pack, reset category to All
+            if (cat !== 'all' && source !== 'all' && !ALL.some((c) => c.source === source && c.category === cat)) {
+              cat = 'all'
+            }
+            renderCatSelect()
+            renderSrcChips()
+            renderGrid()
+          }
+        })
+      }
+
+      function resetFilters() {
+        source = 'all'
+        cat = 'all'
+        query = ''
+        limit = 60
+        qEl.value = ''
+        renderCatSelect()
+        renderSrcChips()
+        renderGrid()
       }
 
       function renderGrid() {
         const list = ALL.filter((c) =>
           (source === 'all' || c.source === source) &&
           (cat === 'all' || c.category === cat) &&
-          (!query || c.slug.includes(query) || c.title.toLowerCase().includes(query) || c.category.toLowerCase().includes(query) || c.description.toLowerCase().includes(query)),
+          matchesQuery(c),
         )
-        countEl.textContent = `Showing ${Math.min(limit, list.length)} of ${list.length.toLocaleString()} matching components`
+        const hasFilter = source !== 'all' || cat !== 'all' || Boolean(query)
+        countEl.innerHTML =
+          `Showing ${Math.min(limit, list.length).toLocaleString()} of ${list.length.toLocaleString()} matching components` +
+          (hasFilter ? ` &middot; <button type="button" id="clear-filters" class="copy-sm" style="margin-left:6px">Clear filters</button>` : '')
+        const clearBtn = document.getElementById('clear-filters')
+        if (clearBtn) clearBtn.onclick = resetFilters
+
+        if (list.length === 0) {
+          gridEl.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:42px 20px;border:1px dashed var(--border-strong);border-radius:16px;background:var(--surface)">
+              <p style="margin:0 0 12px;color:var(--muted);font-size:14px">
+                No components match <b>${escHtml(source === 'all' ? 'All packs' : source)}</b>
+                ${cat !== 'all' ? ` + <b>${escHtml(cat)}</b>` : ''}
+                ${query ? ` + &ldquo;${escHtml(query)}&rdquo;` : ''}.
+              </p>
+              <button type="button" id="empty-reset" class="btn btn--pri">Reset all filters (${ALL.length.toLocaleString()} components)</button>
+            </div>`
+          const emptyBtn = document.getElementById('empty-reset')
+          if (emptyBtn) emptyBtn.onclick = resetFilters
+          moreEl.classList.add('hidden')
+          return
+        }
+
         gridEl.innerHTML = list.slice(0, limit).map((c) => `
-          <article class="card" data-slug="${c.slug}">
+          <article class="card" data-slug="${escHtml(c.slug)}">
             <div class="card__top">
-              <span class="tag${c.source === 'handcrafted' ? ' tag--hc' : ''}">${c.source}</span>
-              <span>${c.category}</span>
+              <span class="tag${c.source === 'handcrafted' ? ' tag--hc' : ''}">${escHtml(c.source)}</span>
+              <span>${escHtml(c.category)}</span>
             </div>
-            <h3>${c.title}</h3>
-            <p>${c.description}</p>
-            <div class="card__cmd">$ ${cmdFor(c.slug)}</div>
+            <h3>${escHtml(c.title)}</h3>
+            <p>${escHtml(c.description)}</p>
+            <div class="card__cmd">$ ${escHtml(cmdFor(c.slug))}</div>
           </article>
         `).join('')
         gridEl.querySelectorAll('.card').forEach((el) => {
@@ -327,9 +405,10 @@ ${run} @23f2004548/openui-kit add velour-bolster --format offline</pre></div>
         }
       })
 
-      qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); limit = 60; renderGrid() })
+      qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); limit = 60; renderCatSelect(); renderSrcChips(); renderGrid() })
       moreEl.onclick = () => { limit += 90; renderGrid() }
 
+      renderCatSelect()
       renderSrcChips()
       renderDocs()
       renderGrid()
