@@ -136,7 +136,7 @@
     }
 
     gridEl.innerHTML = list.slice(0, limit).map((c, idx) => {
-      const url = ASSET_BASE + c.offlinePath
+      const url = ASSET_BASE + c.offlinePath + '?embed=1'
       return `
         <article class="ecard" data-slug="${esc(c.slug)}">
           <div class="ecard__media ecard__media--v${idx % 5}" data-preview="${esc(url)}">

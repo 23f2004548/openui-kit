@@ -306,7 +306,7 @@ function selectFeat(slug) {
   const item = ALL.find((c) => c.slug === slug)
   if (!item || !SAFE_PATH_RE.test(item.offlinePath)) return
   activeFeatSlug = slug
-  if (featIframe) featIframe.src = ASSET_BASE + item.offlinePath
+  if (featIframe) featIframe.src = ASSET_BASE + item.offlinePath + '?embed=1'
   if (featTitle) featTitle.textContent = item.title
   if (featDesc) featDesc.textContent = item.description
   if (featNav) featNav.querySelectorAll('.feat-item').forEach((b) => b.classList.toggle('is-act', b.dataset.slug === slug))
@@ -331,7 +331,7 @@ if (accList) {
         <span>${i === 0 ? '−' : '+'}</span>
       </button>
       <div class="acc-body">
-        <iframe class="acc-frame" data-src="${escHtml(ASSET_BASE + c.offlinePath)}" ${i === 0 ? `src="${escHtml(ASSET_BASE + c.offlinePath)}"` : ''} title="${escHtml(c.title)} block preview" sandbox="allow-scripts" loading="lazy"></iframe>
+        <iframe class="acc-frame" data-src="${escHtml(ASSET_BASE + c.offlinePath + '?embed=1')}" ${i === 0 ? `src="${escHtml(ASSET_BASE + c.offlinePath + '?embed=1')}"` : ''} title="${escHtml(c.title)} block preview" sandbox="allow-scripts" loading="lazy"></iframe>
       </div>
     </div>
   `).join('')

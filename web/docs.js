@@ -381,7 +381,7 @@
   const previewFrame = document.getElementById('docs-preview-frame')
   const previewLink = document.getElementById('docs-preview-link')
   const previewUrl = assetBase + 'components/handcrafted/ai-fluid-blob-offline.html'
-  if (previewFrame) previewFrame.src = previewUrl
+  if (previewFrame) previewFrame.src = previewUrl + '?embed=1'
   if (previewLink) previewLink.href = previewUrl
 
   // 9. Boot from localStorage PM + URL hash
