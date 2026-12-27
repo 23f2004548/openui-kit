@@ -236,9 +236,10 @@
         mTitle.textContent = item.title
         mSub.textContent = `${item.slug} · ${item.category} · ${item.source}`
         mCmd.textContent = cmdFor(item.slug)
-        // Relative paths work seamlessly inside GitHub Pages, Vercel, and local file://
-        const offUrl = `../${item.offlinePath}`
-        const onUrl = `../${item.onlinePath}`
+        // Works identically on GitHub Pages (/openui-kit/), local /web/, and direct file://
+        const assetBase = (location.protocol === 'file:' || location.pathname.includes('/web/')) ? '../' : './'
+        const offUrl = assetBase + item.offlinePath
+        const onUrl = assetBase + item.onlinePath
         mOffline.href = offUrl
         mOnline.href = onUrl
         mFrame.src = offUrl
