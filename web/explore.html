@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="Explore all 2,212 OpenUI Kit components with a sidebar browser, Creative & Functional filter tabs, interactive hover previews, and full-screen component pages." />
+    <title>Explore Components — OpenUI Kit</title>
+    <link rel="stylesheet" href="./explore.css" />
+  </head>
+  <body>
+    <a href="#explore-main" class="skip-link">Skip to components</a>
+
+    <header class="nav">
+      <div class="nav__left">
+        <button id="menu-btn" type="button" class="menu-btn" aria-label="Toggle component sidebar" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <a href="./index.html" class="brand">
+          <span class="brand__mark">O</span>
+          <span>OpenUI Kit</span>
+        </a>
+      </div>
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <a href="./explore.html" class="ntab is-act" aria-current="page">Components</a>
+        <a href="./index.html" class="ntab">Home</a>
+        <a href="./docs.html" class="ntab">Docs</a>
+        <a href="https://github.com/23f2004548/openui-kit" target="_blank" rel="noopener noreferrer" class="ntab">GitHub ↗</a>
+      </nav>
+      <div class="nav__right">
+        <button id="theme-toggle" type="button" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </header>
+
+    <div id="sb-backdrop" class="sb-backdrop"></div>
+
+    <div class="layout">
+      <aside id="sidebar" class="sidebar" aria-label="Component browser sidebar">
+        <div class="sb-top">
+          <div class="seg" role="tablist" aria-label="Component mode">
+            <button type="button" class="seg-btn is-act" data-mode="creative">Creative</button>
+            <button type="button" class="seg-btn" data-mode="functional">Functional</button>
+          </div>
+          <div class="sb-search">
+            <input id="q" type="search" class="sb-search__in" placeholder="Search" aria-label="Search components" />
+            <span class="sb-search__kbd">/</span>
+          </div>
+        </div>
+
+        <div class="sb-scroll">
+          <div>
+            <div class="sb-label">Explore</div>
+            <div id="explore-pills" class="pill-col">
+              <button type="button" class="sb-pill is-act" data-filter="all">All Components</button>
+              <button type="button" class="sb-pill" data-filter="handcrafted">✨ Handcrafted &amp; Pro</button>
+              <button type="button" class="sb-pill" data-filter="shaders">🌈 3D &amp; Shaders</button>
+              <button type="button" class="sb-pill" data-filter="originkit">🔥 OriginKit Pack</button>
+            </div>
+          </div>
+
+          <div class="sb-divider"></div>
+
+          <div>
+            <div class="sb-label">Categories</div>
+            <div id="cat-pills" class="pill-wrap"></div>
+          </div>
+
+          <div class="sb-divider"></div>
+
+          <div>
+            <div class="sb-label">Components (<span id="sb-names-count">0</span>)</div>
+            <div id="comp-names" class="comp-names"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main id="explore-main" class="main" tabindex="-1">
+        <div class="main-bar">
+          <div id="main-count" class="main-count">Discover <b>2,212</b> Components</div>
+          <a href="./docs.html#cli" class="banner-pill">
+            <span><b>New</b> · Install any component via CLI or MCP</span>
+            <span class="banner-arrow">→</span>
+          </a>
+        </div>
+
+        <section id="cards-grid" class="cards-grid" aria-label="Interactive component cards"></section>
+        <button id="more-btn" type="button" class="more hidden"></button>
+      </main>
+    </div>
+
+    <!-- Full-Screen Dedicated Component Page -->
+    <div id="fs-page" class="fs-page" role="dialog" aria-modal="true" aria-label="Full-screen component preview">
+      <div class="fs-bar">
+        <div class="fs-left">
+          <button id="fs-back" type="button" class="fs-btn">← Back</button>
+          <button id="fs-prev" type="button" class="fs-btn" title="Previous component (Left arrow)" aria-label="Previous component">↑</button>
+          <button id="fs-next" type="button" class="fs-btn" title="Next component (Right arrow)" aria-label="Next component">↓</button>
+          <div class="fs-title-wrap">
+            <h1 id="fs-title" class="fs-title"></h1>
+            <span id="fs-sub" class="fs-sub"></span>
+          </div>
+        </div>
+        <div class="fs-right">
+          <div class="fs-mode" role="group" aria-label="Preview mode">
+            <button id="fs-mode-off" type="button" class="fs-mt is-act">Offline</button>
+            <button id="fs-mode-on" type="button" class="fs-mt">Vue 3 CDN</button>
+          </div>
+          <button id="fs-copy-cli" type="button" class="fs-btn">Copy CLI</button>
+          <button id="fs-copy-vue" type="button" class="fs-btn">Copy Vue</button>
+          <a id="fs-open" target="_blank" rel="noopener noreferrer" class="fs-btn fs-btn--pri">Standalone ↗</a>
+        </div>
+      </div>
+      <iframe id="fs-frame" class="fs-frame" title="Full-screen component preview" sandbox="allow-scripts"></iframe>
+    </div>
+
+    <script src="./catalog.js"></script>
+    <script src="./explore.js"></script>
+  </body>
+</html>

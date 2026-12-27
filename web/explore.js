@@ -1,0 +1,312 @@
+/* OpenUI Kit — Explore Page (OriginKit-style sidebar + interactive hover cards + full-screen view) */
+(() => {
+  const DATA = window.OPENUI_CATALOG || { components: [] }
+  const ALL = Array.isArray(DATA.components) ? DATA.components : []
+  const SAFE_PATH_RE = /^components\/[a-zA-Z0-9/_-]+\.html$/
+  const ASSET_BASE = (location.protocol === 'file:' || location.pathname.includes('/web/')) ? '../' : './'
+  const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
+
+  const FUNCTIONAL_CATS = new Set([
+    'Analytics & KPI',
+    'Forms & Auth',
+    'Buttons',
+    'Buttons & UI',
+    'Buttons & Actions',
+    'Buttons & Toggles',
+    'Button',
+    'Navigation',
+    'Tabs & Selectors',
+    'Sliders & Progress',
+    'Inputs & Forms',
+    'Blocks & Layout',
+    'SaaS Blocks',
+    'Cards & Borders',
+    'Cards & Badges',
+    'Widgets & Media',
+    'AI Charts',
+  ])
+
+  let pm = 'npm'
+  let mode = 'creative' // 'creative' | 'functional'
+  let quickFilter = 'all' // 'all' | 'handcrafted' | 'shaders' | 'originkit'
+  let activeCat = 'all'
+  let query = ''
+  let limit = 24
+  let currentList = []
+  let activeSlug = ''
+  let fsMode = 'offline'
+
+  try {
+    const savedPm = localStorage.getItem('openui-pm')
+    if (savedPm && PM_PREFIX[savedPm]) pm = savedPm
+    const savedTheme = localStorage.getItem('openui-theme')
+    if (savedTheme === 'light') document.documentElement.dataset.theme = 'light'
+  } catch {}
+
+  const qEl = document.getElementById('q')
+  const catPillsEl = document.getElementById('cat-pills')
+  const compNamesEl = document.getElementById('comp-names')
+  const sbNamesCount = document.getElementById('sb-names-count')
+  const mainCountEl = document.getElementById('main-count')
+  const gridEl = document.getElementById('cards-grid')
+  const moreBtn = document.getElementById('more-btn')
+  const sidebar = document.getElementById('sidebar')
+  const sbBackdrop = document.getElementById('sb-backdrop')
+  const menuBtn = document.getElementById('menu-btn')
+  const themeBtn = document.getElementById('theme-toggle')
+
+  const fsPage = document.getElementById('fs-page')
+  const fsFrame = document.getElementById('fs-frame')
+  const fsTitle = document.getElementById('fs-title')
+  const fsSub = document.getElementById('fs-sub')
+  const fsBack = document.getElementById('fs-back')
+  const fsPrev = document.getElementById('fs-prev')
+  const fsNext = document.getElementById('fs-next')
+  const fsModeOff = document.getElementById('fs-mode-off')
+  const fsModeOn = document.getElementById('fs-mode-on')
+  const fsCopyCli = document.getElementById('fs-copy-cli')
+  const fsCopyVue = document.getElementById('fs-copy-vue')
+  const fsOpen = document.getElementById('fs-open')
+
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+  const cmdFor = (slug, extra = '') => `${PM_PREFIX[pm]} @23f2004548/openui-kit add ${slug}${extra ? ' ' + extra : ''}`
+  const isFunctional = (c) => FUNCTIONAL_CATS.has(c.category)
+
+  function matchesQuick(c) {
+    if (quickFilter === 'handcrafted') return c.source === 'handcrafted' || c.source === 'lightswind-10' || c.source === 'lightswind-20' || c.source === 'lightswind-50'
+    if (quickFilter === 'shaders') return /3d|shader|aurora|webgl|glass|orb/i.test(c.category + ' ' + c.title)
+    if (quickFilter === 'originkit') return c.source === 'originkit'
+    return true
+  }
+
+  function getModePool() {
+    return ALL.filter((c) => (mode === 'functional' ? isFunctional(c) : !isFunctional(c)) && matchesQuick(c))
+  }
+
+  function renderCategories() {
+    const pool = getModePool()
+    const counts = Object.create(null)
+    for (const c of pool) counts[c.category] = (counts[c.category] || 0) + 1
+    if (activeCat !== 'all' && !counts[activeCat]) activeCat = 'all'
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1])
+    catPillsEl.innerHTML = sorted.map(([name, n]) =>
+      `<button type="button" class="sb-pill${activeCat === name ? ' is-act' : ''}" data-cat="${esc(name)}"><span>${esc(name)}</span><span class="sb-cnt">${n}</span></button>`
+    ).join('')
+    catPillsEl.querySelectorAll('.sb-pill').forEach((b) => {
+      b.onclick = () => {
+        activeCat = activeCat === b.dataset.cat ? 'all' : b.dataset.cat
+        limit = 24
+        renderAll()
+      }
+    })
+  }
+
+  function renderSidebarNames(list) {
+    sbNamesCount.textContent = list.length.toLocaleString()
+    const slice = list.slice(0, 120)
+    compNamesEl.innerHTML = slice.map((c) =>
+      `<button type="button" class="cname-btn${c.slug === activeSlug ? ' is-act' : ''}" data-slug="${esc(c.slug)}"><span>${esc(c.title)}</span></button>`
+    ).join('')
+    compNamesEl.querySelectorAll('.cname-btn').forEach((b) => {
+      b.onclick = () => {
+        setSidebarOpen(false)
+        openFullScreen(b.dataset.slug)
+      }
+    })
+  }
+
+  function renderGrid(list) {
+    const hasFilter = activeCat !== 'all' || quickFilter !== 'all' || Boolean(query)
+    mainCountEl.innerHTML =
+      `Discover <b>${list.length.toLocaleString()}</b> ${mode === 'creative' ? 'Creative' : 'Functional'} Components` +
+      (activeCat !== 'all' ? ` · <span>${esc(activeCat)}</span>` : '') +
+      (hasFilter ? ' <button type="button" id="clear-exp" class="clear-btn">Clear</button>' : '')
+    const cb = document.getElementById('clear-exp')
+    if (cb) cb.onclick = () => {
+      quickFilter = 'all'; activeCat = 'all'; query = ''; qEl.value = ''; limit = 24
+      document.querySelectorAll('#explore-pills .sb-pill').forEach((x) => x.classList.toggle('is-act', x.dataset.filter === 'all'))
+      renderAll()
+    }
+
+    if (!list.length) {
+      gridEl.innerHTML = `<div class="empty">No components match your filter. Try clearing the search or switching Creative / Functional.</div>`
+      moreBtn.classList.add('hidden')
+      return
+    }
+
+    gridEl.innerHTML = list.slice(0, limit).map((c, idx) => {
+      const url = ASSET_BASE + c.offlinePath
+      return `
+        <article class="ecard" data-slug="${esc(c.slug)}">
+          <div class="ecard__media ecard__media--v${idx % 5}" data-preview="${esc(url)}">
+            <span class="ecard__badge">${esc(c.category)}</span>
+            <span class="ecard__hint">Hover to preview · Click for full screen</span>
+            <span class="ecard__open">Full Screen ↗</span>
+          </div>
+          <div class="ecard__foot">
+            <span class="ecard__title">${esc(c.title)}</span>
+            <span class="ecard__meta">${esc(c.source)}</span>
+          </div>
+        </article>
+      `
+    }).join('')
+
+    // Mount live sandboxed iframe only on hover (keeps scrolling silky fast across 2,212 items!)
+    gridEl.querySelectorAll('.ecard').forEach((card) => {
+      const media = card.querySelector('.ecard__media')
+      let hoverTimer = null
+      card.addEventListener('pointerenter', () => {
+        const src = media.dataset.preview
+        if (!src || media.querySelector('iframe')) return
+        hoverTimer = setTimeout(() => {
+          const fr = document.createElement('iframe')
+          fr.className = 'ecard__iframe'
+          fr.setAttribute('sandbox', 'allow-scripts')
+          fr.title = card.querySelector('.ecard__title').textContent + ' preview'
+          fr.src = src
+          media.appendChild(fr)
+        }, 120)
+      })
+      card.addEventListener('pointerleave', () => {
+        clearTimeout(hoverTimer)
+        const fr = media.querySelector('iframe')
+        if (fr) { fr.src = 'about:blank'; fr.remove() }
+      })
+      card.addEventListener('click', () => openFullScreen(card.dataset.slug))
+    })
+
+    if (list.length > limit) {
+      moreBtn.classList.remove('hidden')
+      moreBtn.textContent = `Load ${Math.min(24, list.length - limit)} more (${(list.length - limit).toLocaleString()} remaining)`
+    } else {
+      moreBtn.classList.add('hidden')
+    }
+  }
+
+  function renderAll() {
+    renderCategories()
+    const pool = getModePool()
+    currentList = pool.filter((c) =>
+      (activeCat === 'all' || c.category === activeCat) &&
+      (!query || c.slug.includes(query) || c.title.toLowerCase().includes(query) || c.category.toLowerCase().includes(query) || c.description.toLowerCase().includes(query))
+    )
+    renderSidebarNames(currentList)
+    renderGrid(currentList)
+  }
+
+  // Full-Screen Component Page
+  function applyFsFrame(item) {
+    const offUrl = ASSET_BASE + item.offlinePath
+    const onUrl = ASSET_BASE + item.onlinePath
+    fsFrame.src = fsMode === 'online' ? onUrl : offUrl
+    fsOpen.href = fsMode === 'online' ? onUrl : offUrl
+    fsModeOff.classList.toggle('is-act', fsMode === 'offline')
+    fsModeOn.classList.toggle('is-act', fsMode === 'online')
+  }
+
+  function openFullScreen(slug, push = true) {
+    const item = ALL.find((c) => c.slug === slug)
+    if (!item || !SAFE_PATH_RE.test(item.offlinePath) || !SAFE_PATH_RE.test(item.onlinePath)) return
+    activeSlug = slug
+    fsTitle.textContent = item.title
+    fsSub.textContent = `${item.slug} · ${item.category} · ${item.source}`
+    applyFsFrame(item)
+    fsPage.classList.add('is-open')
+    document.title = `${item.title} — OpenUI Kit Explore`
+    if (push && location.hash !== '#' + slug) history.pushState(null, '', '#' + slug)
+    compNamesEl.querySelectorAll('.cname-btn').forEach((b) => b.classList.toggle('is-act', b.dataset.slug === slug))
+  }
+
+  function closeFullScreen(push = true) {
+    fsPage.classList.remove('is-open')
+    fsFrame.src = 'about:blank'
+    activeSlug = ''
+    document.title = 'Explore Components — OpenUI Kit'
+    if (push && location.hash) history.pushState(null, '', location.pathname + location.search)
+  }
+
+  function stepFullScreen(delta) {
+    const pool = currentList.length ? currentList : ALL
+    const idx = pool.findIndex((c) => c.slug === activeSlug)
+    const next = pool[(Math.max(0, idx) + delta + pool.length) % pool.length]
+    if (next) openFullScreen(next.slug)
+  }
+
+  async function copyText(text, btn, label) {
+    try { await navigator.clipboard.writeText(text) }
+    catch {
+      try {
+        const ta = document.createElement('textarea')
+        ta.value = text; ta.className = 'sr-copy'; document.body.appendChild(ta)
+        ta.select(); document.execCommand('copy'); ta.remove()
+      } catch { btn.textContent = 'Failed'; setTimeout(() => { btn.textContent = label }, 1200); return }
+    }
+    btn.textContent = 'Copied!'
+    setTimeout(() => { btn.textContent = label }, 1200)
+  }
+
+  function setSidebarOpen(open) {
+    sidebar.classList.toggle('is-open', open)
+    sbBackdrop.classList.toggle('is-open', open)
+    menuBtn.setAttribute('aria-expanded', String(open))
+  }
+
+  // Events
+  document.querySelectorAll('.seg-btn').forEach((b) => {
+    b.onclick = () => {
+      mode = b.dataset.mode; activeCat = 'all'; limit = 24
+      document.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('is-act', x.dataset.mode === mode))
+      renderAll()
+    }
+  })
+  document.querySelectorAll('#explore-pills .sb-pill').forEach((b) => {
+    b.onclick = () => {
+      quickFilter = b.dataset.filter; activeCat = 'all'; limit = 24
+      document.querySelectorAll('#explore-pills .sb-pill').forEach((x) => x.classList.toggle('is-act', x.dataset.filter === quickFilter))
+      renderAll()
+    }
+  })
+  qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); limit = 24; renderAll() })
+  moreBtn.onclick = () => { limit += 24; renderGrid(currentList) }
+  menuBtn.onclick = () => setSidebarOpen(!sidebar.classList.contains('is-open'))
+  sbBackdrop.onclick = () => setSidebarOpen(false)
+  themeBtn.onclick = () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
+    if (next === 'light') document.documentElement.dataset.theme = 'light'
+    else delete document.documentElement.dataset.theme
+    try { localStorage.setItem('openui-theme', next) } catch {}
+  }
+
+  fsBack.onclick = () => closeFullScreen()
+  fsPrev.onclick = () => stepFullScreen(-1)
+  fsNext.onclick = () => stepFullScreen(1)
+  fsModeOff.onclick = () => { const it = ALL.find((c) => c.slug === activeSlug); if (it) { fsMode = 'offline'; applyFsFrame(it) } }
+  fsModeOn.onclick = () => { const it = ALL.find((c) => c.slug === activeSlug); if (it) { fsMode = 'online'; applyFsFrame(it) } }
+  fsCopyCli.onclick = () => activeSlug && copyText(cmdFor(activeSlug), fsCopyCli, 'Copy CLI')
+  fsCopyVue.onclick = () => activeSlug && copyText(cmdFor(activeSlug, '--format vue'), fsCopyVue, 'Copy Vue')
+
+  window.addEventListener('keydown', (e) => {
+    if (fsPage.classList.contains('is-open')) {
+      if (e.key === 'Escape') closeFullScreen()
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stepFullScreen(1) }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stepFullScreen(-1) }
+      return
+    }
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault(); qEl.focus()
+    } else if (e.key === 'Escape') {
+      setSidebarOpen(false)
+    }
+  })
+
+  window.addEventListener('hashchange', () => {
+    const slug = location.hash.replace(/^#/, '')
+    if (slug && ALL.some((c) => c.slug === slug)) openFullScreen(slug, false)
+    else if (fsPage.classList.contains('is-open')) closeFullScreen(false)
+  })
+
+  // Boot
+  renderAll()
+  const initSlug = location.hash.replace(/^#/, '')
+  if (initSlug && ALL.some((c) => c.slug === initSlug)) openFullScreen(initSlug, false)
+})()

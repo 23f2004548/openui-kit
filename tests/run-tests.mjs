@@ -15,7 +15,7 @@ function record(suite, name, ok, detail = '') {
 }
 
 // 1. JS syntax checks
-for (const rel of ['packages/cli/bin/openui.mjs', 'packages/mcp/src/server.mjs', 'web/app.js', 'web/docs.js']) {
+for (const rel of ['packages/cli/bin/openui.mjs', 'packages/mcp/src/server.mjs', 'web/app.js', 'web/docs.js', 'web/explore.js']) {
   try {
     execFileSync(process.execPath, ['--check', path.join(REPO, rel)], { stdio: 'pipe' })
     record('Syntax', rel, true)
@@ -25,7 +25,7 @@ for (const rel of ['packages/cli/bin/openui.mjs', 'packages/mcp/src/server.mjs',
 }
 
 // 2. Web portal & docs CSP / security hygiene
-for (const rel of ['web/index.html', 'web/docs.html']) {
+for (const rel of ['web/index.html', 'web/docs.html', 'web/explore.html']) {
   const html = fs.readFileSync(path.join(REPO, rel), 'utf8')
   const ok =
     !/<script>/.test(html) &&
