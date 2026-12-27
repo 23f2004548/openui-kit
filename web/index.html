@@ -3,161 +3,192 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="description" content="Free MIT-licensed open-source UI component library with 2,212+ offline-first components, zero-dependency CLI (npm/pnpm/yarn/bun), and stdio MCP server for AI agents." />
-    <title>OpenUI Kit — Free Open-Source Component Library, CLI &amp; MCP</title>
-    <style>
-      *,*::before,*::after{box-sizing:border-box}
-      :root{
-        color-scheme:dark;
-        --bg:#060609;--surface:#0e0e12;--surface-2:#14141a;
-        --border:rgba(255,255,255,0.085);--border-strong:rgba(255,255,255,0.18);
-        --text:#f5f5f7;--muted:#9a9aa2;--dim:#6b6b73;--accent:#a7deff;
-        font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-        -webkit-font-smoothing:antialiased;
-      }
-      html,body{margin:0;padding:0;background:var(--bg);color:var(--text);min-height:100%}
-      a{color:inherit;text-decoration:none}
-      button,input,select{font-family:inherit}
-      .nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;background:rgba(6,6,9,0.78);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-      .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-0.02em}
-      .brand__mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#38bdf8,#6366f1);display:grid;place-items:center;color:#050508;font-weight:900;font-size:14px}
-      .nav-tabs{display:flex;gap:6px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--border)}
-      .ntab{padding:7px 14px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer}
-      .ntab.is-act{background:#fff;color:#09090b;font-weight:600}
-      .pm-pills{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--surface);border:1px solid var(--border)}
-      .pm{padding:5px 9px;border-radius:7px;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer}
-      .pm.is-act{background:rgba(167,222,255,0.16);color:#e0f2fe}
-      .wrap{max-width:1260px;margin:0 auto;padding:36px 24px 80px}
-      .hero{text-align:center;max-width:780px;margin:0 auto 32px}
-      .hero__pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid rgba(167,222,255,0.28);background:rgba(55,92,168,0.16);font-size:12px;color:#dbeafe;margin-bottom:16px}
-      .hero h1{margin:0 0 12px;font-size:clamp(32px,5vw,54px);line-height:1.06;letter-spacing:-0.035em;font-weight:700}
-      .hero p{margin:0 auto 22px;font-size:16px;line-height:1.55;color:var(--muted);max-width:620px}
-      .cmd-bar{display:inline-flex;align-items:center;gap:12px;padding:11px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border-strong);font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px;color:#e4e4e7;max-width:100%}
-      .copy-sm{padding:5px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:11.5px;cursor:pointer;font-family:Inter,sans-serif}
-      .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin-top:20px;font-size:13px;color:var(--dim)}
-      .stats b{color:var(--text)}
-      .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:28px 0 14px}
-      .search{flex:1;min-width:220px;max-width:360px;padding:10px 14px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13.5px;outline:none}
-      .search:focus{border-color:rgba(167,222,255,0.45)}
-      .sel{padding:10px 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;outline:none}
-      .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-      .chip{padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;cursor:pointer}
-      .chip.is-act{background:#fff;border-color:#fff;color:#09090b;font-weight:600}
-      .count{font-size:12.5px;color:var(--dim);margin-bottom:14px}
-      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
-      .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:9px;transition:border-color .15s,transform .15s;cursor:pointer}
-      .card:hover{border-color:var(--border-strong);transform:translateY(-2px)}
-      .card__top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
-      .tag{padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--muted)}
-      .tag--hc{color:#a7deff;border-color:rgba(167,222,255,0.3);background:rgba(55,92,168,0.18)}
-      .card h3{margin:0;font-size:16px;font-weight:600}
-      .card p{margin:0;font-size:12.5px;line-height:1.48;color:var(--muted);flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-      .card__cmd{font-family:ui-monospace,monospace;font-size:11px;color:#d4d4d8;background:#07070a;border:1px solid var(--border);border-radius:8px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .more{display:block;margin:24px auto 0;padding:11px 24px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:13px;font-weight:500;cursor:pointer}
-      .docs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-      .doc-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
-      .doc-card h3{margin:0;font-size:18px}
-      .doc-card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
-      .code{margin:0;padding:14px;border-radius:12px;background:#07070a;border:1px solid var(--border);font-family:ui-monospace,monospace;font-size:12px;line-height:1.55;color:#e4e4e7;overflow-x:auto}
-      .modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.82);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px}
-      .modal.is-open{display:flex}
-      .modal__box{width:min(1040px,100%);max-height:92vh;background:#0d0d11;border:1px solid var(--border-strong);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
-      .modal__head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border)}
-      .modal__head h2{margin:0;font-size:18px}
-      .modal__frame{width:100%;height:500px;border:0;background:#050507}
-      .modal__foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-      .btn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-      .btn--pri{background:#fff;border-color:#fff;color:#09090b;font-weight:600}
-      .hidden{display:none!important}
-      @media(max-width:760px){.nav{flex-wrap:wrap;padding:12px 16px}.modal__frame{height:360px}}
-    </style>
+    <meta name="description" content="Free MIT-licensed open-source UI component library with 2,212+ offline-first components, live interactive previews, zero-dependency CLI (npm/pnpm/yarn/bun), and stdio MCP server for AI agents." />
+    <title>OpenUI Kit — Spatial UI Component Library, CLI &amp; MCP</title>
+    <link rel="stylesheet" href="./portal.css" />
   </head>
   <body>
-    <header class="nav">
-      <div class="brand">
-        <span class="brand__mark">O</span>
-        <span>OpenUI Kit</span>
-      </div>
-      <nav class="nav-tabs" role="tablist">
-        <button type="button" class="ntab is-act" data-view="browse">Components</button>
-        <a href="./docs.html" class="ntab">Docs</a>
-        <button type="button" class="ntab" data-view="cli">CLI</button>
-        <button type="button" class="ntab" data-view="mcp">MCP for Agents</button>
-      </nav>
-      <div class="pm-pills" aria-label="Package manager">
-        <button type="button" class="pm is-act" data-pm="npm">npm</button>
-        <button type="button" class="pm" data-pm="pnpm">pnpm</button>
-        <button type="button" class="pm" data-pm="yarn">yarn</button>
-        <button type="button" class="pm" data-pm="bun">bun</button>
-      </div>
-    </header>
+    <a href="#main-content" class="skip-link">Skip to content</a>
 
-    <main class="wrap">
+    <!-- Full-bleed ambient shader backdrop (dogfooding shader engine) -->
+    <canvas id="bg-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- Floating Glass Tubelight Navbar -->
+    <div class="nav-wrap">
+      <header class="nav">
+        <a href="./index.html" class="brand">
+          <span class="brand__mark">O</span>
+          <span>OpenUI Kit</span>
+          <span class="brand__ver">v2</span>
+        </a>
+        <nav class="nav-tabs" role="tablist" aria-label="Primary navigation">
+          <button type="button" class="ntab is-act" data-view="browse">Components</button>
+          <a href="./docs.html" class="ntab">Docs</a>
+          <button type="button" class="ntab" data-view="cli">CLI</button>
+          <button type="button" class="ntab" data-view="mcp">MCP Agents</button>
+          <a href="https://github.com/23f2004548/openui-kit" target="_blank" rel="noopener noreferrer" class="ntab">GitHub ↗</a>
+        </nav>
+        <div class="pm-pills" aria-label="Package manager">
+          <button type="button" class="pm is-act" data-pm="npm">npm</button>
+          <button type="button" class="pm" data-pm="pnpm">pnpm</button>
+          <button type="button" class="pm" data-pm="yarn">yarn</button>
+          <button type="button" class="pm" data-pm="bun">bun</button>
+        </div>
+      </header>
+    </div>
+
+    <main id="main-content" class="wrap" tabindex="-1">
       <section id="view-browse">
-        <div class="hero">
-          <div class="hero__pill">MIT Open Source &middot; 100% Free &middot; Works Offline</div>
-          <h1>Every UI component you need, free for you &amp; your friends.</h1>
-          <p>
-            Browse live WebGL shaders, liquid glass widgets, 3D galleries, AI orbs, KPI dashboards,
-            and micro-interactions. Install via CLI with any package manager or connect directly to your AI agent via MCP.
-          </p>
-          <div class="cmd-bar">
-            <span id="hero-cmd">npx openui-kit add ai-fluid-blob</span>
-            <button type="button" class="copy-sm" id="hero-copy">Copy</button>
+        <!-- 180° Asymmetric Split Hero with Live Dogfooded Showcase -->
+        <section class="hero-split">
+          <div>
+            <div class="hero-eyebrow">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>MIT Open Source &middot; 100% Free &middot; Zero Backend</span>
+            </div>
+            <h1 class="hero-title">
+              Ship interfaces<br />
+              <span class="grad-text">that feel alive.</span>
+            </h1>
+            <p class="hero-desc">
+              A live, offline-first library of <strong>2,212</strong> WebGL shaders, liquid glass widgets,
+              3D carousels, AI orbs, KPI dashboards, and kinetic UI — powered by a zero-dependency CLI
+              and MCP server for every AI coding agent.
+            </p>
+            <div class="hero-ctas">
+              <a href="#catalog" class="cta-pri">Explore 2,212 Components →</a>
+              <a href="./docs.html" class="cta-sec">Read the Docs</a>
+            </div>
+            <div class="glow-frame">
+              <div class="glow-inner cmd-bar">
+                <span><b class="cmd-prompt">$</b><span id="hero-cmd">npx @23f2004548/openui-kit add ai-fluid-blob</span></span>
+                <button type="button" class="copy-sm" id="hero-copy">Copy</button>
+              </div>
+            </div>
           </div>
-          <div class="stats" id="hero-stats"></div>
-        </div>
 
-        <div class="toolbar">
-          <input id="q" type="search" class="search" placeholder="Search all components, shaders, dashboards…" />
-          <select id="cat-sel" class="sel" aria-label="Filter category"></select>
-        </div>
-        <div id="source-chips" class="chips"></div>
-        <div id="count" class="count"></div>
-        <section id="grid" class="grid"></section>
-        <button id="more" type="button" class="more hidden"></button>
+          <!-- Live Swappable Flagship Component Stage -->
+          <div class="glow-frame hero-stage-card">
+            <div class="glow-inner">
+              <div class="stage-head">
+                <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                <span id="hero-stage-title" class="stage-title">AI Fluid Blob · handcrafted</span>
+                <a id="hero-stage-open" href="./components/handcrafted/ai-fluid-blob-offline.html" target="_blank" rel="noopener noreferrer" class="copy-sm">Open ↗</a>
+              </div>
+              <iframe id="hero-iframe" class="hero-iframe" title="Live featured component preview" sandbox="allow-scripts"></iframe>
+              <div id="hero-switcher" class="hero-switcher" aria-label="Switch live hero component"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live KPI Bento Strip (dogfooding kpi engine) -->
+        <section id="hero-stats" class="stats-bento" aria-label="Library statistics"></section>
+
+        <!-- Live Featured Component Bento -->
+        <section aria-label="Featured live components">
+          <div class="section-head">
+            <div>
+              <h2>Dogfooded Live Showcase</h2>
+              <p>Real OpenUI Kit components running live right inside this portal in opaque-origin sandboxes.</p>
+            </div>
+            <a href="#catalog" class="cta-sec">Jump to all 2,212 ↓</a>
+          </div>
+          <div id="featured-grid" class="featured-grid"></div>
+        </section>
+
+        <!-- Full Searchable Catalog -->
+        <section id="catalog">
+          <div class="section-head">
+            <div>
+              <h2>Component Library</h2>
+              <p>Click any card for a live preview toggle (Offline vs Vue 3 CDN) and instant CLI commands.</p>
+            </div>
+          </div>
+
+          <div class="filter-dock">
+            <div class="toolbar">
+              <input id="q" type="search" class="search" placeholder="Search 2,212 components, shaders, glass, 3D blocks, games…" aria-label="Search components" />
+              <select id="cat-sel" class="sel" aria-label="Filter category"></select>
+              <select id="sort-sel" class="sel" aria-label="Sort components">
+                <option value="featured">Sort: Featured</option>
+                <option value="az">Sort: A → Z</option>
+                <option value="pack">Sort: By Pack</option>
+              </select>
+            </div>
+            <div id="source-chips" class="chips"></div>
+          </div>
+
+          <div id="count" class="count"></div>
+          <section id="grid" class="grid"></section>
+          <button id="more" type="button" class="more hidden"></button>
+        </section>
       </section>
 
       <section id="view-cli" class="hidden">
-        <div class="hero" style="margin-bottom:28px">
-          <div class="hero__pill">Zero-Dependency Node CLI</div>
-          <h1>Install with any package manager.</h1>
-          <p>Works directly with npm, pnpm, yarn, and bun — outputs standalone offline HTML, online Vue 3 CDN HTML, or drop-in <code>.vue</code> SFCs.</p>
+        <div class="view-hero">
+          <div class="hero-eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Zero-Dependency Node CLI</span>
+          </div>
+          <h1>Install with <span class="grad-text">any package manager.</span></h1>
+          <p>Works identically with npm, pnpm, yarn, and bun — outputs standalone offline HTML, online Vue 3 CDN HTML, or clean mount-only <code class="code-inline">.vue</code> SFCs.</p>
         </div>
         <div class="docs-grid" id="cli-docs"></div>
       </section>
 
       <section id="view-mcp" class="hidden">
-        <div class="hero" style="margin-bottom:28px">
-          <div class="hero__pill">Stdio JSON-RPC 2.0 MCP Server</div>
-          <h1>Built for every AI coding agent.</h1>
-          <p>Zero npm dependencies. Paste the config below into Antigravity, Claude Desktop, Cursor, Windsurf, or VS Code Copilot so agents can search, inspect, and install any component.</p>
+        <div class="view-hero">
+          <div class="hero-eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Stdio JSON-RPC 2.0 MCP Server</span>
+          </div>
+          <h1>Built for <span class="grad-text">every AI coding agent.</span></h1>
+          <p>Zero npm dependencies. Paste the config below into Antigravity, Claude Desktop, Cursor, Windsurf, or VS Code Copilot so agents can search, inspect, and install safely.</p>
         </div>
         <div class="docs-grid" id="mcp-docs"></div>
       </section>
+
+      <footer class="site-footer">
+        <span>OpenUI Kit v2 &middot; MIT License &middot; 100% Static &amp; Offline-First</span>
+        <div class="footer-links">
+          <a href="./docs.html">Docs</a>
+          <a href="https://github.com/23f2004548/openui-kit" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/23f2004548/openui-kit/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+          <a href="https://github.com/23f2004548/openui-kit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a>
+        </div>
+      </footer>
     </main>
 
-    <div id="modal" class="modal" role="dialog" aria-modal="true">
+    <!-- Upgraded Live Preview Modal with Offline / Vue CDN switcher -->
+    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Component live preview">
       <div class="modal__box">
         <div class="modal__head">
           <div>
             <h2 id="m-title"></h2>
-            <span id="m-sub" style="font-size:12px;color:var(--muted)"></span>
+            <span id="m-sub" class="modal__sub"></span>
           </div>
-          <button type="button" class="btn" id="m-close">Close</button>
+          <div class="modal__actions">
+            <div class="mode-toggle" role="group" aria-label="Preview mode">
+              <button type="button" id="m-mode-off" class="mt-btn is-act">Offline</button>
+              <button type="button" id="m-mode-on" class="mt-btn">Vue CDN</button>
+            </div>
+            <button type="button" class="btn" id="m-close">Close</button>
+          </div>
         </div>
         <iframe id="m-frame" class="modal__frame" title="Component live preview" sandbox="allow-scripts"></iframe>
         <div class="modal__foot">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <code id="m-cmd" style="font-size:12px;padding:7px 10px;border-radius:8px;background:#07070a;border:1px solid var(--border)"></code>
+          <div class="modal__cmd-row">
+            <code id="m-cmd" class="modal__cmd"></code>
             <button type="button" class="btn" id="m-copy">Copy CLI</button>
             <button type="button" class="btn" id="m-copy-vue">Copy Vue CLI</button>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <a id="m-online" target="_blank" rel="noopener noreferrer" class="btn">Open Vue CDN HTML</a>
-            <a id="m-offline" target="_blank" rel="noopener noreferrer" class="btn btn--pri">Open Offline HTML</a>
+          <div class="modal__links">
+            <a id="m-online" target="_blank" rel="noopener noreferrer" class="btn">Open Vue CDN</a>
+            <a id="m-offline" target="_blank" rel="noopener noreferrer" class="btn btn--pri">Open Offline</a>
           </div>
         </div>
       </div>
