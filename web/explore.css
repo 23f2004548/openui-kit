@@ -309,3 +309,51 @@ html[data-theme="light"] .sb-pill.is-act{color:#09090b}
   .fs-bar{height:auto;padding:10px 12px}
   .nav-tabs{display:none}
 }
+:focus-visible{outline:3px solid #529eff;outline-offset:2px}
+.seg{grid-template-columns:auto 1fr 1fr}
+.seg-btn{padding-inline:5px}
+.drawer-done{display:none}
+.ecard__foot{width:100%;color:inherit;background:var(--surface);border:0;text-align:left;font:inherit;min-width:0}
+.ecard__meta{flex-shrink:0}
+.ecard__iframe{width:160%;height:160%;transform:scale(.625);transform-origin:top left}
+#cards-grid{scroll-margin-top:80px}
+.fs-bar{height:auto;padding:10px 14px;flex:none}
+.fs-left{flex:1 1 235px}
+.fs-right{flex-wrap:wrap}
+.fs-btn,.fs-mt,.pg-btn,.ecard__open{min-height:38px;white-space:nowrap}
+.fs-frame{min-height:0}
+html:has(.fs-page.is-open),html:has(.sb-backdrop.is-open){overflow:hidden}
+.pg-row{flex-wrap:wrap;justify-content:center}
+@media(max-width:900px){
+.sidebar{visibility:hidden;height:100dvh;max-width:94vw}
+.sidebar.is-open{visibility:visible}
+.drawer-done{display:block;width:100%;padding:10px;border-radius:10px;border:none;background:var(--text);color:var(--bg);font-weight:600;margin-bottom:8px}
+.cards-grid{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
+.main-bar{flex-wrap:wrap}
+.sb-top{flex:none}
+}
+@media(max-width:600px){
+.main{padding:14px 12px 44px}
+.layout,.cards-grid{grid-template-columns:minmax(0,1fr)}
+.banner-pill{white-space:normal;font-size:12px}
+.fs-bar{padding:7px 9px;gap:6px}
+.fs-left,.fs-right{width:100%;gap:5px}
+.fs-right{display:grid;grid-template-columns:1fr 1fr 1.2fr}
+.fs-mode{grid-column:1/-1;justify-content:center}
+.fs-mt{flex:1}
+.fs-btn,.fs-mt{font-size:12px;padding:6px 8px;justify-content:center}
+.fs-sub{display:none}
+.fs-title{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pg-btn{padding:6px;min-width:38px}
+.pg-row{gap:4px}
+.pg-gap{padding:0}.pg-btn[aria-label]{order:1;flex:1 0 44%}.pg-row{max-width:330px}
+.pg-btn[aria-label]{min-width:84px}
+}
+@media(max-height:500px){
+.fs-bar{max-height:32dvh;overflow:auto}
+.sb-top{padding-block:4px}
+.sidebar.is-open{overflow:auto}
+.sidebar.is-open .sb-scroll{overflow:visible}
+}
+
+@media(max-width:900px){.sidebar:not(.is-open){display:none}}

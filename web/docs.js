@@ -193,8 +193,12 @@
   }, { passive: true })
 
   // 6. Navigate between docs pages with Back/Forward history + dynamic <title>
+  const closeDocs = document.getElementById('close-docs')
+  closeDocs.onclick = () => {setSidebarOpen(false); menuBtn.focus()}
+  matchMedia('(max-width:860px)').addEventListener('change',()=>setSidebarOpen(false))
   function setSidebarOpen(open) {
     sidebar.classList.toggle('is-open', open)
+    if(open) closeDocs.focus()
     sbBackdrop.classList.toggle('is-open', open)
     menuBtn.setAttribute('aria-expanded', String(open))
   }
@@ -255,7 +259,8 @@
   window.addEventListener('hashchange', () => {
     const hash = location.hash.replace(/^#/, '')
     const [p, a] = hash.split(':')
-    if (p && pageMeta.some((m) => m.id === p)) showPage(p, false, a || '')
+    if (!p) showPage('intro', false)
+    else if (p && pageMeta.some((m) => m.id === p)) showPage(p, false, a || '')
   })
 
   // 7. Quick Search Modal (Docs + all 2,212 Components, Arrow keys + Enter + focus return)
@@ -394,3 +399,4 @@
     showPage('intro', false)
   }
 })()
+

@@ -27,7 +27,7 @@
   ])
 
   let pm = 'npm'
-  let mode = 'creative' // 'creative' | 'functional'
+  let mode = 'all' // 'creative' | 'functional'
   let quickFilter = 'all' // 'all' | 'handcrafted' | 'shaders' | 'originkit'
   let activeCat = 'all'
   let query = ''
@@ -58,7 +58,7 @@
   const themeBtn = document.getElementById('theme-toggle')
 
   const fsPage = document.getElementById('fs-page')
-  const fsFrame = document.getElementById('fs-frame')
+  let fsFrame = document.getElementById('fs-frame')
   const fsTitle = document.getElementById('fs-title')
   const fsSub = document.getElementById('fs-sub')
   const fsBack = document.getElementById('fs-back')
@@ -82,7 +82,7 @@
   }
 
   function getModePool() {
-    return ALL.filter((c) => (mode === 'functional' ? isFunctional(c) : !isFunctional(c)) && matchesQuick(c))
+    return ALL.filter((c) => (mode === 'all' || (mode === 'functional' ? isFunctional(c) : !isFunctional(c))) && matchesQuick(c))
   }
 
   function renderCategories() {
@@ -104,8 +104,9 @@
   }
 
   function renderSidebarNames(list) {
-    sbNamesCount.textContent = list.length.toLocaleString()
-    const slice = list.slice(0, 120)
+
+    const slice = list.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE)
+    sbNamesCount.textContent = slice.length + " on this page"
     compNamesEl.innerHTML = slice.map((c) =>
       `<button type="button" class="cname-btn${c.slug === activeSlug ? ' is-act' : ''}" data-slug="${esc(c.slug)}"><span>${esc(c.title)}</span></button>`
     ).join('')
@@ -153,20 +154,24 @@
         if (!next || next < 1 || next > totalPages || next === currentPage) return
         currentPage = next
         renderGrid(currentList)
-        window.scrollTo({ top: 0, behavior: 'smooth' })
+        renderSidebarNames(currentList)
+        saveList(true)
+        gridEl.focus({preventScroll:true})
+        gridEl.scrollIntoView({block:'start'})
       }
     })
   }
 
   function renderGrid(list) {
-    const hasFilter = activeCat !== 'all' || quickFilter !== 'all' || Boolean(query)
+    if(!list.length) currentPage = 1
+    const hasFilter = mode !== 'all' || activeCat !== 'all' || quickFilter !== 'all' || Boolean(query)
     mainCountEl.innerHTML =
-      `Discover <b>${list.length.toLocaleString()}</b> ${mode === 'creative' ? 'Creative' : 'Functional'} Components` +
+      `Discover <b>${list.length.toLocaleString()}</b> ${mode === 'all' ? '' : mode === 'creative' ? 'Creative' : 'Functional'} Components` +
       (activeCat !== 'all' ? ` · <span>${esc(activeCat)}</span>` : '') +
       (hasFilter ? ' <button type="button" id="clear-exp" class="clear-btn">Clear</button>' : '')
     const cb = document.getElementById('clear-exp')
     if (cb) cb.onclick = () => {
-      quickFilter = 'all'; activeCat = 'all'; query = ''; qEl.value = ''; currentPage = 1
+      mode = 'all'; quickFilter = 'all'; activeCat = 'all'; query = ''; qEl.value = ''; currentPage = 1
       document.querySelectorAll('#explore-pills .sb-pill').forEach((x) => x.classList.toggle('is-act', x.dataset.filter === 'all'))
       renderAll()
     }
@@ -192,10 +197,10 @@
             <span class="ecard__hint">Loading live preview…</span>
             <button type="button" class="ecard__open" data-fs-slug="${esc(c.slug)}" aria-label="Open ${esc(c.title)} full screen">Full Screen ↗</button>
           </div>
-          <div class="ecard__foot" data-fs-slug="${esc(c.slug)}">
+          <button type="button" class="ecard__foot" data-fs-slug="${esc(c.slug)}">
             <span class="ecard__title">${esc(c.title)}</span>
             <span class="ecard__meta">${esc(c.source)}</span>
-          </div>
+          </button>
         </article>
       `
     }).join('')
@@ -216,7 +221,7 @@
     }
     function unmountCardFrame(media) {
       const fr = media.querySelector('iframe')
-      if (fr) { fr.src = 'about:blank'; fr.remove() }
+      if (fr) { fr.remove() }
     }
 
     if ('IntersectionObserver' in window) {
@@ -254,15 +259,21 @@
       (activeCat === 'all' || c.category === activeCat) &&
       (!query || c.slug.includes(query) || c.title.toLowerCase().includes(query) || c.category.toLowerCase().includes(query) || c.description.toLowerCase().includes(query))
     )
-    renderSidebarNames(currentList)
     renderGrid(currentList)
+    renderSidebarNames(currentList)
+    syncControls()
+    saveList(false)
   }
 
   // Full-Screen Component Page
   function applyFsFrame(item) {
     const offUrl = ASSET_BASE + item.offlinePath + '?photos=1'
     const onUrl = ASSET_BASE + item.onlinePath + '?photos=1'
-    fsFrame.src = fsMode === 'online' ? onUrl : offUrl
+    const fresh = fsFrame.cloneNode(false)
+    fresh.title = item.title
+    fresh.src = (fsMode === 'online' ? onUrl : offUrl) + '&embed=1'
+    fsFrame.replaceWith(fresh)
+    fsFrame = fresh
     fsOpen.href = fsMode === 'online' ? onUrl : offUrl
     fsModeOff.classList.toggle('is-act', fsMode === 'offline')
     fsModeOn.classList.toggle('is-act', fsMode === 'online')
@@ -271,26 +282,42 @@
   function openFullScreen(slug, push = true) {
     const item = ALL.find((c) => c.slug === slug)
     if (!item || !SAFE_PATH_RE.test(item.offlinePath) || !SAFE_PATH_RE.test(item.onlinePath)) return
+    if (!activeSlug) {
+      openerElement = document.activeElement
+      fsMode = 'offline'
+      setSidebarOpen(false)
+    }
+    if (push && location.hash !== '#' + slug) {
+      if (activeSlug) history.replaceState(history.state,'','#'+slug)
+      else history.pushState({preview:true},'','#'+slug)
+    }
     activeSlug = slug
     fsTitle.textContent = item.title
     fsSub.textContent = `${item.slug} · ${item.category} · ${item.source}`
     applyFsFrame(item)
     fsPage.classList.add('is-open')
     document.title = `${item.title} — OpenUI Kit Explore`
-    if (push && location.hash !== '#' + slug) history.pushState(null, '', '#' + slug)
+    document.querySelector('.layout').inert = true
+    document.querySelector('header').inert = true
+    if (!fsPage.contains(document.activeElement)) fsBack.focus({preventScroll:true})
     compNamesEl.querySelectorAll('.cname-btn').forEach((b) => b.classList.toggle('is-act', b.dataset.slug === slug))
   }
 
   function closeFullScreen(push = true) {
+    if (push && history.state?.preview) return history.back()
+    document.querySelector('.layout').inert = false
+    document.querySelector('header').inert = false
     fsPage.classList.remove('is-open')
-    fsFrame.src = 'about:blank'
+    const target = openerElement?.isConnected && !sidebar.contains(openerElement) && openerElement !== document.body ? openerElement : gridEl
+    target.focus({preventScroll:true})
+    fsFrame.removeAttribute('src')
     activeSlug = ''
     document.title = 'Explore Components — OpenUI Kit'
-    if (push && location.hash) history.pushState(null, '', location.pathname + location.search)
+    if (push && location.hash) history.replaceState(null, '', location.pathname + location.search)
   }
 
   function stepFullScreen(delta) {
-    const pool = currentList.length ? currentList : ALL
+    const pool = currentList.some(c=>c.slug===activeSlug) ? currentList : ALL
     const idx = pool.findIndex((c) => c.slug === activeSlug)
     const next = pool[(Math.max(0, idx) + delta + pool.length) % pool.length]
     if (next) openFullScreen(next.slug)
@@ -310,7 +337,11 @@
   }
 
   function setSidebarOpen(open) {
+    open = open && small.matches
     sidebar.classList.toggle('is-open', open)
+    document.querySelector('main').inert = open
+    if (open) qEl.focus()
+    else if (sidebar.contains(document.activeElement) && small.matches) menuBtn.focus()
     sbBackdrop.classList.toggle('is-open', open)
     menuBtn.setAttribute('aria-expanded', String(open))
   }
@@ -356,7 +387,7 @@
       return
     }
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
-      e.preventDefault(); qEl.focus()
+      e.preventDefault(); setSidebarOpen(true); qEl.focus()
     } else if (e.key === 'Escape') {
       setSidebarOpen(false)
     }
@@ -368,8 +399,50 @@
     else if (fsPage.classList.contains('is-open')) closeFullScreen(false)
   })
 
-  // Boot
-  renderAll()
-  const initSlug = location.hash.replace(/^#/, '')
-  if (initSlug && ALL.some((c) => c.slug === initSlug)) openFullScreen(initSlug, false)
+  const small = matchMedia('(max-width:900px)')
+  let openerElement, listURL
+  small.addEventListener('change',()=>setSidebarOpen(false))
+  document.getElementById('done').onclick = () => {
+    setSidebarOpen(false)
+    gridEl.focus({preventScroll:true})
+    window.scrollTo(0,0)
+  }
+  qEl.addEventListener('keydown',e=>{
+    if(e.key==='Enter' && small.matches) document.getElementById('done').click()
+  })
+  function syncControls(){
+    for(const key of ['mode','filter','cat']){
+      const value = {mode,filter:quickFilter,cat:activeCat}[key]
+      document.querySelectorAll('[data-'+key+']').forEach(b=>{
+        const on = b.dataset[key]===value
+        b.classList.toggle('is-act',on)
+        b.setAttribute('aria-pressed',String(on))
+      })
+    }
+    document.getElementById('done').textContent = 'Show results ('+currentList.length+')'
+  }
+  function saveList(push){
+    const url = new URL(location.href)
+    for(const [key,value] of Object.entries({mode,filter:quickFilter,cat:activeCat,q:query,page:currentPage})){
+      if(!value || (key==='page' ? value===1 : key!=='q' && value==='all')) url.searchParams.delete(key)
+      else url.searchParams.set(key,value)
+    }
+    if(url.href!==location.href) history[push?'pushState':'replaceState'](history.state,'',url)
+    listURL = location.search
+  }
+  function restore(){
+    const p = new URLSearchParams(location.search)
+    mode = ['creative','functional'].includes(p.get('mode')) ? p.get('mode') : 'all'
+    quickFilter = ['handcrafted','shaders','originkit'].includes(p.get('filter')) ? p.get('filter') : 'all'
+    activeCat = ALL.some(c=>c.category===p.get('cat')) ? p.get('cat') : 'all'
+    query = (p.get('q')||'').trim().toLowerCase()
+    qEl.value = query
+    currentPage = Math.max(1,parseInt(p.get('page'),10)||1)
+    renderAll()
+  }
+  window.addEventListener('popstate',()=>{if(location.search!==listURL) restore()})
+  restore()
+  const slug = location.hash.slice(1)
+  if(slug) openFullScreen(slug,false)
 })()
+

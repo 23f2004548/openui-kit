@@ -466,7 +466,7 @@ function renderGrid() {
   }
   function unmountCard(media) {
     const fr = media.querySelector('iframe')
-    if (fr) { fr.src = 'about:blank'; fr.remove() }
+    if (fr) { fr.remove() }
   }
   if ('IntersectionObserver' in window) {
     gridObserver = new IntersectionObserver((entries) => {
@@ -500,7 +500,7 @@ function renderGrid() {
 const modal = document.getElementById('modal')
 const mTitle = document.getElementById('m-title')
 const mSub = document.getElementById('m-sub')
-const mFrame = document.getElementById('m-frame')
+let mFrame = document.getElementById('m-frame')
 const mCmd = document.getElementById('m-cmd')
 const mOnline = document.getElementById('m-online')
 const mOffline = document.getElementById('m-offline')
@@ -512,23 +512,45 @@ function applyModalFrame() {
   const offUrl = ASSET_BASE + activeItem.offlinePath + '?photos=1'
   const onUrl = ASSET_BASE + activeItem.onlinePath + '?photos=1'
   mOffline.href = offUrl; mOnline.href = onUrl
-  mFrame.src = modalMode === 'online' ? onUrl : offUrl
+  const frame = mFrame.cloneNode(false)
+  frame.title = activeItem.title
+  frame.src = (modalMode === 'online' ? onUrl : offUrl) + '&embed=1'
+  mFrame.replaceWith(frame)
+  mFrame = frame
   mModeOff.classList.toggle('is-act', modalMode === 'offline')
   mModeOn.classList.toggle('is-act', modalMode === 'online')
 }
 
-function openModal(slug) {
+let returnFocus
+function openModal(slug, push = true) {
   const item = ALL.find((c) => c.slug === slug)
   if (!item || !SAFE_PATH_RE.test(item.offlinePath) || !SAFE_PATH_RE.test(item.onlinePath)) return
+  returnFocus = document.activeElement
+  if(push) history.pushState({inspect:slug},'',location.href)
   activeItem = item; modalMode = 'offline'
   mTitle.textContent = item.title
   mSub.textContent = `${item.slug} · ${item.category} · ${item.source}`
   mCmd.textContent = cmdFor(item.slug)
   applyModalFrame()
   modal.classList.add('is-open')
+  for(const el of document.querySelectorAll('main,.nav-wrap,footer')) el.inert = true
+  document.getElementById('m-close').focus()
 }
 
-function closeModal() { modal.classList.remove('is-open'); mFrame.src = 'about:blank'; activeItem = null }
+function closeModal(fromHistory = false) {
+  if (!activeItem) return
+  if (fromHistory !== true && history.state?.inspect) return history.back()
+  modal.classList.remove('is-open')
+  mFrame.removeAttribute('src')
+  activeItem = null
+  for(const el of document.querySelectorAll('main,.nav-wrap,footer')) el.inert = false
+  returnFocus?.focus({preventScroll:true})
+}
+window.addEventListener('popstate',()=>{
+  if(history.state?.inspect) openModal(history.state.inspect,false)
+  else closeModal(true)
+})
+if(history.state?.inspect) openModal(history.state.inspect,false)
 mModeOff.onclick = () => { modalMode = 'offline'; applyModalFrame() }
 mModeOn.onclick = () => { modalMode = 'online'; applyModalFrame() }
 document.getElementById('m-close').onclick = closeModal
@@ -543,3 +565,4 @@ moreEl.onclick = () => { limit += 12; renderGrid() }
 renderCatSelect()
 renderSrcChips()
 renderGrid()
+

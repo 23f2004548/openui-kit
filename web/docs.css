@@ -363,3 +363,23 @@ h2:hover .h-anchor,h3:hover .h-anchor,.h-anchor:focus{opacity:1;color:var(--acce
   .card-grid{grid-template-columns:1fr}
   .pager{grid-template-columns:1fr}
 }
+@media(max-width:860px){
+.sidebar{visibility:hidden;max-height:100dvh;overflow:auto}
+.sidebar.is-open{visibility:visible}
+.nav-tabs{max-width:100%;flex-wrap:wrap}
+.shell{grid-template-columns:minmax(0,1fr)}
+.article{overflow-wrap:anywhere}
+.article pre,.article table{display:block;overflow:auto;max-width:100%}
+}
+:focus-visible{outline:3px solid #529eff;outline-offset:2px}
+@media(max-width:860px){
+.nav-tabs{order:3;flex-basis:100%;justify-content:space-evenly}
+.nav__right{margin-left:auto}
+.search-trigger .kbd{display:none}
+.search-trigger::after{content:"Search"}
+.nav .brand__badge{display:none}
+#close-docs{display:block;width:100%;border:1px solid var(--border);padding:10px;border-radius:10px;background:var(--surface);color:inherit;margin-bottom:10px}
+html:has(.sidebar.is-open){overflow:hidden}
+}
+@media(min-width:861px){#close-docs{display:none}}
+@media(max-width:860px){.sidebar:not(.is-open){display:none}.article [id]{scroll-margin-top:116px}}
