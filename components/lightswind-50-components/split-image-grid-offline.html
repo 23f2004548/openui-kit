@@ -109,7 +109,13 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 
 const PRINT = {"id":"alpine-dawn","title":"Alpine Dawn","meta":"01 · Switzerland","desc":"Crisp glacier ridges illuminated by early morning apricot sunlight above a quiet valley mist.","src":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23172554%22%2F%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22%2360a5fa%22%2F%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23fed7aa%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23fb923c%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22m1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23e0f2fe%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231e3a8a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22800%22%20fill%3D%22url(%23sky)%22%2F%3E%3Ccircle%20cx%3D%22445%22%20cy%3D%22240%22%20r%3D%2278%22%20fill%3D%22%23fef3c7%22%20opacity%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M0%20540%20L165%20310%20L300%20470%20L430%20290%20L640%20520%20L640%20800%20L0%20800Z%22%20fill%3D%22%231e293b%22%20opacity%3D%220.65%22%2F%3E%3Cpath%20d%3D%22M0%20600%20L140%20410%20L255%20520%20L385%20350%20L545%20540%20L640%20470%20L640%20800%20L0%20800Z%22%20fill%3D%22url(%23m1)%22%2F%3E%3Cpath%20d%3D%22M0%20660%20Q200%20610%20380%20655%20T640%20640%20L640%20800%20L0%20800Z%22%20fill%3D%22%230f172a%22%2F%3E%3Cellipse%20cx%3D%22320%22%20cy%3D%22690%22%20rx%3D%22280%22%20ry%3D%2238%22%20fill%3D%22%23bae6fd%22%20opacity%3D%220.18%22%2F%3E%3C%2Fsvg%3E"};
 if (new URLSearchParams(location.search).has('photos')) {
-  for (const print of [PRINT]) print.src = '../photos/' + print.id + '.jpg'
+  for (const print of [PRINT]) {
+    print.src = "../photos/" + print.id + ".jpg"
+    const index = parseInt(print.meta, 10) - 1
+    print.title = ["Alpine Valley","Red Mesas","Polar Curtain","Forest River","City Geometry","Coral Horizon","Indigo Tide","Angular Study"][index]
+    print.meta = String(index+1).padStart(2,"0") + " · Fine art"
+    print.desc = ["Snow peaks beyond an evergreen valley","Sandstone formations beneath an open sky","Aurora above the snowy horizon","Evergreens along a quiet river","Monochrome towers against the clouds","Soft sunset light on the shoreline","A rolling swell beneath a pale sky","White architectural planes and glass"][index]
+  }
 }
 function createSplitImageGrid(container, initial = {}) {
   const opts = { cols: 4, gap: 16, tilt: 18, split: false, ...initial };
