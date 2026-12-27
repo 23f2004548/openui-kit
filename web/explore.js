@@ -31,7 +31,8 @@
   let quickFilter = 'all' // 'all' | 'handcrafted' | 'shaders' | 'originkit'
   let activeCat = 'all'
   let query = ''
-  let limit = 12
+  const PER_PAGE = 12
+  let currentPage = 1
   let currentList = []
   let activeSlug = ''
   let fsMode = 'offline'
@@ -50,7 +51,7 @@
   const sbNamesCount = document.getElementById('sb-names-count')
   const mainCountEl = document.getElementById('main-count')
   const gridEl = document.getElementById('cards-grid')
-  const moreBtn = document.getElementById('more-btn')
+  const paginationEl = document.getElementById('pagination')
   const sidebar = document.getElementById('sidebar')
   const sbBackdrop = document.getElementById('sb-backdrop')
   const menuBtn = document.getElementById('menu-btn')
@@ -96,7 +97,7 @@
     catPillsEl.querySelectorAll('.sb-pill').forEach((b) => {
       b.onclick = () => {
         activeCat = activeCat === b.dataset.cat ? 'all' : b.dataset.cat
-        limit = 12
+        currentPage = 1
         renderAll()
       }
     })
@@ -116,6 +117,47 @@
     })
   }
 
+  function renderPagination(totalItems, totalPages, startIdx, endIdx) {
+    if (!paginationEl) return
+    if (totalPages <= 1) {
+      paginationEl.classList.add('hidden')
+      paginationEl.innerHTML = ''
+      return
+    }
+    paginationEl.classList.remove('hidden')
+
+    // Build smart page list: 1 ... (cur-1) cur (cur+1) ... totalPages
+    const nums = []
+    const addPage = (p) => { if (!nums.includes(p) && p >= 1 && p <= totalPages) nums.push(p) }
+    addPage(1)
+    for (let p = currentPage - 1; p <= currentPage + 1; p++) addPage(p)
+    addPage(totalPages)
+    nums.sort((a, b) => a - b)
+
+    let btnsHtml = `<button type="button" class="pg-btn" data-pg="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''} aria-label="Previous page">← Prev</button>`
+    let prev = 0
+    for (const p of nums) {
+      if (prev && p - prev > 1) btnsHtml += `<span class="pg-gap" aria-hidden="true">…</span>`
+      btnsHtml += `<button type="button" class="pg-btn${p === currentPage ? ' is-act' : ''}" data-pg="${p}" ${p === currentPage ? 'aria-current="page"' : ''}>${p}</button>`
+      prev = p
+    }
+    btnsHtml += `<button type="button" class="pg-btn" data-pg="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''} aria-label="Next page">Next →</button>`
+
+    paginationEl.innerHTML =
+      `<div class="pg-row">${btnsHtml}</div>` +
+      `<div class="pg-meta">Showing <b>${(startIdx + 1).toLocaleString()}–${endIdx.toLocaleString()}</b> of <b>${totalItems.toLocaleString()}</b> · Page <b>${currentPage}</b> of <b>${totalPages}</b></div>`
+
+    paginationEl.querySelectorAll('.pg-btn[data-pg]').forEach((btn) => {
+      btn.onclick = () => {
+        const next = Number(btn.dataset.pg)
+        if (!next || next < 1 || next > totalPages || next === currentPage) return
+        currentPage = next
+        renderGrid(currentList)
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    })
+  }
+
   function renderGrid(list) {
     const hasFilter = activeCat !== 'all' || quickFilter !== 'all' || Boolean(query)
     mainCountEl.innerHTML =
@@ -124,18 +166,24 @@
       (hasFilter ? ' <button type="button" id="clear-exp" class="clear-btn">Clear</button>' : '')
     const cb = document.getElementById('clear-exp')
     if (cb) cb.onclick = () => {
-      quickFilter = 'all'; activeCat = 'all'; query = ''; qEl.value = ''; limit = 12
+      quickFilter = 'all'; activeCat = 'all'; query = ''; qEl.value = ''; currentPage = 1
       document.querySelectorAll('#explore-pills .sb-pill').forEach((x) => x.classList.toggle('is-act', x.dataset.filter === 'all'))
       renderAll()
     }
 
     if (!list.length) {
       gridEl.innerHTML = `<div class="empty">No components match your filter. Try clearing the search or switching Creative / Functional.</div>`
-      moreBtn.classList.add('hidden')
+      if (paginationEl) { paginationEl.classList.add('hidden'); paginationEl.innerHTML = '' }
       return
     }
 
-    gridEl.innerHTML = list.slice(0, limit).map((c, idx) => {
+    const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE))
+    if (currentPage > totalPages) currentPage = totalPages
+    const startIdx = (currentPage - 1) * PER_PAGE
+    const endIdx = Math.min(startIdx + PER_PAGE, list.length)
+    const pageSlice = list.slice(startIdx, endIdx)
+
+    gridEl.innerHTML = pageSlice.map((c, idx) => {
       const url = ASSET_BASE + c.offlinePath + '?embed=1'
       return `
         <article class="ecard" data-slug="${esc(c.slug)}">
@@ -196,12 +244,7 @@
       })
     })
 
-    if (list.length > limit) {
-      moreBtn.classList.remove('hidden')
-      moreBtn.textContent = `Load ${Math.min(12, list.length - limit)} more (${(list.length - limit).toLocaleString()} remaining)`
-    } else {
-      moreBtn.classList.add('hidden')
-    }
+    renderPagination(list.length, totalPages, startIdx, endIdx)
   }
 
   function renderAll() {
@@ -275,20 +318,19 @@
   // Events
   document.querySelectorAll('.seg-btn').forEach((b) => {
     b.onclick = () => {
-      mode = b.dataset.mode; activeCat = 'all'; limit = 12
+      mode = b.dataset.mode; activeCat = 'all'; currentPage = 1
       document.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('is-act', x.dataset.mode === mode))
       renderAll()
     }
   })
   document.querySelectorAll('#explore-pills .sb-pill').forEach((b) => {
     b.onclick = () => {
-      quickFilter = b.dataset.filter; activeCat = 'all'; limit = 12
+      quickFilter = b.dataset.filter; activeCat = 'all'; currentPage = 1
       document.querySelectorAll('#explore-pills .sb-pill').forEach((x) => x.classList.toggle('is-act', x.dataset.filter === quickFilter))
       renderAll()
     }
   })
-  qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); limit = 12; renderAll() })
-  moreBtn.onclick = () => { limit += 12; renderGrid(currentList) }
+  qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); currentPage = 1; renderAll() })
   menuBtn.onclick = () => setSidebarOpen(!sidebar.classList.contains('is-open'))
   sbBackdrop.onclick = () => setSidebarOpen(false)
   themeBtn.onclick = () => {
