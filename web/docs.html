@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Documentation — OpenUI Kit</title>
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="nav__left">
+        <button id="menu-btn" type="button" class="menu-btn" aria-label="Toggle documentation menu">☰</button>
+        <a href="./index.html" class="brand">
+          <span class="brand__mark">O</span>
+          <span>OpenUI Kit</span>
+          <span class="brand__badge">Docs</span>
+        </a>
+      </div>
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <a href="./index.html" class="ntab">Components</a>
+        <a href="./docs.html" class="ntab is-act" aria-current="page">Docs</a>
+      </nav>
+      <div class="nav__right">
+        <button id="search-trigger" type="button" class="search-trigger" aria-label="Search docs">
+          <span class="s-label">Search docs…</span>
+          <span class="kbd">Ctrl K</span>
+        </button>
+        <div class="pm-pills" aria-label="Package manager">
+          <button type="button" class="pm is-act" data-pm="npm">npm</button>
+          <button type="button" class="pm" data-pm="pnpm">pnpm</button>
+          <button type="button" class="pm" data-pm="yarn">yarn</button>
+          <button type="button" class="pm" data-pm="bun">bun</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="sb-backdrop" class="sb-backdrop"></div>
+
+    <div class="shell">
+      <aside id="sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sb-group">
+          <div class="sb-group__title">Getting Started</div>
+          <button type="button" class="sb-link is-act" data-doc="intro">Introduction</button>
+          <button type="button" class="sb-link" data-doc="installation">Installation</button>
+          <button type="button" class="sb-link" data-doc="quickstart">Quick Start</button>
+          <button type="button" class="sb-link" data-doc="structure">Project Structure</button>
+        </div>
+        <div class="sb-group">
+          <div class="sb-group__title">Library &amp; Packs</div>
+          <button type="button" class="sb-link" data-doc="packs">Component Packs <span class="sb-pill">2,212</span></button>
+          <button type="button" class="sb-link" data-doc="api">Component API &amp; Props</button>
+          <button type="button" class="sb-link" data-doc="theming">Theming &amp; CSS</button>
+        </div>
+        <div class="sb-group">
+          <div class="sb-group__title">Tooling</div>
+          <button type="button" class="sb-link" data-doc="cli">CLI Reference</button>
+          <button type="button" class="sb-link" data-doc="mcp">MCP for AI Agents <span class="sb-pill">4 tools</span></button>
+        </div>
+        <div class="sb-group">
+          <div class="sb-group__title">Operations</div>
+          <button type="button" class="sb-link" data-doc="security">Security Model</button>
+          <button type="button" class="sb-link" data-doc="faq">Troubleshooting &amp; FAQ</button>
+        </div>
+      </aside>
+
+      <main class="article">
+        <div class="breadcrumb">
+          <span>Docs</span>
+          <span>/</span>
+          <span id="bc-group">Getting Started</span>
+          <span>/</span>
+          <b id="bc-title">Introduction</b>
+        </div>
+
+        <!-- 1. INTRODUCTION -->
+        <article class="doc-page is-act" data-doc="intro" data-group="Getting Started" data-title="Introduction">
+          <h1>Introduction</h1>
+          <p class="lead">
+            OpenUI Kit is a free, MIT-licensed, offline-first component library with <strong>2,212 unique UI components</strong>,
+            a zero-dependency CLI for <code class="inline-code">npm</code>, <code class="inline-code">pnpm</code>, <code class="inline-code">yarn</code>, and <code class="inline-code">bun</code>,
+            and a stdio MCP server for AI coding agents.
+          </p>
+
+          <div class="card-grid">
+            <button type="button" class="info-card" data-jump="installation">
+              <span class="info-card__k">Step 1</span>
+              <span class="info-card__t">Installation</span>
+              <span class="info-card__d">Initialize OpenUI Kit in any Vue 3 or HTML project in under 60 seconds.</span>
+            </button>
+            <button type="button" class="info-card" data-jump="cli">
+              <span class="info-card__k">Tooling</span>
+              <span class="info-card__t">Zero-Dep CLI</span>
+              <span class="info-card__d">Browse, search, and copy components straight into your source tree.</span>
+            </button>
+            <button type="button" class="info-card" data-jump="mcp">
+              <span class="info-card__k">Agents</span>
+              <span class="info-card__t">MCP Server</span>
+              <span class="info-card__d">Give Antigravity, Claude, Cursor, and Copilot direct access to every component.</span>
+            </button>
+            <button type="button" class="info-card" data-jump="security">
+              <span class="info-card__k">Hardened</span>
+              <span class="info-card__t">Security Model</span>
+              <span class="info-card__d">Strict CSP, sandboxed previews, pinned Vue SRI, and HTTPS-enforced CLI/MCP.</span>
+            </button>
+          </div>
+
+          <h2 id="intro-why">Why OpenUI Kit?</h2>
+          <ul>
+            <li><strong>Own the code:</strong> Like shadcn/ui, components are copied directly into your repo — no locked black-box runtime dependencies.</li>
+            <li><strong>Offline-first:</strong> Every component ships as a zero-dependency vanilla JS offline HTML file with zero external URLs.</li>
+            <li><strong>Vue 3 ready:</strong> Handcrafted drop-in <code class="inline-code">.vue</code> SFCs plus automatic Vue 3 SFC wrapping for every other component.</li>
+            <li><strong>Agent-native:</strong> Ships a built-in stdio JSON-RPC 2.0 MCP server (<code class="inline-code">openui-mcp</code>) with 4 tools.</li>
+          </ul>
+
+          <h2 id="intro-architecture">How Components Are Built</h2>
+          <div class="callout">
+            <div class="callout__title">Clean-Room Transparency</div>
+            All components in OpenUI Kit are original clean-room recreations built from public previews and descriptions.
+            The flagship <strong>AI Fluid Blob</strong> and the <strong>10 / 20 / 50</strong> packs are bespoke handcrafted implementations;
+            the high-volume <strong>200</strong>, <strong>1,000</strong>, and <strong>OriginKit (931)</strong> packs share 10–13 modular interactive engines
+            (<code class="inline-code">shader</code>, <code class="inline-code">glass</code>, <code class="inline-code">ai</code>, <code class="inline-code">kpi</code>, <code class="inline-code">fx</code>, <code class="inline-code">card3d</code>, <code class="inline-code">btn</code>, <code class="inline-code">text</code>, <code class="inline-code">form</code>, <code class="inline-code">block</code>, <code class="inline-code">loader</code>, <code class="inline-code">border</code>, <code class="inline-code">game</code>).
+          </div>
+
+          <h2 id="intro-preview">Live Sandboxed Preview</h2>
+          <p>Every preview in the portal and docs runs inside a strict opaque-origin <code class="inline-code">sandbox="allow-scripts"</code> iframe:</p>
+          <div class="preview-box">
+            <div class="preview-bar">
+              <span>AI Fluid Blob — Offline (Zero Dependencies)</span>
+              <a id="docs-preview-link" href="./components/handcrafted/ai-fluid-blob-offline.html" target="_blank" rel="noopener noreferrer" class="btn btn--pri">Open Standalone</a>
+            </div>
+            <iframe id="docs-preview-frame" class="preview-frame" title="AI Fluid Blob live preview" sandbox="allow-scripts"></iframe>
+          </div>
+        </article>
+
+        <!-- 2. INSTALLATION -->
+        <article class="doc-page" data-doc="installation" data-group="Getting Started" data-title="Installation">
+          <h1>Installation</h1>
+          <p class="lead">
+            Install components into a Vue 3 / Vite app, grab standalone zero-dependency offline HTML files, or run directly from a cloned repo.
+            Requires <strong>Node.js 18+</strong> for the CLI and MCP server.
+          </p>
+
+          <h2 id="install-steps">Step-by-Step Setup</h2>
+          <div class="steps">
+            <div class="step">
+              <span class="step__num">1</span>
+              <h3>Initialize <code class="inline-code">openui.json</code></h3>
+              <p>Create a config file in your project root pointing to the HTTPS registry:</p>
+              <div class="code-wrap">
+                <div class="code-head">
+                  <div class="code-head__left">
+                    <button type="button" class="code-tab is-act" data-pm="npm">npm</button>
+                    <button type="button" class="code-tab" data-pm="pnpm">pnpm</button>
+                    <button type="button" class="code-tab" data-pm="yarn">yarn</button>
+                    <button type="button" class="code-tab" data-pm="bun">bun</button>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <pre><code data-pm-cmd="{RUN} {PKG} init --framework vue">npx @23f2004548/openui-kit init --framework vue</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <span class="step__num">2</span>
+              <h3>Search or list available components</h3>
+              <div class="code-wrap">
+                <div class="code-head">
+                  <div class="code-head__left">
+                    <button type="button" class="code-tab is-act" data-pm="npm">npm</button>
+                    <button type="button" class="code-tab" data-pm="pnpm">pnpm</button>
+                    <button type="button" class="code-tab" data-pm="yarn">yarn</button>
+                    <button type="button" class="code-tab" data-pm="bun">bun</button>
+                  </div>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <pre><code data-pm-cmd="{RUN} {PKG} search aurora --limit 10">npx @23f2004548/openui-kit search aurora --limit 10</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <span class="step__num">3</span>
+              <h3>Add a component in your preferred format</h3>
+              <div class="fmt-scope">
+                <div class="fmt-tabs">
+                  <button type="button" class="fmt-tab is-act" data-fmt="vue">Vue 3 SFC</button>
+                  <button type="button" class="fmt-tab" data-fmt="offline">Offline HTML</button>
+                  <button type="button" class="fmt-tab" data-fmt="online">Vue CDN HTML</button>
+                </div>
+                <div class="fmt-panel is-act" data-fmt="vue">
+                  <div class="code-wrap">
+                    <div class="code-head">
+                      <div class="code-head__left"><span class="code-lang">shell</span></div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <pre><code data-pm-cmd="{RUN} {PKG} add ai-fluid-blob --format vue">npx @23f2004548/openui-kit add ai-fluid-blob --format vue</code></pre>
+                  </div>
+                </div>
+                <div class="fmt-panel" data-fmt="offline">
+                  <div class="code-wrap">
+                    <div class="code-head">
+                      <div class="code-head__left"><span class="code-lang">shell</span></div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <pre><code data-pm-cmd="{RUN} {PKG} add ai-code-block --format offline">npx @23f2004548/openui-kit add ai-code-block --format offline</code></pre>
+                  </div>
+                </div>
+                <div class="fmt-panel" data-fmt="online">
+                  <div class="code-wrap">
+                    <div class="code-head">
+                      <div class="code-head__left"><span class="code-lang">shell</span></div>
+                      <button type="button" class="copy-btn">Copy</button>
+                    </div>
+                    <pre><code data-pm-cmd="{RUN} {PKG} add 3d-cards-carousel --format online">npx @23f2004548/openui-kit add 3d-cards-carousel --format online</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout callout--warn">
+            <div class="callout__title">Before Public npm Publish</div>
+            Until <code class="inline-code">@23f2004548/openui-kit</code> is published to npmjs.com, run the CLI directly from a local clone using
+            <code class="inline-code">node packages/cli/bin/openui.mjs &lt;command&gt;</code>.
+          </div>
+
+          <h2 id="install-config">Configuration (<code class="inline-code">openui.json</code>)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>name</code></td><td>string</td><td><code>"openui-kit"</code></td><td>Project metadata identifier.</td></tr>
+                <tr><td><code>framework</code></td><td><code>"vue" | "html"</code></td><td><code>"vue"</code></td><td>Target framework validated during <code class="inline-code">init</code>.</td></tr>
+                <tr><td><code>componentsDir</code></td><td>string</td><td><code>"src/components/openui"</code></td><td>Output directory for installed files.</td></tr>
+                <tr><td><code>defaultFormat</code></td><td><code>"vue" | "offline" | "online"</code></td><td><code>"vue"</code></td><td>Default format when <code class="inline-code">--format</code> is omitted.</td></tr>
+                <tr><td><code>registryUrl</code></td><td>HTTPS URL</td><td><code>https://23f2004548.github.io/openui-kit</code></td><td>Remote registry host. Plaintext <code class="inline-code">http://</code> is rejected except on localhost.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 3. QUICK START -->
+        <article class="doc-page" data-doc="quickstart" data-group="Getting Started" data-title="Quick Start">
+          <h1>Quick Start</h1>
+          <p class="lead">
+            Drop a component into a Vue 3 <code class="inline-code">&lt;script setup&gt;</code> page or mount any offline engine directly with vanilla JavaScript.
+          </p>
+
+          <h2 id="qs-vue">Use in Vue 3 (SFC)</h2>
+          <p>After adding <code class="inline-code">AiFluidBlob.vue</code>, import and render it inside any sized container:</p>
+          <div class="code-wrap">
+            <div class="code-head">
+              <div class="code-head__left"><span class="code-lang">App.vue</span></div>
+              <button type="button" class="copy-btn">Copy</button>
+            </div>
+            <pre><code>&lt;script setup&gt;
+import { ref } from 'vue'
+import AiFluidBlob from './components/openui/AiFluidBlob.vue'
+
+const aiState = ref('speaking')
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class="orb-box"&gt;
+    &lt;AiFluidBlob
+      :state="aiState"
+      :colors="['#070b18', '#2f5299', '#a7deff']"
+      :size="0.72"
+      :glow="1"
+      :speed="1"
+    /&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.orb-box {
+  width: 360px;
+  height: 360px;
+}
+&lt;/style&gt;</code></pre>
+          </div>
+
+          <h2 id="qs-vanilla">Use Offline (Zero Dependencies)</h2>
+          <p>Every <code class="inline-code">*-offline.html</code> file exposes a <code class="inline-code">window.create*</code> factory function with <code class="inline-code">update()</code>, <code class="inline-code">replay()</code>, and <code class="inline-code">destroy()</code>:</p>
+          <div class="code-wrap">
+            <div class="code-head">
+              <div class="code-head__left"><span class="code-lang">JavaScript</span></div>
+              <button type="button" class="copy-btn">Copy</button>
+            </div>
+            <pre><code>const el = document.getElementById('mount')
+const blob = window.createAiFluidBlob(el, {
+  state: 'thinking',
+  colors: ['#27272a', '#a1a1aa', '#f8fafc'],
+  size: 0.72,
+  glow: 1.0,
+  speed: 1.0,
+})
+
+// Update props dynamically
+blob.update({ state: 'speaking', speed: 1.3 })
+
+// Clean up WebGL / listeners / ResizeObserver when unmounting
+blob.destroy()</code></pre>
+          </div>
+
+          <div class="callout callout--tip">
+            <div class="callout__title">Tip — Automatic Cleanup in Vue Wrappers</div>
+            When the CLI wraps an offline HTML component into a <code class="inline-code">.vue</code> SFC via <code class="inline-code">--format vue</code>,
+            it automatically registers <code class="inline-code">onBeforeUnmount(() =&gt; inst.destroy())</code> to prevent animation and listener leaks.
+          </div>
+        </article>
+
+        <!-- 4. PROJECT STRUCTURE -->
+        <article class="doc-page" data-doc="structure" data-group="Getting Started" data-title="Project Structure">
+          <h1>Project Structure</h1>
+          <p class="lead">
+            The repository keeps the static website, component library, registry metadata, CLI, and MCP server cleanly separated.
+          </p>
+
+          <h2 id="struct-tree">Directory Tree</h2>
+          <div class="code-wrap">
+            <div class="code-head">
+              <div class="code-head__left"><span class="code-lang">text</span></div>
+              <button type="button" class="copy-btn">Copy</button>
+            </div>
+            <pre><code>openui-kit/
+├── components/
+│   ├── handcrafted/               # AiFluidBlob (Vue SFC, offline HTML, Vue CDN HTML)
+│   ├── lightswind-10-components/  # 10 curated Pro-style components (20 HTML + index)
+│   ├── lightswind-20-components/  # 20 unique interactive components (40 HTML + index)
+│   ├── lightswind-50-components/  # 50 unique interactive components (100 HTML + index)
+│   ├── lightswind-200-components/ # 200 components across 10 engines (400 HTML + index)
+│   ├── lightswind-1000-files/     # 1,000 preset components (2,000 HTML + index)
+│   └── originkit-components/      # 931 OriginKit recreations (1,862 HTML + index)
+├── packages/
+│   ├── cli/bin/openui.mjs         # Zero-dependency Node CLI
+│   └── mcp/src/server.mjs         # Zero-dependency stdio JSON-RPC 2.0 MCP server
+├── registry/
+│   └── index.json                 # Canonical registry index (2,212 entries)
+├── web/
+│   ├── index.html                 # Searchable component catalog portal
+│   ├── app.js                     # Externalized portal script (strict CSP)
+│   ├── catalog.js                 # Offline-safe window.OPENUI_CATALOG bundle
+│   ├── docs.html                  # Documentation site (this page)
+│   ├── docs.css                   # Docs design system (zero inline styles)
+│   └── docs.js                    # Docs navigation, TOC spy, PM tabs & Ctrl+K search
+├── .github/
+│   ├── workflows/pages.yml        # SHA-pinned GitHub Pages deploy workflow
+│   └── dependabot.yml             # Weekly Actions & npm update checks
+├── SECURITY.md                    # Vulnerability disclosure policy
+└── package.json                   # Package metadata & bin entries (openui, openui-kit, openui-mcp)</code></pre>
+          </div>
+        </article>
+
+        <!-- 5. COMPONENT PACKS -->
+        <article class="doc-page" data-doc="packs" data-group="Library & Packs" data-title="Component Packs">
+          <h1>Component Packs</h1>
+          <p class="lead">
+            All <strong>2,212</strong> components are organized into 7 packs and <strong>44</strong> categories.
+            Every component ships both an offline zero-dependency HTML file and an online Vue 3 CDN HTML file (with pinned <code class="inline-code">vue@3.5.48</code> + SHA-384 SRI).
+          </p>
+
+          <h2 id="packs-table">Pack Breakdown</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Pack ID</th><th>Components</th><th>HTML Files</th><th>Primary Categories</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>handcrafted</code></td><td>1</td><td>2 (+ 1 <code class="inline-code">.vue</code>)</td><td>AI &amp; Neural (flagship 3D glass orb shader)</td></tr>
+                <tr><td><code>lightswind-10</code></td><td>10</td><td>20</td><td>3D &amp; Galleries (pin, marquee, carousels, planet system)</td></tr>
+                <tr><td><code>lightswind-20</code></td><td>20</td><td>40</td><td>Shaders &amp; 3D (holographic deck, tubelight navbar, aurora)</td></tr>
+                <tr><td><code>lightswind-50</code></td><td>50</td><td>100</td><td>Pro Interactive, 3D Elements, Backgrounds, Navigation</td></tr>
+                <tr><td><code>lightswind-200</code></td><td>200</td><td>400</td><td>AI &amp; Neural, Analytics &amp; KPI, Forms &amp; Auth, Liquid Glass, Shaders, 3D Showcase, Blocks</td></tr>
+                <tr><td><code>lightswind-1000</code></td><td>1,000</td><td>2,000</td><td>3D Blocks &amp; Cards (100), SaaS Blocks (100), Shaders, KPI, Glass, Text, AI, Forms, FX, Buttons</td></tr>
+                <tr><td><code>originkit</code></td><td>931</td><td>1,862</td><td>Background (314), Interactive (145), Animations (116), Text (95), Gallery, Loader, Games, Border</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="packs-3d">Finding 3D &amp; Block Categories</h2>
+          <p>When browsing the portal, select <strong>All packs</strong> to see every 3D and Block category across the full library:</p>
+          <ul>
+            <li><strong>3D Blocks &amp; Cards (100)</strong> and <strong>SaaS Blocks (100)</strong> → <code class="inline-code">lightswind-1000</code></li>
+            <li><strong>3D Showcase (20)</strong> and <strong>Blocks &amp; Layout (20)</strong> → <code class="inline-code">lightswind-200</code></li>
+            <li><strong>Shaders &amp; 3D (20)</strong> → <code class="inline-code">lightswind-20</code></li>
+            <li><strong>3D &amp; Galleries (10)</strong> → <code class="inline-code">lightswind-10</code></li>
+            <li><strong>3D Elements (7)</strong> → <code class="inline-code">lightswind-50</code></li>
+          </ul>
+        </article>
+
+        <!-- 6. COMPONENT API & PROPS -->
+        <article class="doc-page" data-doc="api" data-group="Library & Packs" data-title="Component API & Props">
+          <h1>Component API &amp; Props</h1>
+          <p class="lead">
+            Reference for the flagship <code class="inline-code">AiFluidBlob.vue</code> SFC props and the universal engine factory interface shared across the standalone HTML files.
+          </p>
+
+          <h2 id="api-blob"><code class="inline-code">AiFluidBlob.vue</code> Props</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>state</code></td><td><code>'idle' | 'listening' | 'thinking' | 'speaking'</code></td><td><code>'idle'</code></td><td>Controls organic fluid motion and wave energy.</td></tr>
+                <tr><td><code>level</code></td><td><code>number | undefined</code></td><td><code>undefined</code></td><td>Audio intensity from <code class="inline-code">0</code> (silence) to <code class="inline-code">1</code> (peak). Omit for simulated voice motion.</td></tr>
+                <tr><td><code>colors</code></td><td><code>string[]</code></td><td><code>['#070b18', '#2f5299', '#a7deff']</code></td><td>Three hex colors: <code class="inline-code">[shadow, liquid, highlight]</code>.</td></tr>
+                <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.72</code></td><td>Orb diameter as a fraction of shorter container side (<code class="inline-code">0.2</code>–<code class="inline-code">0.95</code>).</td></tr>
+                <tr><td><code>glow</code></td><td><code>number</code></td><td><code>1</code></td><td>Outer halo glow strength (<code class="inline-code">0</code>–<code class="inline-code">2</code>). Set <code class="inline-code">0</code> to disable.</td></tr>
+                <tr><td><code>speed</code></td><td><code>number</code></td><td><code>1</code></td><td>Playback speed multiplier. Set <code class="inline-code">0</code> to pause.</td></tr>
+                <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Allows pointer movement to steer the liquid gently.</td></tr>
+                <tr><td><code>label</code></td><td><code>string | undefined</code></td><td><code>undefined</code></td><td>Accessible label for screen readers.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="api-engine">Universal Engine Lifecycle</h2>
+          <p>Every standalone offline component returns the same control handle:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Method</th><th>Signature</th><th>Behavior</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>update</code></td><td><code>(nextOpts: Partial&lt;Opts&gt;) =&gt; void</code></td><td>Merges updated options and re-renders / updates shaders in place.</td></tr>
+                <tr><td><code>replay</code></td><td><code>() =&gt; void</code></td><td>Resets animation time, sequence step, or game state.</td></tr>
+                <tr><td><code>destroy</code></td><td><code>() =&gt; void</code></td><td>Cancels RAF/timers, disconnects <code class="inline-code">ResizeObserver</code>, removes event listeners, and deletes WebGL resources.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 7. THEMING & CSS -->
+        <article class="doc-page" data-doc="theming" data-group="Library & Packs" data-title="Theming & CSS">
+          <h1>Theming &amp; CSS</h1>
+          <p class="lead">
+            Customize colors, surfaces, borders, and typography globally with CSS custom properties — no build step or Tailwind config required.
+          </p>
+
+          <h2 id="theme-vars">CSS Custom Properties</h2>
+          <div class="code-wrap">
+            <div class="code-head">
+              <div class="code-head__left"><span class="code-lang">CSS</span></div>
+              <button type="button" class="copy-btn">Copy</button>
+            </div>
+            <pre><code>:root {
+  color-scheme: dark;
+  --bg: #060609;
+  --surface: #0e0e12;
+  --surface-2: #14141a;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text: #f5f5f7;
+  --muted: #a1a1aa;
+  --dim: #71717a;
+  --accent: #a7deff;
+}</code></pre>
+          </div>
+
+          <h2 id="theme-registry">Self-Hosting Your Own Fork</h2>
+          <p>To host your own customized registry on GitHub Pages, Cloudflare Pages, or Vercel, update <code class="inline-code">openui.json</code> or set the environment variable:</p>
+          <div class="code-wrap">
+            <div class="code-head">
+              <div class="code-head__left"><span class="code-lang">shell</span></div>
+              <button type="button" class="copy-btn">Copy</button>
+            </div>
+            <pre><code>OPENUI_REGISTRY_URL=https://your-domain.example/openui-kit npx @23f2004548/openui-kit categories</code></pre>
+          </div>
+        </article>
+
+        <!-- 8. CLI REFERENCE -->
+        <article class="doc-page" data-doc="cli" data-group="Tooling" data-title="CLI Reference">
+          <h1>CLI Reference</h1>
+          <p class="lead">
+            The zero-dependency CLI (<code class="inline-code">packages/cli/bin/openui.mjs</code>) works identically with
+            <strong>npm</strong>, <strong>pnpm</strong>, <strong>yarn</strong>, and <strong>bun</strong>.
+          </p>
+
+          <h2 id="cli-commands">Commands</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Command</th><th>Flags</th><th>Description</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>init</code></td><td><code>--framework vue|html</code>, <code>--dir &lt;path&gt;</code>, <code>--registry &lt;https-url&gt;</code></td><td>Writes <code class="inline-code">openui.json</code> in the current directory.</td></tr>
+                <tr><td><code>categories</code></td><td>—</td><td>Prints all 44 categories sorted by component count.</td></tr>
+                <tr><td><code>list [filter]</code></td><td><code>--limit &lt;n&gt;</code></td><td>Lists components filtered by category or pack name.</td></tr>
+                <tr><td><code>search &lt;query&gt;</code></td><td><code>--limit &lt;n&gt;</code></td><td>Searches slugs, titles, categories, and descriptions.</td></tr>
+                <tr><td><code>info &lt;slug&gt;</code></td><td>—</td><td>Shows metadata and copy-paste install commands for all package managers.</td></tr>
+                <tr><td><code>add &lt;slug&gt;</code></td><td><code>--format offline|online|vue</code>, <code>--dir &lt;path&gt;</code>, <code>--force</code></td><td>Downloads/copies component into your project. Refuses overwrite unless <code class="inline-code">--force</code> is set.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="cli-examples">Common Workflows</h2>
+          <div class="code-wrap">
+            <div class="code-head">
+              <div class="code-head__left">
+                <button type="button" class="code-tab is-act" data-pm="npm">npm</button>
+                <button type="button" class="code-tab" data-pm="pnpm">pnpm</button>
+                <button type="button" class="code-tab" data-pm="yarn">yarn</button>
+                <button type="button" class="code-tab" data-pm="bun">bun</button>
+              </div>
+              <button type="button" class="copy-btn">Copy</button>
+            </div>
+            <pre><code data-pm-cmd="{RUN} {PKG} categories
+{RUN} {PKG} search --limit 5 plasma
+{RUN} {PKG} info velour-bolster
+{RUN} {PKG} add ai-fluid-blob --format vue --dir src/components
+{RUN} {PKG} add ai-code-block --format offline --force">npx @23f2004548/openui-kit categories
+npx @23f2004548/openui-kit search --limit 5 plasma
+npx @23f2004548/openui-kit info velour-bolster
+npx @23f2004548/openui-kit add ai-fluid-blob --format vue --dir src/components
+npx @23f2004548/openui-kit add ai-code-block --format offline --force</code></pre>
+          </div>
+        </article>
+
+        <!-- 9. MCP FOR AI AGENTS -->
+        <article class="doc-page" data-doc="mcp" data-group="Tooling" data-title="MCP for AI Agents">
+          <h1>MCP for AI Agents</h1>
+          <p class="lead">
+            Connect any MCP-compatible coding agent directly to OpenUI Kit over stdio JSON-RPC 2.0 using the zero-dependency
+            <code class="inline-code">openui-mcp</code> binary.
+          </p>
+
+          <h2 id="mcp-local">Local Clone Config (Works Immediately)</h2>
+          <p>Works in Antigravity, Claude Desktop, Cursor, and Windsurf:</p>
+          <div class="code-wrap">
+            <div class="code-head">
+              <div class="code-head__left"><span class="code-lang">mcp_config.json</span></div>
+              <button type="button" class="copy-btn">Copy</button>
+            </div>
+            <pre><code>{
+  "mcpServers": {
+    "openui-kit": {
+      "command": "node",
+      "args": ["&lt;path-to-openui-kit&gt;/packages/mcp/src/server.mjs"],
+      "env": {
+        "OPENUI_ALLOWED_ROOT": "&lt;path-to-your-project&gt;"
+      }
+    }
+  }
+}</code></pre>
+          </div>
+
+          <h2 id="mcp-published">Published Package Config</h2>
+          <p>Use with VS Code Copilot, Cline, or Claude once published to npm:</p>
+          <div class="code-wrap">
+            <div class="code-head">
+              <div class="code-head__left"><span class="code-lang">npx config</span></div>
+              <button type="button" class="copy-btn">Copy</button>
+            </div>
+            <pre><code>{
+  "servers": {
+    "openui-kit": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "--package=@23f2004548/openui-kit", "openui-mcp"]
+    }
+  }
+}</code></pre>
+          </div>
+
+          <h2 id="mcp-tools">Available Tools</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tool</th><th>Required Args</th><th>Optional Args</th><th>Purpose</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>list_categories</code></td><td>—</td><td>—</td><td>Returns total count and all 44 category counts.</td></tr>
+                <tr><td><code>search_components</code></td><td>—</td><td><code>query</code>, <code>category</code>, <code>source</code>, <code>limit</code></td><td>Searches the registry with filters (max 100 results).</td></tr>
+                <tr><td><code>get_component</code></td><td><code>slug</code></td><td><code>format</code> (<code>meta|offline|online|vue</code>)</td><td>Returns metadata, install commands, and optional source code.</td></tr>
+                <tr><td><code>install_component</code></td><td><code>slug</code>, <code>targetDir</code></td><td><code>format</code>, <code>overwrite</code></td><td>Writes component file to disk (respects <code class="inline-code">OPENUI_ALLOWED_ROOT</code> and refuses overwrite unless <code class="inline-code">overwrite: true</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 10. SECURITY MODEL -->
+        <article class="doc-page" data-doc="security" data-group="Operations" data-title="Security Model">
+          <h1>Security Model</h1>
+          <p class="lead">
+            OpenUI Kit is hardened for static hosting, safe local CLI installs, and prompt-injection-resistant AI agent workflows.
+          </p>
+
+          <h2 id="sec-controls">Implemented Controls</h2>
+          <ul>
+            <li><strong>Strict CSP &amp; Zero Inline Scripts:</strong> Portal and Docs pages load external JS (<code class="inline-code">script-src 'self'</code>), set <code class="inline-code">object-src 'none'</code>, <code class="inline-code">base-uri 'none'</code>, <code class="inline-code">form-action 'none'</code>, and <code class="inline-code">Referrer-Policy: no-referrer</code>.</li>
+            <li><strong>Sandboxed Previews:</strong> All live preview iframes use opaque-origin <code class="inline-code">sandbox="allow-scripts"</code> and external links include <code class="inline-code">rel="noopener noreferrer"</code>.</li>
+            <li><strong>Pinned CDN + SRI:</strong> All 2,212 online Vue HTML files pin <code class="inline-code">vue@3.5.48</code> with a verified SHA-384 <code class="inline-code">integrity</code> hash and <code class="inline-code">crossorigin="anonymous"</code>.</li>
+            <li><strong>CLI &amp; MCP Guards:</strong> Enforces HTTPS remote registries (with localhost exception), 10s request timeouts, byte-size caps (<code class="inline-code">5 MB</code> / <code class="inline-code">2 MB</code>), strict <code class="inline-code">/^[a-z0-9-]+$/</code> slug validation, URL-decoded traversal rejection, overwrite protection, and <code class="inline-code">OPENUI_ALLOWED_ROOT</code> confinement.</li>
+            <li><strong>Supply-Chain CI:</strong> GitHub Actions workflow pins all 4 actions to full 40-char commit SHAs, sets <code class="inline-code">persist-credentials: false</code>, and enables weekly Dependabot updates.</li>
+          </ul>
+
+          <div class="callout callout--sec">
+            <div class="callout__title">Disclosure</div>
+            To report a vulnerability privately, use GitHub Security Advisories as documented in <code class="inline-code">SECURITY.md</code>.
+          </div>
+        </article>
+
+        <!-- 11. TROUBLESHOOTING & FAQ -->
+        <article class="doc-page" data-doc="faq" data-group="Operations" data-title="Troubleshooting & FAQ">
+          <h1>Troubleshooting &amp; FAQ</h1>
+          <p class="lead">Quick answers for the most common questions when browsing, installing, or self-hosting OpenUI Kit.</p>
+
+          <h2 id="faq-cache">Why do I see an old version or 404 after an update?</h2>
+          <p>
+            GitHub Pages caches HTML files for 10 minutes (<code class="inline-code">Cache-Control: max-age=600</code>).
+            Press <strong>Ctrl+Shift+R</strong> (Windows/Linux) or <strong>Cmd+Shift+R</strong> (macOS) to force a fresh load.
+          </p>
+
+          <h2 id="faq-zero">Why did a category show 0 results previously?</h2>
+          <p>
+            Each 3D and Block category lives inside a specific pack (for example, all 100 <em>3D Blocks &amp; Cards</em> are inside <code class="inline-code">lightswind-1000</code>).
+            The portal now dynamically syncs the category dropdown and pack chips and automatically switches to <strong>All packs</strong> when needed.
+          </p>
+
+          <h2 id="faq-npm">Do <code class="inline-code">npx</code> / <code class="inline-code">pnpm dlx</code> / <code class="inline-code">yarn dlx</code> / <code class="inline-code">bunx</code> work right now?</h2>
+          <p>
+            Once you run <code class="inline-code">npm login &amp;&amp; npm publish --access public</code> inside the repo root, all four package managers will work for anyone worldwide.
+            Before publishing, invoke the CLI with <code class="inline-code">node packages/cli/bin/openui.mjs</code>.
+          </p>
+
+          <h2 id="faq-webgl">What happens on devices where WebGL is disabled?</h2>
+          <p>
+            Shader components automatically detect a missing WebGL context and render a smooth CSS radial-gradient fallback without throwing errors.
+          </p>
+        </article>
+
+        <nav class="pager" aria-label="Documentation pagination">
+          <button id="pager-prev" type="button" class="pager-btn is-empty">
+            <span>← Previous</span>
+            <b id="pager-prev-title"></b>
+          </button>
+          <button id="pager-next" type="button" class="pager-btn pager-btn--next">
+            <span>Next →</span>
+            <b id="pager-next-title">Installation</b>
+          </button>
+        </nav>
+      </main>
+
+      <aside class="toc" aria-label="On this page">
+        <div class="toc__title">On this page</div>
+        <div id="toc-list" class="toc-list"></div>
+      </aside>
+    </div>
+
+    <div id="search-modal" class="modal" role="dialog" aria-modal="true" aria-label="Search documentation">
+      <div class="modal__box">
+        <input id="search-input" type="search" class="modal__input" placeholder="Search docs (e.g. install, props, mcp, security)…" />
+        <div id="search-results" class="modal__results"></div>
+      </div>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
+</html>
