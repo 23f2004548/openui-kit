@@ -5,109 +5,259 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="description" content="Free MIT-licensed open-source UI component library with 2,212+ offline-first components, live interactive previews, zero-dependency CLI (npm/pnpm/yarn/bun), and stdio MCP server for AI agents." />
-    <title>OpenUI Kit — Spatial UI Component Library, CLI &amp; MCP</title>
+    <meta name="description" content="OpenUI Kit — Free, MIT-licensed open-source library of 2,212+ UI components, zero-dependency CLI (npm/pnpm/yarn/bun), and stdio MCP server for AI agents." />
+    <title>OpenUI Kit — Stunning UI components for modern developers</title>
     <link rel="stylesheet" href="./portal.css" />
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
 
-    <!-- Full-bleed ambient shader backdrop (dogfooding shader engine) -->
-    <canvas id="bg-canvas" class="bg-canvas" aria-hidden="true"></canvas>
-    <div class="bg-glow" aria-hidden="true"></div>
-    <div class="bg-grid" aria-hidden="true"></div>
-
-    <!-- Floating Glass Tubelight Navbar -->
+    <!-- Floating Pill Navbar -->
     <div class="nav-wrap">
       <header class="nav">
         <a href="./index.html" class="brand">
           <span class="brand__mark">O</span>
           <span>OpenUI Kit</span>
-          <span class="brand__ver">v2</span>
         </a>
-        <nav class="nav-tabs" role="tablist" aria-label="Primary navigation">
-          <button type="button" class="ntab is-act" data-view="browse">Components</button>
-          <a href="./docs.html" class="ntab">Docs</a>
-          <button type="button" class="ntab" data-view="cli">CLI</button>
-          <button type="button" class="ntab" data-view="mcp">MCP Agents</button>
-          <a href="https://github.com/23f2004548/openui-kit" target="_blank" rel="noopener noreferrer" class="ntab">GitHub ↗</a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#library" class="nlink">Components</a>
+          <a href="./docs.html" class="nlink">Docs</a>
+          <a href="#blocks" class="nlink">Blocks</a>
+          <a href="#mcp-section" class="nlink">MCP</a>
+          <a href="#catalog" class="nlink">Explore 2,212</a>
         </nav>
-        <div class="pm-pills" aria-label="Package manager">
-          <button type="button" class="pm is-act" data-pm="npm">npm</button>
-          <button type="button" class="pm" data-pm="pnpm">pnpm</button>
-          <button type="button" class="pm" data-pm="yarn">yarn</button>
-          <button type="button" class="pm" data-pm="bun">bun</button>
+        <div class="nav-utils">
+          <button id="nav-search" type="button" class="icon-pill" title="Search components" aria-label="Search components">⌕</button>
+          <button id="theme-toggle" type="button" class="icon-pill" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+          <a href="https://github.com/23f2004548/openui-kit" target="_blank" rel="noopener noreferrer" class="gh-pill">GitHub ↗</a>
+          <a href="#catalog" class="cta-pill">Browse Free</a>
         </div>
       </header>
     </div>
 
-    <main id="main-content" class="wrap" tabindex="-1">
-      <section id="view-browse">
-        <!-- 180° Asymmetric Split Hero with Live Dogfooded Showcase -->
-        <section class="hero-split">
-          <div>
-            <div class="hero-eyebrow">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span>MIT Open Source &middot; 100% Free &middot; Zero Backend</span>
+    <main id="main-content" tabindex="-1">
+      <!-- 1. Centered Split-Tone Hero with Symmetrical Blue Vertical Aurora Beams -->
+      <section class="hero">
+        <div class="aurora-beam aurora-beam--l" aria-hidden="true"></div>
+        <div class="aurora-beam aurora-beam--r" aria-hidden="true"></div>
+        <div class="hero__inner">
+          <a href="./docs.html#changelog" class="announce-pill">
+            <span class="dot-live" aria-hidden="true"></span>
+            <span>Introducing OpenUI Kit v1.0 &middot; 2,212 free components →</span>
+          </a>
+          <h1>
+            Stunning UI components
+            <span class="muted-half">for modern developers</span>
+          </h1>
+          <p class="hero__sub">
+            Zero-dependency offline HTML, Vue 3 SFCs, WebGL shaders, liquid glass, and interactive blocks —
+            installable with npm, pnpm, yarn, bun, or any AI agent via MCP.
+          </p>
+          <div class="btn-row btn-row--center">
+            <a href="#catalog" class="pill-btn pill-btn--pri">Browse components</a>
+            <div class="cmd-pill">
+              <span><b class="prompt">$</b><span id="hero-cmd">npx @23f2004548/openui-kit add ai-fluid-blob</span></span>
+              <button id="hero-copy" type="button" class="copy-mini">Copy</button>
             </div>
-            <h1 class="hero-title">
-              Ship interfaces<br />
-              <span class="grad-text">that feel alive.</span>
-            </h1>
-            <p class="hero-desc">
-              A live, offline-first library of <strong>2,212</strong> WebGL shaders, liquid glass widgets,
-              3D carousels, AI orbs, KPI dashboards, and kinetic UI — powered by a zero-dependency CLI
-              and MCP server for every AI coding agent.
-            </p>
-            <div class="hero-ctas">
-              <a href="#catalog" class="cta-pri">Explore 2,212 Components →</a>
-              <a href="./docs.html" class="cta-sec">Read the Docs</a>
+          </div>
+
+          <div class="stack-strip">
+            <small>Built for developers using</small>
+            <div class="stack-logos">
+              <span>Vue 3</span>
+              <span>Vite</span>
+              <span>HTML5</span>
+              <span>WebGL</span>
+              <span>npm</span>
+              <span>pnpm</span>
+              <span>yarn</span>
+              <span>bun</span>
+              <span>MCP</span>
             </div>
-            <div class="glow-frame">
-              <div class="glow-inner cmd-bar">
-                <span><b class="cmd-prompt">$</b><span id="hero-cmd">npx @23f2004548/openui-kit add ai-fluid-blob</span></span>
-                <button type="button" class="copy-sm" id="hero-copy">Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Library Curved 3D Perspective Carousel -->
+      <section id="library" class="sec">
+        <div class="wrap sec-center">
+          <span class="eyebrow">Library</span>
+          <h2 class="split-h2">2,212 UI components. <span class="muted-half">Find the one you need.</span></h2>
+          <p class="sec-sub">Organized across 7 packs and 44 categories — preview offline HTML or Vue 3 CDN right in your browser.</p>
+          <a href="#catalog" class="pill-btn pill-btn--pri">Browse components</a>
+
+          <div class="c3d-shell" aria-label="Featured component 3D carousel">
+            <div id="c3d-track" class="c3d-track"></div>
+          </div>
+
+          <div class="c3d-bar">
+            <button id="c3d-prev" type="button" class="c3d-arrow" aria-label="Previous component">←</button>
+            <span id="c3d-meta">Component &middot; AI Fluid Blob</span>
+            <button id="c3d-open" type="button" class="pill-btn">Open component →</button>
+            <button id="c3d-next" type="button" class="c3d-arrow" aria-label="Next component">→</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Live Interactive Bento Grid -->
+      <section class="sec sec--tight">
+        <div class="wrap">
+          <h2 class="split-h2">Live UI components. <span class="muted-half">Try them right here.</span></h2>
+          <p class="sec-sub">Every widget below is live and interactive — zero mockups, zero backend calls.</p>
+
+          <div class="bento">
+            <article class="bcard">
+              <div class="bcard__label">Particle Burst</div>
+              <canvas id="b-burst-cv" class="bcard__canvas"></canvas>
+              <div class="btn-row">
+                <button id="b-burst-btn" type="button" class="pill-btn pill-btn--pri">Burst</button>
+                <span class="muted-half">Click to trigger</span>
+              </div>
+            </article>
+
+            <article class="bcard">
+              <div class="bcard__label">Stacked 3D Card Deck</div>
+              <div id="b-deck" class="stack-deck" role="button" tabindex="0" aria-label="Cycle stacked cards">
+                <div class="sd-card sd-pos-0"><b>AI Fluid Blob</b><span>3D glass orb shader</span></div>
+                <div class="sd-card sd-pos-1"><b>3D Cards Carousel</b><span>Coverflow gallery</span></div>
+                <div class="sd-card sd-pos-2"><b>Neon Border</b><span>Conic glow frame</span></div>
+              </div>
+              <span class="muted-half">Click stack to cycle</span>
+            </article>
+
+            <article class="bcard">
+              <div class="bcard__label">Interactive Reactions</div>
+              <div id="b-reacts" class="react-row">
+                <button type="button" class="react-btn" data-emoji="🔥">🔥 <b>12</b></button>
+                <button type="button" class="react-btn" data-emoji="🚀">🚀 <b>8</b></button>
+                <button type="button" class="react-btn" data-emoji="❤️">❤️ <b>24</b></button>
+                <button type="button" class="react-btn" data-emoji="✨">✨ <b>15</b></button>
+              </div>
+              <span class="muted-half">Live stateful micro-pills</span>
+            </article>
+
+            <article class="bcard">
+              <div class="bcard__label">Mini Chat Thread</div>
+              <div id="b-chat-log" class="chat-mini">
+                <div class="chat-msg">Need an AI orb component?</div>
+                <div class="chat-msg chat-msg--me">Add ai-fluid-blob --format vue</div>
+              </div>
+              <form id="b-chat-form" class="chat-input-row">
+                <input id="b-chat-in" type="text" class="chat-in" placeholder="Type a message…" aria-label="Send demo chat message" />
+                <button type="submit" class="copy-mini">Send</button>
+              </form>
+            </article>
+
+            <article class="bcard">
+              <div class="bcard__label">Live Star Rating</div>
+              <div id="b-stars" class="stars" aria-label="Rate OpenUI Kit">
+                <button type="button" class="star-btn is-on" data-star="1">★</button>
+                <button type="button" class="star-btn is-on" data-star="2">★</button>
+                <button type="button" class="star-btn is-on" data-star="3">★</button>
+                <button type="button" class="star-btn is-on" data-star="4">★</button>
+                <button type="button" class="star-btn is-on" data-star="5">★</button>
+              </div>
+              <span id="b-star-msg" class="muted-half">5 / 5 stars</span>
+            </article>
+
+            <article class="bcard">
+              <div class="bcard__label">Live Metric Counter</div>
+              <div id="b-rev-val" class="rev-val">$48,250</div>
+              <div class="btn-row">
+                <button id="b-rev-btn" type="button" class="pill-btn">Add revenue</button>
+                <span class="muted-half">Animated KPI</span>
+              </div>
+            </article>
+
+            <article class="bcard bcard--wide">
+              <div class="bcard__label">Generative Truchet Pattern</div>
+              <canvas id="b-truchet-cv" class="bcard__canvas"></canvas>
+              <div class="btn-row">
+                <button id="b-truchet-btn" type="button" class="pill-btn">Shuffle</button>
+                <span class="muted-half">Zero-dependency geometric canvas</span>
+              </div>
+            </article>
+
+            <article class="bcard">
+              <div class="bcard__label">Open Source Stats</div>
+              <div class="rev-val">2,212</div>
+              <span class="muted-half">44 categories · 7 packs · MIT forever</span>
+            </article>
+          </div>
+
+          <a href="#catalog" class="bento-link">See all 2,212 components →</a>
+        </div>
+      </section>
+
+      <!-- 4. Split MCP Agent Section with Purple Orbital Vortex -->
+      <section id="mcp-section" class="sec">
+        <div class="wrap">
+          <div class="mcp-split">
+            <div>
+              <div class="mcp-badge">MCP &middot; Works with any agent</div>
+              <h2 class="split-h2">Describe it. <span class="muted-half">Your agent builds it.</span></h2>
+              <p class="sec-sub">
+                Zero-dependency stdio MCP server exposing all 2,212 components with root confinement and overwrite protection.
+              </p>
+              <div class="cmd-pill">
+                <span><b class="prompt">$</b><span id="mcp-cmd">npx -y --package=@23f2004548/openui-kit openui-mcp</span></span>
+                <button id="mcp-copy" type="button" class="copy-mini">Copy</button>
+              </div>
+              <div class="btn-row">
+                <a href="./docs.html#mcp" class="pill-btn pill-btn--pri">Connect your agent</a>
+                <a href="./docs.html#mcp-tools" class="bento-link">See all 4 tools →</a>
+              </div>
+              <div class="agent-chips" aria-label="Supported AI agents">
+                <span class="agent-chip">Antigravity</span>
+                <span class="agent-chip">Claude Desktop</span>
+                <span class="agent-chip">Cursor</span>
+                <span class="agent-chip">Windsurf</span>
+                <span class="agent-chip">Cline</span>
+                <span class="agent-chip">VS Code Copilot</span>
+              </div>
+            </div>
+            <div class="vortex-wrap">
+              <canvas id="mcp-vortex" class="vortex-cv" aria-label="Animated orbital MCP visualization"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Featured Components Sticky Showcase -->
+      <section class="sec sec--tight">
+        <div class="wrap">
+          <h2 class="split-h2">UI components. <span class="muted-half">Start with these.</span></h2>
+          <p class="sec-sub">Live sandboxed previews — select any component on the left to load it immediately.</p>
+          <div class="feat-split">
+            <div id="feat-nav" class="feat-nav" role="tablist" aria-label="Featured components"></div>
+            <div class="feat-stage">
+              <iframe id="feat-iframe" class="feat-iframe" title="Featured component live preview" sandbox="allow-scripts"></iframe>
+              <div class="feat-foot">
+                <div>
+                  <b id="feat-title">AI Fluid Blob</b>
+                  <span id="feat-desc">Organic 3D glass orb shader with 4 voice states.</span>
+                </div>
+                <button id="feat-open" type="button" class="circle-next" title="Inspect component" aria-label="Inspect component">→</button>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <!-- Live Swappable Flagship Component Stage -->
-          <div class="glow-frame hero-stage-card">
-            <div class="glow-inner">
-              <div class="stage-head">
-                <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                <span id="hero-stage-title" class="stage-title">AI Fluid Blob · handcrafted</span>
-                <a id="hero-stage-open" href="./components/handcrafted/ai-fluid-blob-offline.html" target="_blank" rel="noopener noreferrer" class="copy-sm">Open ↗</a>
-              </div>
-              <iframe id="hero-iframe" class="hero-iframe" title="Live featured component preview" sandbox="allow-scripts"></iframe>
-              <div id="hero-switcher" class="hero-switcher" aria-label="Switch live hero component"></div>
-            </div>
-          </div>
-        </section>
+      <!-- 6. Expandable Blocks Showcase -->
+      <section id="blocks" class="sec sec--tight">
+        <div class="wrap">
+          <h2 class="split-h2">Drop-in blocks. <span class="muted-half">Paste a whole section.</span></h2>
+          <p class="sec-sub">Expand any row below to preview a real sandboxed section block from your library.</p>
+          <div id="acc-list" class="acc-list"></div>
+        </div>
+      </section>
 
-        <!-- Live KPI Bento Strip (dogfooding kpi engine) -->
-        <section id="hero-stats" class="stats-bento" aria-label="Library statistics"></section>
-
-        <!-- Live Featured Component Bento -->
-        <section aria-label="Featured live components">
-          <div class="section-head">
-            <div>
-              <h2>Dogfooded Live Showcase</h2>
-              <p>Real OpenUI Kit components running live right inside this portal in opaque-origin sandboxes.</p>
-            </div>
-            <a href="#catalog" class="cta-sec">Jump to all 2,212 ↓</a>
-          </div>
-          <div id="featured-grid" class="featured-grid"></div>
-        </section>
-
-        <!-- Full Searchable Catalog -->
-        <section id="catalog">
-          <div class="section-head">
-            <div>
-              <h2>Component Library</h2>
-              <p>Click any card for a live preview toggle (Offline vs Vue 3 CDN) and instant CLI commands.</p>
-            </div>
-          </div>
+      <!-- 7. Full Searchable 2,212 Component Catalog -->
+      <section id="catalog" class="sec">
+        <div class="wrap">
+          <h2 class="split-h2">Explore all <span class="muted-half">2,212 components.</span></h2>
+          <p class="sec-sub">Dynamic pack-aware filters, instant search, and live Offline ↔ Vue 3 CDN preview modal.</p>
 
           <div class="filter-dock">
             <div class="toolbar">
@@ -125,45 +275,63 @@
           <div id="count" class="count"></div>
           <section id="grid" class="grid"></section>
           <button id="more" type="button" class="more hidden"></button>
-        </section>
+        </div>
       </section>
 
-      <section id="view-cli" class="hidden">
-        <div class="view-hero">
-          <div class="hero-eyebrow">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Zero-Dependency Node CLI</span>
+      <!-- 8. Free Forever Open-Source CTA -->
+      <section class="sec sec--tight">
+        <div class="wrap">
+          <div class="oss-cta">
+            <h2>Free forever. <span class="muted-half">MIT open source.</span></h2>
+            <p>No paywalls, no accounts, no backend required. Copy any component, fork the repo, or connect your AI agent in seconds.</p>
+            <div class="btn-row btn-row--center">
+              <a href="./docs.html" class="pill-btn pill-btn--pri">Read the Docs</a>
+              <a href="https://github.com/23f2004548/openui-kit" target="_blank" rel="noopener noreferrer" class="pill-btn">Star on GitHub ↗</a>
+            </div>
           </div>
-          <h1>Install with <span class="grad-text">any package manager.</span></h1>
-          <p>Works identically with npm, pnpm, yarn, and bun — outputs standalone offline HTML, online Vue 3 CDN HTML, or clean mount-only <code class="code-inline">.vue</code> SFCs.</p>
         </div>
-        <div class="docs-grid" id="cli-docs"></div>
       </section>
-
-      <section id="view-mcp" class="hidden">
-        <div class="view-hero">
-          <div class="hero-eyebrow">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Stdio JSON-RPC 2.0 MCP Server</span>
-          </div>
-          <h1>Built for <span class="grad-text">every AI coding agent.</span></h1>
-          <p>Zero npm dependencies. Paste the config below into Antigravity, Claude Desktop, Cursor, Windsurf, or VS Code Copilot so agents can search, inspect, and install safely.</p>
-        </div>
-        <div class="docs-grid" id="mcp-docs"></div>
-      </section>
-
-      <footer class="site-footer">
-        <span>OpenUI Kit v2 &middot; MIT License &middot; 100% Static &amp; Offline-First</span>
-        <div class="footer-links">
-          <a href="./docs.html">Docs</a>
-          <a href="https://github.com/23f2004548/openui-kit" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://github.com/23f2004548/openui-kit/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
-          <a href="https://github.com/23f2004548/openui-kit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a>
-        </div>
-      </footer>
     </main>
 
-    <!-- Upgraded Live Preview Modal with Offline / Vue CDN switcher -->
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <a href="./index.html" class="brand">
+              <span class="brand__mark">O</span>
+              <span>OpenUI Kit</span>
+            </a>
+            <p class="sec-sub">2,212 clean-room UI components, CLI &amp; MCP server. 100% static &amp; offline-first.</p>
+          </div>
+          <div class="footer-col">
+            <h4>Library</h4>
+            <a href="#library">3D Carousel</a>
+            <a href="#blocks">Drop-in Blocks</a>
+            <a href="#catalog">All 2,212 Components</a>
+          </div>
+          <div class="footer-col">
+            <h4>Tooling</h4>
+            <a href="./docs.html#installation">Installation</a>
+            <a href="./docs.html#cli">CLI Reference</a>
+            <a href="./docs.html#mcp">MCP Server</a>
+            <a href="./docs.html#api">Engine APIs</a>
+          </div>
+          <div class="footer-col">
+            <h4>Community</h4>
+            <a href="https://github.com/23f2004548/openui-kit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="https://github.com/23f2004548/openui-kit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a>
+            <a href="https://github.com/23f2004548/openui-kit/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a>
+            <a href="https://github.com/23f2004548/openui-kit/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>MIT © 2026 OpenUI Kit Contributors</span>
+          <span>Strict CSP · Zero Backend · Offline-First</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Live Preview Modal with Offline / Vue CDN Toggle -->
     <div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Component live preview">
       <div class="modal__box">
         <div class="modal__head">
@@ -176,19 +344,19 @@
               <button type="button" id="m-mode-off" class="mt-btn is-act">Offline</button>
               <button type="button" id="m-mode-on" class="mt-btn">Vue CDN</button>
             </div>
-            <button type="button" class="btn" id="m-close">Close</button>
+            <button type="button" class="pill-btn" id="m-close">Close</button>
           </div>
         </div>
         <iframe id="m-frame" class="modal__frame" title="Component live preview" sandbox="allow-scripts"></iframe>
         <div class="modal__foot">
           <div class="modal__cmd-row">
             <code id="m-cmd" class="modal__cmd"></code>
-            <button type="button" class="btn" id="m-copy">Copy CLI</button>
-            <button type="button" class="btn" id="m-copy-vue">Copy Vue CLI</button>
+            <button type="button" class="pill-btn" id="m-copy">Copy CLI</button>
+            <button type="button" class="pill-btn" id="m-copy-vue">Copy Vue CLI</button>
           </div>
           <div class="modal__links">
-            <a id="m-online" target="_blank" rel="noopener noreferrer" class="btn">Open Vue CDN</a>
-            <a id="m-offline" target="_blank" rel="noopener noreferrer" class="btn btn--pri">Open Offline</a>
+            <a id="m-online" target="_blank" rel="noopener noreferrer" class="pill-btn">Open Vue CDN</a>
+            <a id="m-offline" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn--pri">Open Offline</a>
           </div>
         </div>
       </div>
