@@ -123,8 +123,21 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .gm-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;width:100%;height:100%;min-height:460px}
 .gm-cv{border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#050507;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
 .gm-hud{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#a1a1aa}
-</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"089","slug":"hairline-loader","title":"Hairline Loader","category":"Loader","kind":"components","engine":"loader","variant":"","mode":8,"colorA":"#d97706","colorB":"#fcd34d","badge":"OriginKit · Loader","desc":"Ultra-thin precision hairline progress loader.","label":"Hairline Loader"};
+/* kinetic */.ld-wrap{min-height:0;gap:35px}.ld-ring{cursor:pointer;perspective:360px;display:grid;place-items:center}
+.ld-ring span{position:absolute;width:1px;height:68px;color:var(--ld-col);background:currentColor;border:none;border-radius:50%;box-shadow:0 0 12px color-mix(in srgb,currentColor 35%,transparent);animation:kin var(--ld-dur) ease-in-out infinite alternate;animation-delay:calc(var(--ld-dur)*var(--delay))}
+.ld-ring span:nth-child(even){color:var(--ld-col2)}
+.ld-ring.held span{animation-play-state:paused}
+.ld-ring:hover{filter:brightness(1.35)}
+@keyframes kin{from{transform:scaleY(.05)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.ld-ring:not(.held) span{animation-play-state:paused}.ld-ring.held span{animation-play-state:running}}</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"089","slug":"hairline-loader","title":"Hairline Loader","category":"Loader","kind":"components","engine":"loader","variant":"","mode":8,"colorA":"#d97706","colorB":"#fcd34d","badge":"OriginKit · Loader","desc":"Ultra-thin precision hairline progress loader.","label":"Hairline Loader"};
 function createEngineComponent(container, spec, initial={}){
+queueMicrotask(()=>{
+const el=container.querySelector('.ld-ring');if(!el)return;
+el.tabIndex=0;el.role='button';el.title='Pause or resume';el.setAttribute('aria-label',el.title);
+el.onclick=()=>el.setAttribute('aria-pressed',el.classList.toggle('held'));
+el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}};
+el.innerHTML='<span style="--delay:0.0000;left:0px"></span><span style="--delay:-0.0833;left:7.833333333333333px"></span><span style="--delay:-0.1667;left:15.666666666666666px"></span><span style="--delay:-0.2500;left:23.5px"></span><span style="--delay:-0.3333;left:31.333333333333332px"></span><span style="--delay:-0.4167;left:39.166666666666664px"></span><span style="--delay:-0.5000;left:47px"></span><span style="--delay:-0.5833;left:54.833333333333336px"></span><span style="--delay:-0.6667;left:62.666666666666664px"></span><span style="--delay:-0.7500;left:70.5px"></span><span style="--delay:-0.8333;left:78.33333333333333px"></span><span style="--delay:-0.9167;left:86.16666666666667px"></span>';});
+
   const opts={color:spec.colorA||'#f5f5f7',speed:1.2,...initial};
   container.className='eng-fill'; container.style.background='#000';
   container.innerHTML='<div class="ld-wrap"><div class="ld-ring"><i></i><i></i><i></i></div><div style="font-size:13px;color:#8e8e93">'+spec.title+'</div></div>';

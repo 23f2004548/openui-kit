@@ -124,31 +124,44 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .gm-cv{border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#050507;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
 .gm-hud{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#a1a1aa}
 </style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"243","slug":"text-carousel","title":"Text Carousel","category":"Text","kind":"components","engine":"text","variant":"type","mode":2,"colorA":"#0f766e","colorB":"#6ee7b7","badge":"OriginKit · Text","desc":"Vertical/3D rotating phrase carousel.","label":"Text Carousel"};
-function createEngineComponent(container, spec, initial={}){
-  const opts={color:spec.colorA||'#a7deff',speed:1,...initial};
-  container.className='eng-fill';
-  const wrap=document.createElement('div'); wrap.className='tx-box';
-  const h=document.createElement('h2'); h.className='tx-big';
-  const sub=document.createElement('div'); sub.style.cssText='margin-top:12px;font-size:12.5px;color:#71717a'; sub.textContent=spec.desc||'Interactive kinetic typography';
-  wrap.append(h,sub); container.innerHTML=''; container.appendChild(wrap);
-  const word=spec.label||spec.title.toUpperCase();
-  const glyphs='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$';
-  let timer=null, count=0;
-  function play(){
-    clearInterval(timer);
-    if(spec.variant==='scramble'){
-      let step=0; timer=setInterval(()=>{h.textContent=word.split('').map((c,i)=>i<step?c:glyphs[(Math.random()*glyphs.length)|0]).join('');step+=0.5*Number(opts.speed);if(step>word.length)clearInterval(timer);},35);
-    } else if(spec.variant==='counter'){
-      count=0; const target=14280; timer=setInterval(()=>{count=Math.min(target,count+Math.ceil(target/28));h.textContent=count.toLocaleString()+'+';if(count>=target)clearInterval(timer);},32);
-    } else if(spec.variant==='type'){
-      let i=0; timer=setInterval(()=>{h.textContent=word.slice(0,++i)+'_';if(i>=word.length){clearInterval(timer);h.textContent=word;}},Math.max(30,90/Number(opts.speed)));
-    } else {
-      h.textContent=word;
-    }
-    h.style.color=spec.variant==='stroke'?'transparent':opts.color;
-    h.style.webkitTextStroke=spec.variant==='stroke'?'2px '+opts.color:'';
-    h.style.textShadow=spec.variant==='neon'?'0 0 24px '+opts.color:'';
+function createEngineComponent(container,spec,initial={}){
+  const pics=[],opts={tilt:16,speed:1,...initial}
+  container.className='eng-fill'
+  container.style.cssText='position:relative;width:100%;height:100%;min-height:min(400px,100vh);overflow:hidden;container-type:size;display:grid;place-items:center'
+  const scene=document.createElement('section'),sheet=document.createElement('style')
+  scene.className='atelier'
+  scene.tabIndex=0
+  scene.setAttribute('aria-label',spec.title)
+  sheet.textContent="\n.atelier{--u:min(.21cqw,.24cqh);--x:0deg;--y:0deg;--ink:#fff;--accent:#9dddfc;position:relative;width:100%;height:100%;isolation:isolate;overflow:hidden;display:grid;place-items:center;color:var(--ink);background:radial-gradient(ellipse at top,#20232f,#08090e);font:500 max(11px,15 * var(--u))/1.25 system-ui;user-select:none;perspective:1100px}\n.atelier *{box-sizing:border-box}\n.atelier .set{font-size:max(8px,16 * var(--u));width:29em;height:21em;position:relative;display:grid;place-items:center;perspective:58em;transform:translateY(-1em);cursor:grab;touch-action:pan-y}\n.atelier .set:active{cursor:grabbing}\n.atelier img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}\n.atelier footer{position:absolute;bottom:3%;display:flex;align-items:center;gap:10px;z-index:30;padding:3px;border-radius:24px;background:#0c0d12bd;color:#fff;border:1px solid #ffffff30;backdrop-filter:blur(14px)}\n.atelier footer button{font:20px/1 system-ui;display:grid;place-items:center;background:#ffffff10;border:none;color:white;border-radius:50%;width:29px;height:29px;padding:0 0 3px;cursor:pointer}\n.atelier footer button:hover{background:#fff3}\n.atelier output{font:600 11px system-ui;min-width:52px;text-align:center;letter-spacing:.04em}\n.atelier .set>*{grid-area:1/1}\n@keyframes atFloat{to{translate:0 -.7em}}\n@keyframes atSpin{to{rotate:360deg}}\n@media(prefers-reduced-motion:reduce){.atelier *{animation:none!important;transition:none!important}}\n.atelier{background:radial-gradient(ellipse at top right,#fdc76e4d,transparent 70%),#10131d;--ink:#f7f7ff}.words{font:800 3.6em/.95 system-ui;letter-spacing:-.065em;text-align:center}.words b{display:block;color:#fdc76e;font:500 .27em monospace;letter-spacing:.2em;margin-bottom:1em}"
+  const $=q=>scene.querySelector(q),many=q=>Array.from(scene.querySelectorAll(q))
+  const img=(i=0)=>'<img draggable="false" alt="" src="'+pics[i%pics.length]+'">'
+  const range=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+  scene.innerHTML='<div class="set">'+"<div class=\"words\"></div>"+'</div><footer><button type="button" aria-label="Previous">‹</button><output></output><button type="button" aria-label="Next">›</button></footer>'
+  container.replaceChildren(sheet,scene)
+  const set=$('.set'),out=$('output'),quiet=matchMedia('(prefers-reduced-motion:reduce)').matches
+  let step=0,n=2,render=()=>{},move=()=>{},start=null,drag=false,timer,auto=0,vertical=false
+  const play=(el,frames,d=460,delay=0)=>{if(!quiet)el.animate(frames,{duration:d/Math.max(.2,opts.speed),delay,easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'})}
+  function select(j){
+    step=(j+n)%n
+    scene.dataset.state=step
+    scene.classList.toggle('active',!!step)
+    out.textContent=n===2?(step?'Reset':'Explore'):String(step+1).padStart(2,'0')+'  /  '+String(n).padStart(2,'0')
+    render(step)
   }
-  play();
-  return {update(n){Object.assign(opts,n);h.style.color=spec.variant==='stroke'?'transparent':opts.color;h.style.webkitTextStroke=spec.variant==='stroke'?'2px '+opts.color:'';h.style.textShadow=spec.variant==='neon'?'0 0 24px '+opts.color:'';},replay(){play();},destroy(){clearInterval(timer);}};
+  n=5;auto=2400;render=j=>{$('.words').innerHTML='<b>0'+(j+1)+' / 05</b>'+['Imagine','Prototype','Develop','Refine','Release'][j];play($('.words'),[{transform:'translateY(60%) rotateX(-80deg)',opacity:0},{transform:'none',opacity:1}])}
+  const buttons=many('footer button')
+  buttons[0].onclick=()=>select(step-1);buttons[1].onclick=()=>select(step+1)
+  scene.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(step+(e.key==='ArrowLeft'?-1:1))}else if(e.target===scene&&['Enter',' '].includes(e.key)){e.preventDefault();select(step+1)}}
+  set.onpointerdown=e=>{start=vertical?e.clientY:e.clientX;drag=false;set.setPointerCapture(e.pointerId)}
+  set.onpointermove=e=>{let r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
+    if(!quiet){scene.style.setProperty('--x',x*opts.tilt+'deg');scene.style.setProperty('--y',-y*opts.tilt+'deg')}
+    move(x,y,e)
+    if(start!=null&&Math.abs((vertical?e.clientY:e.clientX)-start)>24)drag=true
+  }
+  set.onpointerup=e=>{if(start==null)return;let d=(vertical?e.clientY:e.clientX)-start;start=null;select(step+(drag?Math.sign(-d)||1:1))}
+  set.onpointercancel=()=>{start=null}
+  set.onpointerleave=()=>{scene.style.setProperty('--x','0deg');scene.style.setProperty('--y','0deg')}
+  function update(v){Object.assign(opts,v);scene.style.setProperty('--beat',4/Math.max(.2,opts.speed)+'s');clearInterval(timer);if(auto&&!quiet&&opts.speed>0)timer=setInterval(()=>{if(!scene.matches(':hover,:focus-within')&&!document.hidden)select(step+1)},auto/opts.speed)}
+  update(initial);select(0)
+  return {update,replay(){select(0);scene.getAnimations({subtree:true}).forEach(a=>a.currentTime=0)},destroy(){clearInterval(timer);container.replaceChildren()}}
 };createApp({setup(){const r=ref(null);let i=null;onMounted(()=>{i=createEngineComponent(r.value,SPEC,{});});onBeforeUnmount(()=>{i&&i.destroy();});return{r};},template:'<main class="page"><header class="header"><div class="badges"><span class="badge">Vue 3 CDN</span><span class="badge">Text</span><span class="badge badge--accent">Text Carousel</span></div><h1>Text Carousel</h1><p class="subtitle">Vertical/3D rotating phrase carousel.</p></header><div class="stage" style="min-height:500px"><div ref="r" style="width:100%;height:100%"></div></div></main>'}).mount("#app");</script></body></html>

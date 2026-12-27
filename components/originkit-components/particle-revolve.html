@@ -123,8 +123,21 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .gm-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;width:100%;height:100%;min-height:460px}
 .gm-cv{border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#050507;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
 .gm-hud{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#a1a1aa}
-</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"073","slug":"particle-revolve","title":"Particle Revolve","category":"Loader","kind":"components","engine":"loader","variant":"","mode":12,"colorA":"#0f766e","colorB":"#6ee7b7","badge":"OriginKit · Loader","desc":"Revolving particle cloud spinner.","label":"Particle Revolve"};
+/* kinetic */.ld-wrap{min-height:0;gap:35px}.ld-ring{cursor:pointer;perspective:360px;display:grid;place-items:center}
+.ld-ring span{position:absolute;width:7px;height:7px;color:var(--ld-col);background:currentColor;border:none;border-radius:50%;box-shadow:0 0 12px color-mix(in srgb,currentColor 35%,transparent);animation:kin var(--ld-dur) linear infinite;animation-delay:calc(var(--ld-dur)*var(--delay))}
+.ld-ring span:nth-child(even){color:var(--ld-col2)}
+.ld-ring.held span{animation-play-state:paused}
+.ld-ring:hover{filter:brightness(1.35)}
+@keyframes kin{from{transform:rotate(0) translateY(52px)}to{transform:rotate(360deg) translateY(52px)}}
+@media(prefers-reduced-motion:reduce){.ld-ring:not(.held) span{animation-play-state:paused}.ld-ring.held span{animation-play-state:running}}</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"073","slug":"particle-revolve","title":"Particle Revolve","category":"Loader","kind":"components","engine":"loader","variant":"","mode":12,"colorA":"#0f766e","colorB":"#6ee7b7","badge":"OriginKit · Loader","desc":"Revolving particle cloud spinner.","label":"Particle Revolve"};
 function createEngineComponent(container, spec, initial={}){
+queueMicrotask(()=>{
+const el=container.querySelector('.ld-ring');if(!el)return;
+el.tabIndex=0;el.role='button';el.title='Pause or resume';el.setAttribute('aria-label',el.title);
+el.onclick=()=>el.setAttribute('aria-pressed',el.classList.toggle('held'));
+el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}};
+el.innerHTML='<span style="--delay:0.0000;"></span><span style="--delay:-0.0455;"></span><span style="--delay:-0.0909;"></span><span style="--delay:-0.1364;"></span><span style="--delay:-0.1818;"></span><span style="--delay:-0.2273;"></span><span style="--delay:-0.2727;"></span><span style="--delay:-0.3182;"></span><span style="--delay:-0.3636;"></span><span style="--delay:-0.4091;"></span><span style="--delay:-0.4545;"></span><span style="--delay:-0.5000;"></span><span style="--delay:-0.5455;"></span><span style="--delay:-0.5909;"></span><span style="--delay:-0.6364;"></span><span style="--delay:-0.6818;"></span><span style="--delay:-0.7273;"></span><span style="--delay:-0.7727;"></span><span style="--delay:-0.8182;"></span><span style="--delay:-0.8636;"></span><span style="--delay:-0.9091;"></span><span style="--delay:-0.9545;"></span>';});
+
   const opts={color:spec.colorA||'#f5f5f7',speed:1.2,...initial};
   container.className='eng-fill'; container.style.background='#000';
   container.innerHTML='<div class="ld-wrap"><div class="ld-ring"><i></i><i></i><i></i></div><div style="font-size:13px;color:#8e8e93">'+spec.title+'</div></div>';

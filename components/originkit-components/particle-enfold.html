@@ -123,8 +123,21 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .gm-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;width:100%;height:100%;min-height:460px}
 .gm-cv{border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#050507;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
 .gm-hud{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#a1a1aa}
-</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"069","slug":"particle-enfold","title":"Particle Enfold","category":"Loader","kind":"components","engine":"loader","variant":"","mode":8,"colorA":"#d97706","colorB":"#fcd34d","badge":"OriginKit · Loader","desc":"Folding particle cluster loader.","label":"Particle Enfold"};
+/* kinetic */.ld-wrap{min-height:0;gap:35px}.ld-ring{cursor:pointer;perspective:360px;display:grid;place-items:center}
+.ld-ring span{position:absolute;width:7px;height:7px;color:var(--ld-col);background:currentColor;border:none;border-radius:50%;box-shadow:0 0 12px color-mix(in srgb,currentColor 35%,transparent);animation:kin var(--ld-dur) ease-in-out infinite alternate;animation-delay:calc(var(--ld-dur)*var(--delay))}
+.ld-ring span:nth-child(even){color:var(--ld-col2)}
+.ld-ring.held span{animation-play-state:paused}
+.ld-ring:hover{filter:brightness(1.35)}
+@keyframes kin{from{transform:rotate(-80deg) translateX(55px)}to{transform:rotate(80deg) translateX(15px)}}
+@media(prefers-reduced-motion:reduce){.ld-ring:not(.held) span{animation-play-state:paused}.ld-ring.held span{animation-play-state:running}}</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"069","slug":"particle-enfold","title":"Particle Enfold","category":"Loader","kind":"components","engine":"loader","variant":"","mode":8,"colorA":"#d97706","colorB":"#fcd34d","badge":"OriginKit · Loader","desc":"Folding particle cluster loader.","label":"Particle Enfold"};
 function createEngineComponent(container, spec, initial={}){
+queueMicrotask(()=>{
+const el=container.querySelector('.ld-ring');if(!el)return;
+el.tabIndex=0;el.role='button';el.title='Pause or resume';el.setAttribute('aria-label',el.title);
+el.onclick=()=>el.setAttribute('aria-pressed',el.classList.toggle('held'));
+el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}};
+el.innerHTML='<span style="--delay:0.0000;rotate:0deg"></span><span style="--delay:-0.0455;rotate:16.363636363636363deg"></span><span style="--delay:-0.0909;rotate:32.72727272727273deg"></span><span style="--delay:-0.1364;rotate:49.09090909090909deg"></span><span style="--delay:-0.1818;rotate:65.45454545454545deg"></span><span style="--delay:-0.2273;rotate:81.81818181818181deg"></span><span style="--delay:-0.2727;rotate:98.18181818181819deg"></span><span style="--delay:-0.3182;rotate:114.54545454545455deg"></span><span style="--delay:-0.3636;rotate:130.9090909090909deg"></span><span style="--delay:-0.4091;rotate:147.27272727272728deg"></span><span style="--delay:-0.4545;rotate:163.63636363636363deg"></span><span style="--delay:-0.5000;rotate:180deg"></span><span style="--delay:-0.5455;rotate:196.36363636363637deg"></span><span style="--delay:-0.5909;rotate:212.72727272727272deg"></span><span style="--delay:-0.6364;rotate:229.0909090909091deg"></span><span style="--delay:-0.6818;rotate:245.45454545454547deg"></span><span style="--delay:-0.7273;rotate:261.8181818181818deg"></span><span style="--delay:-0.7727;rotate:278.1818181818182deg"></span><span style="--delay:-0.8182;rotate:294.54545454545456deg"></span><span style="--delay:-0.8636;rotate:310.90909090909093deg"></span><span style="--delay:-0.9091;rotate:327.27272727272725deg"></span><span style="--delay:-0.9545;rotate:343.6363636363636deg"></span>';});
+
   const opts={color:spec.colorA||'#f5f5f7',speed:1.2,...initial};
   container.className='eng-fill'; container.style.background='#000';
   container.innerHTML='<div class="ld-wrap"><div class="ld-ring"><i></i><i></i><i></i></div><div style="font-size:13px;color:#8e8e93">'+spec.title+'</div></div>';
