@@ -124,37 +124,72 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .gm-cv{border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#050507;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
 .gm-hud{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#a1a1aa}
 </style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"040","slug":"slice-blade","title":"Slice Blade","category":"Games","kind":"components","engine":"game","variant":"","mode":19,"colorA":"#e4e4e7","colorB":"#71717a","badge":"OriginKit · Games","desc":"Swipe/cursor slicing reflex mini-game.","label":"Slice Blade"};
-function createEngineComponent(container, spec, initial={}){
-  const opts={accent:spec.colorA||'#38bdf8',...initial};
-  container.className='gm-wrap'; container.style.background='#000';
-  const cv=document.createElement('canvas'); cv.className='gm-cv'; cv.width=320; cv.height=320;
-  const hud=document.createElement('div'); hud.className='gm-hud';
-  const scoreEl=document.createElement('span'); const resetBtn=document.createElement('button'); resetBtn.type='button'; resetBtn.className='lg-chip'; resetBtn.textContent='Restart';
-  hud.append(scoreEl, resetBtn);
-  const note=document.createElement('div'); note.style.cssText='font-size:11.5px;color:#636366'; note.textContent=spec.title+' · Use Arrow Keys (playable Snake grid)';
-  container.innerHTML=''; container.append(cv, hud, note);
-  const ctx=cv.getContext('2d'), sz=16, cols=20;
-  let snake, dir, food, score, timer;
-  function spawnFood(){food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*cols)};}
-  function reset(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};score=0;spawnFood();scoreEl.textContent='Score: 0';}
-  function step(){
-    const h={x:(snake[0].x+dir.x+cols)%cols,y:(snake[0].y+dir.y+cols)%cols};
-    if(snake.some(s=>s.x===h.x&&s.y===h.y)){reset();return;}
-    snake.unshift(h);
-    if(h.x===food.x&&h.y===food.y){score++;scoreEl.textContent='Score: '+score;spawnFood();}else{snake.pop();}
-    ctx.fillStyle='#050507';ctx.fillRect(0,0,320,320);
-    ctx.strokeStyle='rgba(255,255,255,0.04)';
-    for(let i=0;i<=cols;i++){ctx.beginPath();ctx.moveTo(i*sz,0);ctx.lineTo(i*sz,320);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*sz);ctx.lineTo(320,i*sz);ctx.stroke();}
-    ctx.fillStyle='#fb7185';ctx.fillRect(food.x*sz+2,food.y*sz+2,sz-4,sz-4);
-    ctx.fillStyle=opts.accent;snake.forEach((s,i)=>{ctx.globalAlpha=i===0?1:Math.max(0.35,1-i/22);ctx.fillRect(s.x*sz+1,s.y*sz+1,sz-2,sz-2);});
-    ctx.globalAlpha=1;
-  }
-  function onKey(e){
-    if(e.key==='ArrowUp'&&dir.y!==1)dir={x:0,y:-1};
-    else if(e.key==='ArrowDown'&&dir.y!==-1)dir={x:0,y:1};
-    else if(e.key==='ArrowLeft'&&dir.x!==1)dir={x:-1,y:0};
-    else if(e.key==='ArrowRight'&&dir.x!==-1)dir={x:1,y:0};
-  }
-  window.addEventListener('keydown',onKey); resetBtn.onclick=reset; reset(); timer=setInterval(step,115);
-  return {update(n){Object.assign(opts,n);},replay(){reset();},destroy(){clearInterval(timer);window.removeEventListener('keydown',onKey);}};
+function createEngineComponent(container,spec,initial={}){
+ const opts={accent:spec.colorA,...initial},id=4
+ container.className='gm-wrap'
+ container.innerHTML='<canvas width="320" height="264" tabindex="0" style="width:min(320px,92%);touch-action:none;cursor:pointer;border-radius:18px"></canvas><div class="gm-hud"><span></span><button type="button" class="lg-chip">Restart</button></div><small style="color:#b8b8c5"></small>'
+ const cv=container.querySelector('canvas'),g=cv.getContext('2d'),score=container.querySelector('span')
+ const hint=['Move to return the pulse','Tap to fly through the gates','Tap to jump the hurdles','Tap a lane to catch the falling light','Tap the moving targets','','','Tap to stack the moving slabs'][id]
+ cv.setAttribute('aria-label',hint)
+ container.querySelector('small').textContent=hint
+ let x,y,v,dx,dy,pts,live,last,objects,raf,phase
+ function reset(){
+ x=160;y=id===2?212:120;v=0;dx=1.8;dy=-2.1;pts=0;live=false;phase=0
+ objects=id===0?Array.from({length:18},(_,j)=>[16+j%6*49,16+Math.floor(j/6)*22]):id===7?[[94,126]]:id===4?[[55,80],[135,170],[238,82]]:[[260,130]]
+ }
+ function aim(e){
+ const r=cv.getBoundingClientRect()
+ x=Math.min(300,Math.max(20,(e.clientX-r.left)*320/r.width))
+ return (e.clientY-r.top)*264/r.height
+ }
+ function press(e){
+ live=true
+ if(id===1)v=-4.2
+ if(id===2&&y>=211)v=-7
+ if(id===4){
+ let py=e?aim(e):130
+ for(let o of objects)if(Math.hypot(o[0]-x,o[1]-py)<24){pts++;o[0]=25+Math.random()*265;o[1]=25+Math.random()*205}
+ }
+ if(id===7){
+ let [left,width]=objects.at(-1),p=96+Math.sin(phase)*90,end=Math.min(left+width,p+126),start=Math.max(left,p)
+ if(start>=end){reset();return}
+ objects.push([start,end-start]);pts++;if(objects.length>10)objects.shift()
+ }}
+ cv.onpointermove=aim;cv.onpointerdown=e=>{aim(e);press(e)}
+ cv.onkeydown=e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key)){e.preventDefault();live=true;if(e.key===' ')press();else x=Math.max(20,Math.min(300,x+(e.key==='ArrowLeft'?-30:30)))}}
+ container.querySelector('button').onclick=reset
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,Math.min(7,h/2));g.fill()}
+ function frame(ts){
+ raf=requestAnimationFrame(frame)
+ const dt=Math.min(2,(ts-(last||ts))/16.67);last=ts
+ let d=live?dt:0,a=opts.accent,b=spec.colorB||'#fb7185'
+ phase+=dt*.035
+ rect(0,0,320,264,['#101121','#112941','#1e1630','#10192a','#1a101b','#111','#111','#102325'][id])
+ for(let j=0;j<50;j++)rect(j*73%320,j*59%264,2,2,'#ffffff32')
+ let o=objects[0]
+ if(id===0){
+ let bx=160+v;v+=dx*d;y+=dy*d
+ if((bx<7&&dx<0)||(bx>313&&dx>0))dx*=-1
+ if(y<5)dy=Math.abs(dy)
+ if(y>225&&Math.abs(x-bx)<41)dy=-Math.abs(dy)
+ objects.forEach(([l,t],j)=>{rect(l,t,43,16,j%2?a:b);if(live&&bx>l&&bx<l+43&&y>t&&y<t+16){objects.splice(j,1);pts++;dy*=-1}})
+ rect(x-37,232,74,9,a);rect(bx-6,y-6,12,12,'white');if(y>264||!objects.length)reset()
+ }else if(id===1||id===2){
+ o[0]-=d*2.3;if(o[0]<-25){o[0]=320;o[1]=70+Math.random()*120;pts++}
+ v+=d*(id===1?.19:.28);y+=v*d
+ if(id===1){rect(o[0],0,24,o[1]-48,b);rect(o[0],o[1]+48,24,264-o[1]-48,b)}
+ else{if(y>212){y=212;v=0}rect(0,232,320,3,b);rect(o[0],198,24,34,b)}
+ rect(53,y,20,20,a);rect(67,y+4,4,4,'white')
+ if(y>244||y<0||(o[0]<73&&o[0]>29&&(id===1?Math.abs(y+10-o[1])>38:y>178)))reset()
+ }else if(id===3){
+ for(let j=0;j<5;j++)rect(13+j*60,15,54,232,Math.floor((x-10)/60)===j?'#ffffff25':'#ffffff09')
+ o[1]+=d*2.4;rect(o[0],o[1],32,32,b);rect(15+60*Math.floor((x-10)/60),229,50,12,a)
+ if(o[1]>200){if(Math.floor((x-10)/60)===Math.floor((o[0]-10)/60)){pts++;o[1]=5;o[0]=24+60*Math.floor(Math.random()*5)}else reset()}
+ }else if(id===4){
+ objects.forEach((p,j)=>{p[0]+=Math.cos(phase+j*2)*dt;p[1]+=Math.sin(phase+j)*dt*.72;p[0]=Math.max(20,Math.min(300,p[0]));p[1]=Math.max(20,Math.min(244,p[1]));g.strokeStyle=j%2?a:b;g.lineWidth=4;g.beginPath();g.arc(...p,18,0,7);g.stroke();rect(p[0]-5,p[1]-5,10,10,'white')})
+ }else{objects.forEach(([p,w],j)=>rect(p,233-j*19,w,17,j%2?b:a));rect(96+Math.sin(phase)*90,233-objects.length*19,126,16,'white')}
+ score.textContent='Score · '+pts
+ }
+ reset();raf=requestAnimationFrame(frame)
+ return {update(n){Object.assign(opts,n)},replay:reset,destroy(){cancelAnimationFrame(raf)}}
 };createApp({setup(){const r=ref(null);let i=null;onMounted(()=>{i=createEngineComponent(r.value,SPEC,{});});onBeforeUnmount(()=>{i&&i.destroy();});return{r};},template:'<main class="page"><header class="header"><div class="badges"><span class="badge">Vue 3 CDN</span><span class="badge">Games</span><span class="badge badge--accent">Slice Blade</span></div><h1>Slice Blade</h1><p class="subtitle">Swipe/cursor slicing reflex mini-game.</p></header><div class="stage" style="min-height:500px"><div ref="r" style="width:100%;height:100%"></div></div></main>'}).mount("#app");</script></body></html>

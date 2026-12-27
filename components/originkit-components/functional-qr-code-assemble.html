@@ -123,38 +123,131 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .gm-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;width:100%;height:100%;min-height:460px}
 .gm-cv{border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#050507;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
 .gm-hud{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#a1a1aa}
-</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"930","slug":"functional-qr-code-assemble","title":"QR Code Assemble","category":"Widgets & Media","kind":"functional","engine":"glass","variant":"weather","mode":9,"colorA":"#e4e4e7","colorB":"#71717a","badge":"OriginKit · Widgets & Media","desc":"Animated particle-assembling QR code widget.","label":"QR Code Assemble"};
-function createEngineComponent(container, spec, initial={}){
-  const opts={blur:22,tint:spec.colorA||'#38bdf8',level:64,...initial};
-  container.className='eng-fill';
-  container.style.background='#08080d';
-  const bg=document.createElement('div'); bg.className='lg-bg';
-  const panel=document.createElement('div'); panel.className='lg-panel';
-  container.innerHTML=''; container.append(bg,panel);
-  const tabs=spec.items||['Overview','Activity','Settings','Sync'];
-  let act=0, val=Number(opts.level);
-  function render(){
-    bg.style.background='radial-gradient(circle at 26% 32%,'+(opts.tint)+',transparent 46%),radial-gradient(circle at 74% 68%,'+(spec.colorB||'#818cf8')+',transparent 46%)';
-    panel.style.backdropFilter='blur('+opts.blur+'px) saturate(165%)';
-    panel.style.webkitBackdropFilter='blur('+opts.blur+'px) saturate(165%)';
-    const hdr='<div class="lg-row"><b style="font-size:15px">'+spec.title+'</b><span style="font-size:11.5px;color:rgba(255,255,255,0.68)">'+(spec.badge||'Liquid Glass')+'</span></div>';
-    if(spec.variant==='nav'||spec.variant==='menu'||spec.variant==='tabs'){
-      panel.innerHTML=hdr+'<div class="lg-row" style="flex-wrap:wrap">'+tabs.map((t,i)=>'<button type="button" data-i="'+i+'" class="lg-chip'+(i===act?' is-act':'')+'">'+t+'</button>').join('')+'</div><div style="font-size:13px;color:rgba(255,255,255,0.75)">Active: <b>'+tabs[act]+'</b> · Refractive glass pill with spring highlight</div>';
-    } else if(spec.variant==='weather'){
-      panel.innerHTML=hdr+'<div style="font-size:44px;font-weight:700;letter-spacing:-0.04em">'+(18+Math.round(val/10))+'°C</div><div style="font-size:13px;color:rgba(255,255,255,0.75)">Clear Sky · Wind '+Math.round(val/6)+' km/h · UV Low</div><div class="lg-row"><span class="lg-chip is-act">Now</span><span class="lg-chip">+3h</span><span class="lg-chip">+6h</span></div>';
-    } else if(spec.variant==='slider'||spec.variant==='control'){
-      panel.innerHTML=hdr+'<div class="lg-row"><span style="font-size:12.5px;color:rgba(255,255,255,0.78)">Intensity</span><b id="lg-v">'+val+'%</b></div><input id="lg-r" type="range" min="0" max="100" value="'+val+'" class="slider"/><div class="lg-row">'+tabs.slice(0,3).map((t,i)=>'<button type="button" data-i="'+i+'" class="lg-chip'+(i===act?' is-act':'')+'">'+t+'</button>').join('')+'</div>';
-      const r=panel.querySelector('#lg-r'); r.addEventListener('input',()=>{val=Number(r.value);opts.level=val;panel.querySelector('#lg-v').textContent=val+'%';});
-    } else if(spec.variant==='alert'){
-      panel.innerHTML=hdr+'<p style="margin:0;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,0.82)">'+(spec.desc||'Changes are saved locally with full optical depth contrast.')+'</p><div class="lg-row" style="justify-content:flex-end"><button type="button" data-i="0" class="lg-chip">Dismiss</button><button type="button" data-i="1" class="lg-chip is-act">Confirm</button></div>';
-    } else if(spec.variant==='calendar'){
-      const days=Array.from({length:28},(_,i)=>i+1);
-      panel.innerHTML=hdr+'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center">'+days.map(d=>'<button type="button" data-i="'+(d-1)+'" class="lg-chip'+(d-1===act?' is-act':'')+'" style="padding:5px 0;font-size:11.5px">'+d+'</button>').join('')+'</div>';
-    } else {
-      panel.innerHTML=hdr+'<div class="lg-row"><div style="font-size:28px;font-weight:700">'+val+'%</div><span class="lg-chip is-act">'+tabs[act]+'</span></div><div style="height:6px;border-radius:99px;background:rgba(255,255,255,0.14);overflow:hidden"><div style="height:100%;width:'+val+'%;background:'+opts.tint+'"></div></div><div class="lg-row">'+tabs.slice(0,3).map((t,i)=>'<button type="button" data-i="'+i+'" class="lg-chip'+(i===act?' is-act':'')+'">'+t+'</button>').join('')+'</div>';
-    }
-    panel.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>{act=Number(b.dataset.i);render();}));
-  }
-  render();
-  return {update(n){Object.assign(opts,n);if(n.level!==undefined)val=Number(n.level);render();},replay(){act=0;render();},destroy(){}};
+.eng-fill{--tone:#e4e4e7;--second:#71717a;--light:color-mix(in srgb,var(--tone),white 32%);--wash:color-mix(in srgb,var(--tone) 18%,transparent);background:radial-gradient(ellipse at 48% 73%,var(--wash),transparent 70%),#08090f!important}
+@keyframes enter{from{opacity:.2;transform:scale(.86)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+.eng-fill :is(button,input,select):focus-visible{outline:2px solid var(--light);outline-offset:2px}
+.eng-fill button{transition:transform .25s,background .3s,box-shadow .25s;cursor:pointer}
+.eng-fill button:hover{transform:rotate(-2deg);box-shadow:0 4px 18px var(--wash)}
+.eng-fill button:active{transform:scale(.91)}
+.eng-fill :is(.studio,.ai-card,.kpi-card){width:min(393px,92%);max-height:92%;overflow:auto;color:#f7f7fc;background:#101119ee;border:1px solid #ffffff26;border-radius:18px;padding:18px;box-shadow:0 20px 40px #0005;animation:enter .3s both}
+.studio{display:flex;flex-direction:column;gap:12px;font-size:14px;scrollbar-width:thin}.studio header{font-weight:680;letter-spacing:-.035em;font-size:22px}.studio header i{display:inline-block;width:15px;height:9px;border-radius:6px;background:var(--light);margin-right:9px;box-shadow:0 0 15px var(--tone)}
+.studio p{font-size:13px;color:#c2c6d3;line-height:1.5;margin:0}.studio output{font:12px monospace;color:var(--light)}.studio :empty:is(output,.fields,.choices){display:none}
+.studio .choices,.studio .fields,.panes{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields:has(:only-child),.choices:has(:only-child){grid-template-columns:1fr}
+.studio :is(input,select,button){font:inherit;font-size:13px;color:inherit;border-radius:10px;border:1px solid #ffffff21;background:#08091070;padding:11px 9px;min-width:0;accent-color:var(--tone)}
+.studio input{width:100%}.studio input[type=color]{height:56px;padding:4px}.studio button{animation:enter .6s both}.studio button[aria-pressed=true]{border-color:var(--tone);background:var(--wash);color:white}.studio :is(input,select){background:#11131e}
+.studio:is([data-mode=input],[data-mode=otp],[data-mode=drop],[data-mode=range]) button{background:var(--light);color:#080912;font-weight:700}
+.studio[data-mode=otp] .fields{grid-template-columns:repeat(6,1fr)}.studio[data-mode=otp] input{text-align:center;font-size:19px;padding:12px 0}
+.studio[data-mode=drop] input{padding:32px 10px;border:dashed 1px var(--tone)}
+.studio:is([data-mode=faq],[data-mode=timeline],[data-mode=rail]) .choices{grid-template-columns:1fr}.studio:is([data-mode=faq],[data-mode=timeline],[data-mode=rail]) button{text-align:left}.studio[data-mode=faq] button:after{content:'＋';float:right}.studio[data-mode=faq] button[aria-pressed=true]:after{content:'−'}
+.studio[data-mode=timeline] .choices{border-left:1px solid var(--tone);padding-left:14px}
+.studio:is([data-mode=bar],[data-mode=level],[data-mode=rating],[data-mode=weather],[data-mode=music],[data-mode=compass]) .choices{display:flex;flex-wrap:wrap}.studio .choices button{flex:1;overflow-wrap:anywhere}
+.studio[data-mode=calendar] .choices{grid-template-columns:repeat(7,1fr);gap:4px}.studio[data-mode=calendar] button{padding:6px 0}
+.studio:is([data-mode=pricing],[data-mode=team]) .choices{grid-template-columns:repeat(3,1fr)}.studio:is([data-mode=pricing],[data-mode=team]) button{min-height:90px;line-height:1.6}.studio[data-mode=team] button:before{content:'';margin:0 auto 10px;display:block;width:34px;height:34px;background:linear-gradient(45deg,var(--tone),var(--second));border-radius:50%}
+.studio[data-mode=quote] p{font:italic 24px/1.2 Georgia;color:white}.studio:is([data-mode=timer],[data-mode=weather]) p{font-size:34px;letter-spacing:-.05em;color:white}
+.studio .seal{font-size:52px;text-align:center;line-height:1.4;color:var(--light)}.studio meter{width:100%;height:40px}.record{width:98px;height:98px;border-radius:50%;background:radial-gradient(circle,#111 5%,var(--tone) 6% 24%,transparent 25%),conic-gradient(#090910,#555,#111,#444,#090910);margin:auto}.playing .record{animation:turn 2s infinite linear}
+.panes{gap:0}.panes b{overflow:hidden;background:var(--wash);padding:40px 3px}.panes b+b{background:#0006}
+.studio[data-mode=radial] .choices{width:130px;align-self:center;rotate:45deg;margin:22px}.studio[data-mode=radial] button{border-radius:50%;rotate:-45deg;aspect-ratio:1;font-size:22px}
+.studio[data-mode=stats] button{font-size:17px;padding:18px 4px}
+.studio header{padding:12px;background:var(--wash);border-radius:10px}.studio .choices button:last-child:nth-child(odd){grid-column:1/-1}
+.eng-fill{background:radial-gradient(circle at 68% 23%,var(--tone),transparent 52%),radial-gradient(ellipse at 76% 79%,var(--second),transparent 48%),#091125!important}.eng-fill .studio{background:#12152682;border-color:#ffffff54;box-shadow:inset 0 1px #fff5,0 24px 50px #0005}.studio p{color:white}@media(prefers-reduced-motion:reduce){.eng-fill *{animation:none!important;transition:none!important}}/* refinement */</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"930","slug":"functional-qr-code-assemble","title":"QR Code Assemble","category":"Widgets & Media","kind":"functional","engine":"glass","variant":"weather","mode":9,"colorA":"#e4e4e7","colorB":"#71717a","badge":"OriginKit · Widgets & Media","desc":"Animated particle-assembling QR code widget.","label":"QR Code Assemble"};
+function createEngineComponent(container,spec,initial={}){
+const opts={accent:spec.colorA,tint:spec.colorA,blur:22,level:64,seats:5,active:0,...initial}
+container.className='eng-fill'
+const box=document.createElement('section'),name=spec.slug,id=130,kind="glass"
+box.className='studio'
+container.replaceChildren(box)
+let value=+opts.active||0,selected='',timer
+const test=re=>re.test(name)
+const list=(a)=>a.split('|')
+function render(){
+clearInterval(timer)
+const accent=opts.tint&&kind==='glass'?opts.tint:opts.accent
+box.style.setProperty('--tone',accent)
+box.style.backdropFilter='blur('+opts.blur+'px)'
+let items=spec.items?.length?spec.items.slice(0,6):list('Design|Build|Review|Launch'),detail=spec.desc,content='',mode='tiles',field='',label=spec.label||'Continue'
+if(kind==='block'){
+if(test(/faq/)){mode='faq';items=list('Can I work offline?|Can I change the theme?|How do I get started?');detail=list('Download the standalone file and open it locally.','Choose an accent in the Customize panel.','Select a component and open the live preview.')[value%3]}
+else if(test(/pricing/)){items=list('Free · $0|Studio · $19|Team · $49');detail=['Personal projects','Unlimited projects and exports','Shared libraries and team roles'][value%3];mode='pricing'}
+else if(test(/newsletter|cta/)){field='<input type=email placeholder="Email address" aria-label="Email address">';label='Subscribe';mode='input'}
+else if(test(/quote|testimonial|case-study/)){mode='quote';items=list('Mira|Leon|Ari');detail=['“We launched the prototype before our next standup.”','“The little interactions made the whole thing feel finished.”','“We finally have one library for the entire team.”'][value%3]}
+else if(test(/changelog|timeline|roadmap/)){mode='timeline';items=list('01   Tokens|02   Components|03   Publishing');detail=['New contrast presets','Keyboard navigation and focus rings','Share a standalone preview'][value%3]}
+else if(test(/team/)){items=list('Alina · Design|Kai · Product|Remy · Research');mode='team'}
+else if(test(/cookie/)){items=list('Essential only|Allow all');mode='bar';detail='Choose how this demo uses local storage.'}
+else if(test(/sidebar|command|footer|breadcrumb|nav/)){mode='rail';items=list('Home|Projects|Library|Settings')}
+else if(test(/kanban/)){items=list('Backlog|In progress|Done');detail='Landing page review · '+items[value%3];mode='pricing'}
+else if(test(/split-pane/)){mode='split';field='<input type=range aria-label="Pane size" value=50>';content='<div class="panes"><b>Source</b><b>Preview</b></div>'}
+else if(test(/toast|banner/)){items=list('Undo|Dismiss');mode='bar';detail='Your draft was saved.'}
+else if(test(/hero/)){items=list('Start a project|Explore');mode='quote';detail='One place for your next idea.'}
+else if(test(/status|infra|analytics|kpi|fintech/)){items=list('99.98% uptime|42 ms latency|8.4k requests|0 incidents');mode='stats'}
+else if(test(/fab|radial/)){items=list('＋|↗|☆|✎');mode='radial'}
+else if(test(/commerce/)){items=list('Canvas · $18|Ink · $12|Paper · $9');mode='pricing'}
+else if(test(/logistics/)){items=list('Packed|In transit|Delivered');mode='timeline'}
+else if(test(/health/)){items=list('Heart · 72|Steps · 8k|Sleep · 7h');mode='stats'}
+else if(test(/edtech/)){items=list('Watch|Practice|Review');mode='rail'}
+else if(test(/security|devsec/)){items=list('Identity|Access|Activity');mode='timeline'}
+}else if(kind==='form'){
+mode='input'
+const input=(type,title,extra='')=>'<input aria-label="'+title+'" type="'+type+'" placeholder="'+title+'" '+extra+'>'
+field=input('email','Email address')
+if(test(/otp|mfa|verification/)){field=Array(6).fill(input('text','Digit','maxlength=1 inputmode=numeric')).join('');mode='otp';label='Verify'}
+else if(test(/accent|color/)){field=input('color','Accent','value="'+accent+'"');label='Apply color'}
+else if(test(/range|seats|bundle|calc|slider|overage|quantity/)){mode='range';field=input('range','Quantity','min=1 max=50 value='+opts.seats);if(test(/dual/))field+=input('range','Maximum','min=1 max=50 value=42');detail='Adjust quantity';label='Apply'}
+else if(test(/drop|upload/)){field=input('file','Select file');mode='drop';label='Preview selection'}
+else if(test(/nps|rating|feedback/)){items=list('1|2|3|4|5');mode='rating';field='';detail='How was your experience?'}
+else if(test(/command|search/)){field=input('search','Find a command');items=list('New file|Open library|Show settings');mode='rail'}
+else if(test(/cron|date|schedule/)){field=input('time','Run at','value="09:30"')+'<select aria-label="Frequency"><option>Daily</option><option>Weekdays</option><option>Weekly</option></select>'}
+else if(test(/api|vault/)){field=input('text','Key name');label='Generate demo key'}
+else if(test(/passkey|biometric/)){field='<strong class="seal">◎</strong>';label='Try passkey'}
+else if(test(/onboard|wizard/)){mode='timeline';items=list('Account|Profile|Finish');field=input('text','Display name')}
+else if(test(/checkout|payment/)){detail='Studio plan · $19 per month';label='Preview order'}
+else if(test(/login|password|register|sign|auth/)){field+=input('password','Demo password','autocomplete=off')}
+else if(!test(/mail|magic|subscribe/))field=input('text',spec.label||'Your response')
+}else{
+if(test(/clock/)){mode='timer';items=list('Local|UTC');detail=new Date().toLocaleTimeString('en-US',value?{timeZone:'UTC'}:{})}
+else if(test(/toast/)){mode='bar';items=list('Undo|Dismiss');detail='Preferences saved'}
+else if(test(/calendar|date/)){items=Array.from({length:28},(_,i)=>i+1);mode='calendar';detail='June · Day '+(value+1)}
+else if(test(/weather/)){items=list('Now|3 PM|6 PM');mode='weather';detail=['22° Clear','25° Sunny','19° Cloudy'][value%3]}
+else if(test(/compass/)){items=list('N|E|S|W');mode='compass';content='<strong class="seal" style="rotate:'+value*90+'deg">↑</strong>';detail=value*90+'°'}
+else if(test(/battery|storage/)){mode='meter';items=list('Usage|Available');let n=value?100-opts.level:opts.level;content='<meter min=0 max=100 value="'+n+'"></meter>';detail=n+'%'}
+else if(test(/timer/)){mode='timer';items=list('Start|Reset');detail='01:00'}
+else if(test(/music|player/)){mode='music';items=list('Previous|Play|Next');detail=['Blue hour','Sunrise','Slow tide'][value%3];content='<div class="record"></div>'}
+else if(test(/search/)){field='<input type=search placeholder="Search apps" aria-label="Search apps">';items=list('Notes|Files|Music');mode='rail'}
+else if(test(/slider|brightness|volume|control/)){field='<input aria-label="Level" type=range value="'+opts.level+'">';items=list('Low|Mid|High');detail=opts.level+'%';mode='level'}
+else if(test(/alert|dialog|notification/)){items=list('Dismiss|Confirm');mode='bar'}
+else {mode=test(/menu|quick/)?'rail':'bar';detail=items[value%items.length]}
+}
+box.dataset.mode=mode
+const buttons=['input','otp','range','drop'].includes(mode)?[label]:mode==='split'?[]:items
+box.innerHTML='<header><i></i>'+spec.title+'</header>'+content+'<p></p><div class="fields">'+field+'</div><div class="choices"></div><output aria-live="polite"></output>'
+box.querySelector('p').textContent=detail
+let result=box.querySelector('output')
+buttons.forEach((item,j)=>{
+let b=document.createElement('button');b.type='button';b.textContent=item;b.setAttribute('aria-pressed',j===value)
+b.onclick=()=>{
+if(mode==='timer'&&j===0&&!test(/clock/)){clearInterval(timer);let n=60;timer=setInterval(()=>{box.querySelector('p').textContent='00:'+String(--n).padStart(2,'0');if(!n)clearInterval(timer)},1000);return}
+if(mode==='music'&&j===1){b.textContent=box.classList.toggle('playing')?'Pause':'Play';return}
+if(['input','otp','range','drop'].includes(mode)){
+let inputs=[...box.querySelectorAll('input')]
+result.textContent=inputs.some(el=>!el.value.trim()||!el.checkValidity()||mode==='otp'&&!/^\d$/.test(el.value))?'Complete the highlighted form':test(/vault|api/)?'demo_'+Math.random().toString(36).slice(2):'✓ Preview complete'
+return}
+value=j;if(mode==='level')opts.level=[20,55,92][j];render()
+box.querySelector('output').textContent='✓ '+item
+box.querySelectorAll('button')[j]?.focus({preventScroll:true})
+}
+box.querySelector('.choices').append(b)
+})
+box.oninput=e=>{
+let el=e.target
+if(el.type==='search')box.querySelectorAll('button').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(el.value.toLowerCase()))
+if(el.type==='color')box.style.setProperty('--tone',el.value)
+if(mode==='otp'&&el.value)el.nextElementSibling?.focus()
+if(mode==='split')box.querySelector('.panes').style.gridTemplateColumns=(10+.8*el.value)+'% 1fr'
+if(mode==='level'){opts.level=+el.value;box.querySelector('p').textContent=el.value+'%'}
+if(mode==='range')result.textContent=test(/dual/)?[...box.querySelectorAll('input')].map(x=>+x.value).sort((a,b)=>a-b).join(' – '):el.value+' × $19 = $'+el.value*19
+}
+}
+render()
+return {update(n){Object.assign(opts,n);if(n.active!=null)value=n.active;render()},replay(){value=0;render()},destroy(){clearInterval(timer)}}
 };createApp({setup(){const r=ref(null);let i=null;onMounted(()=>{i=createEngineComponent(r.value,SPEC,{});});onBeforeUnmount(()=>{i&&i.destroy();});return{r};},template:'<main class="page"><header class="header"><div class="badges"><span class="badge">Vue 3 CDN</span><span class="badge">Widgets & Media</span><span class="badge badge--accent">QR Code Assemble</span></div><h1>QR Code Assemble</h1><p class="subtitle">Animated particle-assembling QR code widget.</p></header><div class="stage" style="min-height:500px"><div ref="r" style="width:100%;height:100%"></div></div></main>'}).mount("#app");</script></body></html>

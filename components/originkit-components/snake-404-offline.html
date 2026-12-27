@@ -133,6 +133,8 @@ function createEngineComponent(container, spec, initial={}){
   hud.append(scoreEl, resetBtn);
   const note=document.createElement('div'); note.style.cssText='font-size:11.5px;color:#636366'; note.textContent=spec.title+' · Use Arrow Keys (playable Snake grid)';
   container.innerHTML=''; container.append(cv, hud, note);
+  cv.style.cssText="width:min(260px,85%);height:auto;touch-action:none;border-radius:4px";
+  cv.onpointerdown=e=>{let r=cv.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;onKey({key:'Arrow'+(Math.abs(x)>Math.abs(y)?x>0?'Right':'Left':y>0?'Down':'Up')})};
   const ctx=cv.getContext('2d'), sz=16, cols=20;
   let snake, dir, food, score, timer;
   function spawnFood(){food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*cols)};}
@@ -142,10 +144,10 @@ function createEngineComponent(container, spec, initial={}){
     if(snake.some(s=>s.x===h.x&&s.y===h.y)){reset();return;}
     snake.unshift(h);
     if(h.x===food.x&&h.y===food.y){score++;scoreEl.textContent='Score: '+score;spawnFood();}else{snake.pop();}
-    ctx.fillStyle='#050507';ctx.fillRect(0,0,320,320);
+    ctx.fillStyle='#260f1c';ctx.fillRect(0,0,320,320);
     ctx.strokeStyle='rgba(255,255,255,0.04)';
     for(let i=0;i<=cols;i++){ctx.beginPath();ctx.moveTo(i*sz,0);ctx.lineTo(i*sz,320);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*sz);ctx.lineTo(320,i*sz);ctx.stroke();}
-    ctx.fillStyle='#fb7185';ctx.fillRect(food.x*sz+2,food.y*sz+2,sz-4,sz-4);
+    ctx.font='bold 125px monospace';ctx.fillStyle='#ffffff16';ctx.fillText('404',46,205);ctx.fillStyle='#fb7185';ctx.fillRect(food.x*sz+2,food.y*sz+2,sz-4,sz-4);
     ctx.fillStyle=opts.accent;snake.forEach((s,i)=>{ctx.globalAlpha=i===0?1:Math.max(0.35,1-i/22);ctx.fillRect(s.x*sz+1,s.y*sz+1,sz-2,sz-2);});
     ctx.globalAlpha=1;
   }
@@ -155,6 +157,6 @@ function createEngineComponent(container, spec, initial={}){
     else if(e.key==='ArrowLeft'&&dir.x!==1)dir={x:-1,y:0};
     else if(e.key==='ArrowRight'&&dir.x!==-1)dir={x:1,y:0};
   }
-  window.addEventListener('keydown',onKey); resetBtn.onclick=reset; reset(); timer=setInterval(step,115);
+  window.addEventListener('keydown',onKey); resetBtn.onclick=reset; reset(); timer=setInterval(step,150);
   return {update(n){Object.assign(opts,n);},replay(){reset();},destroy(){clearInterval(timer);window.removeEventListener('keydown',onKey);}};
 };window.createComponent=(el,o)=>createEngineComponent(el,SPEC,o);window.createComponent(document.getElementById("mount"),{});</script></body></html>

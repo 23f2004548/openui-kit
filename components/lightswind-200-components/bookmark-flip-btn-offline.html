@@ -113,7 +113,16 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .bk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .bk-tile{padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:12.5px}
 .bk-tile b{display:block;font-size:14px;margin-bottom:4px}
-</style>
+.eng-fill{--tone:#059669;--second:#34d399;--light:color-mix(in srgb,var(--tone),white 32%);--wash:color-mix(in srgb,var(--tone) 18%,transparent);background:radial-gradient(ellipse at 43% 48%,var(--wash),transparent 70%),#08090f!important}
+@keyframes enter{from{opacity:.2;transform:translateY(16px)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+.eng-fill :is(button,input,select):focus-visible{outline:2px solid var(--light);outline-offset:2px}
+.eng-fill button{transition:transform .25s,background .3s,box-shadow .25s;cursor:pointer}
+.eng-fill button:hover{transform:rotate(-2deg);box-shadow:0 4px 18px var(--wash)}
+.eng-fill button:active{transform:scale(.91)}
+.eng-fill :is(.studio,.ai-card,.kpi-card){width:min(368px,92%);max-height:92%;overflow:auto;color:#f7f7fc;background:#101119ee;border:1px solid #ffffff26;border-radius:18px;padding:18px;box-shadow:0 20px 40px #0005;animation:enter .3s both}
+.eng-fill .bt-btn{position:relative;isolation:isolate;overflow:hidden;max-width:92%;font-size:17px;padding:13px 39px;border-radius:16px;transition:.34s;letter-spacing:0em}.bt-btn:before{content:'▮';display:inline-block;margin-right:12px;transition:.45s;color:var(--light)}.bt-btn[aria-pressed=true]:before{content:'✓';color:#101218;rotate:360deg}.bt-btn:after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#fff5,transparent 60%);opacity:0;transition:.25s}.bt-btn:hover:after{opacity:1}.eng-fill .bt-btn+div{max-width:78%;text-align:center;color:#a5a5b4!important}.bt-btn[aria-pressed=false]{box-shadow:0 0 28px var(--tone)!important}
+@media(prefers-reduced-motion:reduce){.eng-fill *{animation:none!important;transition:none!important}}/* gestures */.bt-btn{touch-action:manipulation}.bt-btn:before{color:inherit!important}.bt-btn[aria-pressed=true]{color:white!important;text-shadow:0 1px 4px #000a}.eng-fill .bt-btn:focus-visible{outline-offset:6px}</style>
   <style>/*openui-embed*/html.is-embed,html.is-embed body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#050507!important}html.is-embed .page{max-width:none!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;display:block!important}html.is-embed .header,html.is-embed .panel,html.is-embed .stage__actions,html.is-embed .hero,html.is-embed .controls,html.is-embed aside{display:none!important}html.is-embed .layout{display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important}html.is-embed .stage{width:100%!important;height:100vh!important;min-height:100vh!important;border:0!important;border-radius:0!important;margin:0!important}html.is-embed .eng-fill,html.is-embed .gm-wrap,html.is-embed .ld-wrap,html.is-embed .c3-stage{min-height:100vh!important;height:100vh!important}</style><script>if(location.search.indexOf('embed=1')!==-1){document.documentElement.classList.add('is-embed');}</script></head>
   <body>
     <main class="page"><header class="header"><div class="badges"><span class="badge">100% Offline</span><span class="badge">Buttons & UI</span><span class="badge badge--accent">Bookmark Flip Button</span></div><h1>Bookmark Flip Button</h1><p class="subtitle">Save-for-later button flipping into bookmarked state.</p></header><section class="layout"><div id="stage" class="stage"><div class="stage__actions"><button id="btn-fs" type="button" class="icon-btn" title="Fullscreen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button id="btn-replay" type="button" class="icon-btn" title="Replay"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div><div id="mount" style="width:100%;height:100%"></div></div><aside class="panel"><div class="panel__header"><h2>Customize</h2><span class="panel__tag">Offline (Vanilla JS)</span></div><div id="controls" style="display:flex;flex-direction:column;gap:14px"></div><div class="code-box"><div class="code-box__head"><span>JS API Usage</span><button id="btn-copy" type="button" class="copy-btn">Copy</button></div><pre><code id="snippet"></code></pre></div></aside></section></main>
@@ -127,16 +136,22 @@ function createEngineComponent(container, spec, initial={}){
   const btn=document.createElement('button'); btn.type='button'; btn.className='bt-btn';
   const note=document.createElement('div'); note.style.cssText='font-size:12px;color:#71717a'; note.textContent=spec.desc||'Click to trigger micro-interaction';
   container.innerHTML=''; container.append(btn,note);
+
+  btn.onpointermove=e=>{const r=btn.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;btn.style.setProperty('--x',x+'px');btn.style.setProperty('--y',y+'px');}
+  btn.onpointerleave=()=>btn.style.translate=''
+  btn.addEventListener('click',()=>{btn.animate([{transform:'none'},{transform:'rotateX(180deg)'},{transform:'none'}],{duration:488})
+  })
   let on=!!opts.active;
   function render(){
     btn.style.borderColor=on?opts.accent:'rgba(255,255,255,0.22)';
     btn.style.boxShadow=on?'0 0 32px '+opts.accent+'66':'0 18px 46px rgba(0,0,0,0.55)';
     btn.style.background=on?opts.accent:'#18181d';
     btn.style.color=on?'#09090b':'#f4f4f5';
-    btn.textContent=on?(spec.activeLabel||'✓ Active'):(spec.label||spec.title);
+    btn.setAttribute('aria-pressed',on);btn.style.setProperty('--tone',opts.accent);btn.textContent=on?(spec.activeLabel||'✓ Active'):(spec.label||spec.title);
   }
   btn.addEventListener('click',()=>{on=!on;opts.active=on;render();btn.style.transform='scale(0.94)';setTimeout(()=>{btn.style.transform='';},120);});
   render();
+  
   return {update(n){Object.assign(opts,n);on=!!opts.active;render();},replay(){on=false;opts.active=false;render();},destroy(){}};
 }
 window.createBookmarkFlipBtn = (el, o) => createEngineComponent(el, SPEC, o);

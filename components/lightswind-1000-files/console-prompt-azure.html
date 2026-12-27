@@ -106,19 +106,32 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .bk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .bk-tile{padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:12.5px}
 .bk-tile b{display:block;font-size:14px;margin-bottom:4px}
-</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"0207","slug":"console-prompt-azure","title":"Console Prompt","engine":"ai","category":"AI & Neural","mode":4,"variant":"prompt","colorA":"#3b82f6","colorB":"#a7deff","badge":"AI & Neural · Azure","desc":"Console prompt preset styled in azure tones for dark modern interfaces.","label":"Console Prompt","items":["Prompt Init","Context Read","Synthesis","Verified"]};
+.eng-fill{--tone:#3b82f6;--second:#a7deff;--light:color-mix(in srgb,var(--tone),white 32%);--wash:color-mix(in srgb,var(--tone) 18%,transparent);background:radial-gradient(ellipse at 73% 18%,var(--wash),transparent 70%),#08090f!important}
+@keyframes enter{from{opacity:.2;transform:translateY(16px)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+.eng-fill :is(button,input,select):focus-visible{outline:2px solid var(--light);outline-offset:2px}
+.eng-fill button{transition:transform .25s,background .3s,box-shadow .25s;cursor:pointer}
+.eng-fill button:hover{transform:rotate(-2deg);box-shadow:0 4px 18px var(--wash)}
+.eng-fill button:active{transform:scale(.91)}
+.eng-fill :is(.studio,.ai-card,.kpi-card){width:min(356px,92%);max-height:92%;overflow:auto;color:#f7f7fc;background:#13161ef2;border:1px solid #ffffff26;border-radius:12px;padding:16px;box-shadow:0 20px 40px #0005;animation:enter .3s both}
+.ai-card{gap:8px}.ai-card div:not(.lg-row){animation:enter .7s}.ai-card input{min-width:0}.ai-card pre{white-space:pre-wrap;overflow-wrap:anywhere}.ai-card>div:hover{border-color:var(--tone)!important}
+.ai-card>div:not(.lg-row){border-left:3px solid var(--tone)!important}@media(prefers-reduced-motion:reduce){.eng-fill *{animation:none!important;transition:none!important}}/* refinement */.ai-card{border-top:2px solid var(--tone)!important}.ai-card pre{margin:0;line-height:1.5}.ai-card .lg-chip{font-size:12px}.ai-card #ai-out{line-height:1.5}
+.ai-card{display:grid!important;grid-template-columns:1fr 1fr}.ai-card>*{grid-column:1/-1}.ai-card:has(#ai-nxt)>div:not(.lg-row){grid-column:auto}.ai-card #ai-go{border-radius:40px!important}</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"0207","slug":"console-prompt-azure","title":"Console Prompt","engine":"ai","category":"AI & Neural","mode":4,"variant":"prompt","colorA":"#3b82f6","colorB":"#a7deff","badge":"AI & Neural · Azure","desc":"Console prompt preset styled in azure tones for dark modern interfaces.","label":"Console Prompt","items":["Prompt Init","Context Read","Synthesis","Verified"]};
 function createEngineComponent(container, spec, initial={}){
   const opts={accent:spec.colorA||'#a7deff',speed:1,active:0,...initial};
   container.className='eng-fill'; container.style.background='#07070c';
-  let rafId=null, t=0, lastTs=0;
+  let angle=0,drift=0,spin=1;let rafId=null, t=0, lastTs=0;
   if(spec.variant==='orb'){
     const cv=document.createElement('canvas'); cv.className='eng-canvas'; container.innerHTML=''; container.appendChild(cv);
     const ctx=cv.getContext('2d');
+    cv.onpointermove=e=>{angle=(e.offsetX/cv.width-.5)*3;drift=(e.offsetY/cv.height-.5)*.25}
+    cv.onclick=()=>spin*=-1;
     function tick(ts){
       const dt=lastTs?Math.min((ts-lastTs)/1000,0.05):0.016; lastTs=ts; t+=dt*Number(opts.speed);
       const r=container.getBoundingClientRect(); cv.width=Math.max(1,r.width); cv.height=Math.max(1,r.height);
       const cx=cv.width/2, cy=cv.height/2, R=Math.min(cv.width,cv.height)*0.28;
       ctx.clearRect(0,0,cv.width,cv.height);
+      ctx.translate(cx,cy);ctx.rotate(angle);ctx.translate(-cx,-cy);ctx.globalAlpha=.18;
       for(let i=0;i<3;i++){
         const a=t*(0.9+i*0.35)+i*2.1;
         const x=cx+Math.cos(a)*R*0.26, y=cy+Math.sin(a*1.1)*R*0.22;
@@ -130,6 +143,15 @@ function createEngineComponent(container, spec, initial={}){
       }
       ctx.globalCompositeOperation='source-over';
       ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.stroke();
+      
+      ctx.globalAlpha=.8;ctx.fillStyle=opts.accent
+      for(let j=0;j<268;j++){
+        let a=j*2.39996+t*spin*0.14,z=j/268*2-1,r=R*Math.sqrt(1-z*z)
+        let x=r*Math.cos(a),y=z*R
+        x+=R*.25*Math.sin(z*8+t)
+        y+=drift*r*Math.sin(a)
+        x=R*Math.cos(a)*(.8+.2*Math.cos(6*a+t));y=R*Math.sin(a)*(.8+.2*Math.cos(6*a+t));ctx.fillRect(cx+x,cy+y,1,2)
+      }
       rafId=requestAnimationFrame(tick);
     }
     rafId=requestAnimationFrame(tick);
@@ -142,14 +164,20 @@ function createEngineComponent(container, spec, initial={}){
     const a=opts.accent;
     if(spec.variant==='code'){
       card.style.borderColor=a+'55';
-      card.innerHTML='<div class="lg-row"><b style="font-size:14px">'+spec.title+'</b><button type="button" data-ai="cp" class="lg-chip" style="border-color:'+a+'88;color:'+a+'">Copy</button></div><pre class="ai-code"><code>const agent = createAgent({\n  model: "gemini-pro",\n  temperature: 0.2,\n  tools: ["search", "code", "chart"],\n});\nconst out = await agent.run(prompt);</code></pre>';
+      card.innerHTML='<div class="lg-row"><b style="font-size:14px">'+spec.title+'</b><button type="button" data-ai="cp" class="lg-chip" style="border-color:'+a+'88;color:'+a+'">Copy</button></div><pre class="ai-code"><code>const agent = createAgent({\n  task: "prompt",\n  temperature: 0.3,\n  tools: ["search", "code", "chart"],\n});\nconst out = await agent.run(prompt);</code></pre>';
+      const toggle=document.createElement('button');toggle.className='lg-chip';toggle.textContent='Show example result';card.append(toggle)
+      toggle.onclick=()=>{let code=card.querySelector('pre');code.hidden=!code.hidden;toggle.textContent=code.hidden?'✓ prompt · 262 tokens · View source':'Show example result'}
       const cpBtn=card.querySelector('[data-ai="cp"]'); const codeEl=card.querySelector('code');
       cpBtn.onclick=async()=>{const txt=codeEl.textContent;try{await navigator.clipboard.writeText(txt);}catch{try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}catch{cpBtn.textContent='Failed';setTimeout(()=>{cpBtn.textContent='Copy';},1200);return;}}cpBtn.textContent='Copied';setTimeout(()=>{cpBtn.textContent='Copy';},1200);};
     } else if(spec.variant==='prompt'){
-      card.innerHTML='<b style="font-size:14px">'+spec.title+'</b><div style="display:flex;gap:8px"><input id="ai-in" placeholder="Ask AI anything…" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#09090d;color:#fff;outline:none"/><button type="button" id="ai-go" style="padding:10px 14px;border-radius:10px;border:0;background:'+a+';color:#09090b;font-weight:700;cursor:pointer">Run</button></div><div id="ai-out" style="font-size:12.5px;color:#a1a1aa">Suggestions: '+steps.join(' · ')+'</div>';
+      card.innerHTML='<b style="font-size:14px">'+spec.title+'</b><div style="display:flex;gap:8px"><input id="ai-in" placeholder="Test prompt…" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#09090d;color:#fff;outline:none"/><button type="button" id="ai-go" style="padding:10px 14px;border-radius:10px;border:0;background:'+a+';color:#09090b;font-weight:700;cursor:pointer">Run</button></div><div id="ai-out" style="font-size:12.5px;color:#a1a1aa">Suggestions: '+steps.join(' · ')+'</div>';
+      const chips=document.createElement('div');chips.style.cssText='display:flex;gap:6px;flex-wrap:wrap'
+      for(const task of ['Explain','Compare','Review']){let el=document.createElement('button');el.className='lg-chip';el.textContent=task;el.onclick=()=>{card.querySelector('#ai-in').value=task+' prompt';card.querySelector('#ai-in').focus()};chips.append(el)}
+      card.append(chips)
       card.querySelector('#ai-go').onclick=()=>{const v=card.querySelector('#ai-in').value.trim()||'Generate summary';card.querySelector('#ai-out').textContent='✓ Queued: "'+v+'"';};
     } else {
       card.innerHTML='<div class="lg-row"><b style="font-size:14px">'+spec.title+'</b><span style="font-size:11.5px;color:'+a+'">LIVE</span></div>'+steps.map((s,i)=>'<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,'+(i===opts.active?'0.09':'0.03')+');border:1px solid rgba(255,255,255,'+(i===opts.active?'0.22':'0.06')+')"><span style="width:8px;height:8px;border-radius:50%;background:'+(i<=opts.active?a:'#3f3f46')+'"></span><span style="font-size:13px">'+s+'</span></div>').join('')+'<button type="button" id="ai-nxt" class="lg-chip is-act" style="align-self:flex-start">Step next →</button>';
+      card.querySelectorAll('div:not(.lg-row)').forEach((row,j)=>{row.style.cursor='pointer';row.onclick=()=>{opts.active=j;render()}})
       card.querySelector('#ai-nxt').onclick=()=>{opts.active=(opts.active+1)%steps.length;render();};
     }
   }

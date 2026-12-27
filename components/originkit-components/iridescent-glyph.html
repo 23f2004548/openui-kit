@@ -123,7 +123,15 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .gm-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;width:100%;height:100%;min-height:460px}
 .gm-cv{border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#050507;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
 .gm-hud{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#a1a1aa}
-</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"284","slug":"iridescent-glyph","title":"Iridescent Glyph","category":"Text","kind":"components","engine":"text","variant":"neon","mode":3,"colorA":"#ea580c","colorB":"#fde047","badge":"OriginKit · Text","desc":"Pearlescent iridescent shader typography.","label":"Iridescent Glyph"};
+.eng-fill{--tone:#ea580c;--second:#fde047;--light:color-mix(in srgb,var(--tone),white 32%);--wash:color-mix(in srgb,var(--tone) 18%,transparent);background:radial-gradient(ellipse at 72% 17%,var(--wash),transparent 70%),#08090f!important}
+@keyframes enter{from{opacity:.2;transform:rotate(-5deg)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+.eng-fill :is(button,input,select):focus-visible{outline:2px solid var(--light);outline-offset:2px}
+.eng-fill button{transition:transform .25s,background .3s,box-shadow .25s;cursor:pointer}
+.eng-fill button:hover{transform:translateX(3px);box-shadow:0 4px 18px var(--wash)}
+.eng-fill button:active{transform:scale(.91)}
+.eng-fill :is(.studio,.ai-card,.kpi-card){width:min(427px,92%);max-height:92%;overflow:auto;color:#f7f7fc;background:#13131b99;border:1px solid #ffffff26;border-radius:26px;padding:22px;box-shadow:0 20px 40px #0005;animation:enter .7s both}
+.tx-box{width:92%;cursor:pointer;text-align:left;padding:18px}.tx-box .tx-big{font:italic 500 clamp(26px,12vw,88px)/1.05 Georgia;letter-spacing:-.04em;white-space:normal;overflow-wrap:anywhere;transition:transform .25s;animation:letters 3.5999999999999996s cubic-bezier(.2,.65,.3,1) infinite alternate;transform-origin:47% 50%;background:linear-gradient(transparent 68%,var(--wash) 68%)}@keyframes letters{0%{letter-spacing:.12em;opacity:.45}42%,100%{opacity:1;clip-path:inset(-40%)}}@media(prefers-reduced-motion:reduce){.eng-fill *{animation:none!important;transition:none!important}}</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"284","slug":"iridescent-glyph","title":"Iridescent Glyph","category":"Text","kind":"components","engine":"text","variant":"neon","mode":3,"colorA":"#ea580c","colorB":"#fde047","badge":"OriginKit · Text","desc":"Pearlescent iridescent shader typography.","label":"Iridescent Glyph"};
 function createEngineComponent(container, spec, initial={}){
   const opts={color:spec.colorA||'#a7deff',speed:1,...initial};
   container.className='eng-fill';
@@ -149,6 +157,11 @@ function createEngineComponent(container, spec, initial={}){
     h.style.webkitTextStroke=spec.variant==='stroke'?'2px '+opts.color:'';
     h.style.textShadow=spec.variant==='neon'?'0 0 24px '+opts.color:'';
   }
+  wrap.tabIndex=0;wrap.role='button';wrap.title='Replay typography';
+  wrap.onclick=()=>{play();h.getAnimations().forEach(a=>{a.currentTime=0;a.play()})}
+  wrap.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wrap.click()}}
+  wrap.onpointermove=e=>{let r=wrap.getBoundingClientRect();h.style.transform='perspective(500px) rotateY('+((e.clientX-r.left)/r.width-.5)*29+'deg) rotateX('+(.5-(e.clientY-r.top)/r.height)*27+'deg)'}
+  wrap.onpointerleave=()=>h.style.transform=''
   play();
   return {update(n){Object.assign(opts,n);h.style.color=spec.variant==='stroke'?'transparent':opts.color;h.style.webkitTextStroke=spec.variant==='stroke'?'2px '+opts.color:'';h.style.textShadow=spec.variant==='neon'?'0 0 24px '+opts.color:'';},replay(){play();},destroy(){clearInterval(timer);}};
 };createApp({setup(){const r=ref(null);let i=null;onMounted(()=>{i=createEngineComponent(r.value,SPEC,{});});onBeforeUnmount(()=>{i&&i.destroy();});return{r};},template:'<main class="page"><header class="header"><div class="badges"><span class="badge">Vue 3 CDN</span><span class="badge">Text</span><span class="badge badge--accent">Iridescent Glyph</span></div><h1>Iridescent Glyph</h1><p class="subtitle">Pearlescent iridescent shader typography.</p></header><div class="stage" style="min-height:500px"><div ref="r" style="width:100%;height:100%"></div></div></main>'}).mount("#app");</script></body></html>

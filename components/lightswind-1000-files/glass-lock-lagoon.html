@@ -106,22 +106,37 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .bk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .bk-tile{padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:12.5px}
 .bk-tile b{display:block;font-size:14px;margin-bottom:4px}
-</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"0658","slug":"glass-lock-lagoon","title":"Glass Lock","engine":"btn","category":"Buttons & Actions","mode":17,"variant":"","colorA":"#0f766e","colorB":"#6ee7b7","badge":"Buttons & Actions · Lagoon","desc":"Glass lock preset styled in lagoon tones for dark modern interfaces.","label":"Glass Lock","items":null};
+.eng-fill{--tone:#0f766e;--second:#6ee7b7;--light:color-mix(in srgb,var(--tone),white 32%);--wash:color-mix(in srgb,var(--tone) 18%,transparent);background:radial-gradient(ellipse at 63% 8%,var(--wash),transparent 70%),#08090f!important}
+@keyframes enter{from{opacity:.2;transform:rotateX(42deg)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+.eng-fill :is(button,input,select):focus-visible{outline:2px solid var(--light);outline-offset:2px}
+.eng-fill button{transition:transform .25s,background .3s,box-shadow .25s;cursor:pointer}
+.eng-fill button:hover{transform:rotate(-2deg);box-shadow:0 4px 18px var(--wash)}
+.eng-fill button:active{transform:scale(.91)}
+.eng-fill :is(.studio,.ai-card,.kpi-card){width:min(346px,92%);max-height:92%;overflow:auto;color:#f7f7fc;background:#13131b99;border:1px solid #ffffff26;border-radius:26px;padding:22px;box-shadow:0 20px 40px #0005;animation:enter .7s both}
+.eng-fill .bt-btn{position:relative;isolation:isolate;overflow:hidden;max-width:92%;font-size:17px;padding:19px 19px;border-radius:30px;transition:.34s;letter-spacing:0.05em}.bt-btn:before{content:'◇';display:inline-block;margin-right:12px;transition:.45s;color:var(--light)}.bt-btn[aria-pressed=true]:before{content:'✓';color:#101218;rotate:360deg}.bt-btn:after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#fff5,transparent 60%);opacity:0;transition:.25s}.bt-btn:hover:after{opacity:1}.eng-fill .bt-btn+div{max-width:78%;text-align:center;color:#a5a5b4!important}.bt-btn[aria-pressed=false]{background:var(--wash)!important;border-color:var(--tone)!important}
+@media(prefers-reduced-motion:reduce){.eng-fill *{animation:none!important;transition:none!important}}/* gestures */.bt-btn{touch-action:manipulation}.bt-btn:before{color:inherit!important}.bt-btn[aria-pressed=true]{color:white!important;text-shadow:0 1px 4px #000a}.eng-fill .bt-btn:focus-visible{outline-offset:6px}.bt-btn:before{float:right;margin:0 0 0 16px;border-left:1px solid currentColor;padding-left:12px}</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"0658","slug":"glass-lock-lagoon","title":"Glass Lock","engine":"btn","category":"Buttons & Actions","mode":17,"variant":"","colorA":"#0f766e","colorB":"#6ee7b7","badge":"Buttons & Actions · Lagoon","desc":"Glass lock preset styled in lagoon tones for dark modern interfaces.","label":"Glass Lock","items":null};
 function createEngineComponent(container, spec, initial={}){
   const opts={accent:spec.colorA||'#38bdf8',active:false,...initial};
   container.className='eng-fill'; container.style.flexDirection='column'; container.style.gap='14px';
   const btn=document.createElement('button'); btn.type='button'; btn.className='bt-btn';
   const note=document.createElement('div'); note.style.cssText='font-size:12px;color:#71717a'; note.textContent=spec.desc||'Click to trigger micro-interaction';
   container.innerHTML=''; container.append(btn,note);
+
+  btn.onpointermove=e=>{const r=btn.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;btn.style.setProperty('--x',x+'px');btn.style.setProperty('--y',y+'px');}
+  btn.onpointerleave=()=>btn.style.translate=''
+  btn.addEventListener('click',()=>{btn.animate([{transform:'none'},{transform:'skew(-14deg)'},{transform:'none'}],{duration:508})
+  })
   let on=!!opts.active;
   function render(){
     btn.style.borderColor=on?opts.accent:'rgba(255,255,255,0.22)';
     btn.style.boxShadow=on?'0 0 32px '+opts.accent+'66':'0 18px 46px rgba(0,0,0,0.55)';
     btn.style.background=on?opts.accent:'#18181d';
     btn.style.color=on?'#09090b':'#f4f4f5';
-    btn.textContent=on?(spec.activeLabel||'✓ Active'):(spec.label||spec.title);
+    btn.setAttribute('aria-pressed',on);btn.style.setProperty('--tone',opts.accent);btn.textContent=on?(spec.activeLabel||'✓ Active'):(spec.label||spec.title);
   }
   btn.addEventListener('click',()=>{on=!on;opts.active=on;render();btn.style.transform='scale(0.94)';setTimeout(()=>{btn.style.transform='';},120);});
   render();
+  
   return {update(n){Object.assign(opts,n);on=!!opts.active;render();},replay(){on=false;opts.active=false;render();},destroy(){}};
 };createApp({setup(){const r=ref(null);let i=null;onMounted(()=>{i=createEngineComponent(r.value,SPEC,{});});onBeforeUnmount(()=>{i&&i.destroy();});return{r};},template:'<main class="page"><header class="header"><div class="badges"><span class="badge">Vue 3 CDN</span><span class="badge">Buttons & Actions</span><span class="badge badge--accent">Glass Lock</span></div><h1>Glass Lock</h1><p class="subtitle">Glass lock preset styled in lagoon tones for dark modern interfaces.</p></header><div class="stage" style="min-height:500px"><div ref="r" style="width:100%;height:100%"></div></div></main>'}).mount("#app");</script></body></html>

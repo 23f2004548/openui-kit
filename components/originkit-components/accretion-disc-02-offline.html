@@ -135,8 +135,13 @@ float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<4;i++){v+=a*noise(p);p*=2.05;a
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 void main(){
   vec2 uv=(gl_FragCoord.xy-0.5*uR)/min(uR.x,uR.y);
-  vec2 p=uv*uScale;
-  float r=length(p), a=atan(p.y,p.x), t=uT;
+  float T=uT*0.53, F=4.0, K=4.67;
+  uv-=uM*.24;
+  vec2 p=uv;float A=atan(p.y,p.x+.00001);
+  p*=mat2(cos(T*.3),sin(T*.3),-sin(T*.3),cos(T*.3));
+  float R=length(p),ink=.5+.5*cos(R*K*4.-T+sin(A*F));
+  p*=uScale;
+  float r=length(p), a=atan(p.y,p.x), t=T;
   float v=0.0;
   int m=int(uMode+0.5);
   if(m==0){ vec2 g=floor(p*2.5),f=fract(p*2.5); float md=1.0; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 o=vec2(x,y); vec2 pt=o+0.5+0.4*sin(t+6.28*hash(g+o)); md=min(md,length(f-pt)); } v=smoothstep(0.05,0.8,md); }
@@ -159,6 +164,7 @@ void main(){
   else if(m==17){ vec2 hp=p*3.5; float h1=abs(sin(hp.x*1.732+hp.y)); float h2=abs(sin(hp.x*1.732-hp.y)); float h3=abs(sin(hp.y*2.0)); v=smoothstep(0.85,1.0,max(max(h1,h2),h3))*0.85*(0.5+0.5*sin(r*4.0-t*2.0)); }
   else if(m==18){ vec2 tp=vec2(a/6.283, 0.35/(r+0.08)+t*0.7); v=0.5+0.5*sin(tp.x*36.0)*sin(tp.y*14.0); v*=smoothstep(0.0,0.28,r); }
   else { float pv=sin(a*5.0-log(max(r,0.03))*4.5-t*2.2)*0.5+0.5; v=pow(pv,2.5)*exp(-r*0.7); }
+  v=.76*v+.54*pow(ink,1.4);
   v=clamp(v*uInt,0.0,1.6);
   vec3 col=mix(vec3(0.02,0.025,0.04), mix(uA,uB,clamp(v*0.75,0.0,1.0)), clamp(v,0.0,1.0));
   col+=vec3(1.0)*pow(max(v-0.8,0.0),2.0)*0.45;
@@ -169,7 +175,7 @@ function createEngineComponent(container, spec, initial={}){
   container.className='eng-fill';
   const canvas=document.createElement('canvas'); canvas.className='eng-canvas';
   container.innerHTML=''; container.appendChild(canvas);
-  const gl=canvas.getContext('webgl'); let prog,buf,vs,fs,u={},w=0,h=0,t=0,mx=0,my=0,lastTs=0,rafId=null;
+  const gl=canvas.getContext('webgl'); let direction=1;canvas.onclick=()=>direction*=-1;let prog,buf,vs,fs,u={},w=0,h=0,t=0,mx=0,my=0,lastTs=0,rafId=null;
   if(gl){
     const mk=(ty,s)=>{const sh=gl.createShader(ty);gl.shaderSource(sh,s);gl.compileShader(sh);return sh;};
     vs=mk(gl.VERTEX_SHADER,SH_VS); fs=mk(gl.FRAGMENT_SHADER,SH_FS);
@@ -183,7 +189,7 @@ function createEngineComponent(container, spec, initial={}){
   function resize(){const r=container.getBoundingClientRect();const d=Math.min(window.devicePixelRatio||1,1.5);w=Math.max(1,Math.round(r.width*d));h=Math.max(1,Math.round(r.height*d));canvas.width=w;canvas.height=h;if(gl)gl.viewport(0,0,w,h);}
   function tick(ts){
     const dt=lastTs?Math.min((ts-lastTs)/1000,0.05):0.016; lastTs=ts; t+=dt*Number(opts.speed);
-    if(gl&&prog){gl.useProgram(prog);gl.uniform2f(u.uR,w,h);gl.uniform2f(u.uM,mx,my);gl.uniform1f(u.uT,t);gl.uniform1f(u.uMode,spec.mode||0);gl.uniform1f(u.uScale,Number(opts.scale));gl.uniform1f(u.uInt,Number(opts.intensity));gl.uniform3fv(u.uA,hexToRgb01(opts.colorA));gl.uniform3fv(u.uB,hexToRgb01(opts.colorB));gl.drawArrays(gl.TRIANGLES,0,6);}
+    if(gl&&prog){gl.useProgram(prog);gl.uniform2f(u.uR,w,h);gl.uniform2f(u.uM,mx,my);gl.uniform1f(u.uT,t*direction);gl.uniform1f(u.uMode,spec.mode||0);gl.uniform1f(u.uScale,Number(opts.scale));gl.uniform1f(u.uInt,Number(opts.intensity));gl.uniform3fv(u.uA,hexToRgb01(opts.colorA));gl.uniform3fv(u.uB,hexToRgb01(opts.colorB));gl.drawArrays(gl.TRIANGLES,0,6);}
     rafId=requestAnimationFrame(tick);
   }
   const onM=(e)=>{const r=container.getBoundingClientRect();mx=((e.clientX-r.left)/r.width)*2-1;my=-(((e.clientY-r.top)/r.height)*2-1);};
