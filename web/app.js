@@ -69,13 +69,13 @@ if (mcpCopy && mcpCmd) mcpCopy.onclick = () => copyText(mcpCmd.textContent, mcpC
 
 // 1. Curved 3D Library Carousel
 const CAROUSEL_ITEMS = [
-  { slug: 'ai-fluid-blob', art: 'blob', label: 'WebGL Orb' },
-  { slug: '3d-cards-carousel', art: 'glass', label: '3D Gallery' },
-  { slug: 'core-aurora-amber', art: 'aurora', label: 'GLSL Shader' },
-  { slug: '3d-holographic-deck', art: 'deck', label: 'Holo Deck' },
-  { slug: 'ai-code-block', art: 'code', label: 'AI Code' },
-  { slug: 'snake-grid', art: 'snake', label: 'Canvas Game' },
-  { slug: 'neon-border', art: 'neon', label: 'Glow Border' },
+  { slug: 'ai-fluid-blob', art: 'blob', photo: 'spectrum', label: 'WebGL Orb' },
+  { slug: '3d-cards-carousel', art: 'glass', photo: 'lake', label: '3D Gallery' },
+  { slug: 'core-aurora-amber', art: 'aurora', photo: 'nordic-aurora', label: 'GLSL Shader' },
+  { slug: '3d-holographic-deck', art: 'deck', photo: 'prism-studio', label: 'Holo Deck' },
+  { slug: 'ai-code-block', art: 'code', photo: 'code', label: 'AI Code' },
+  { slug: 'snake-grid', art: 'snake', photo: 'arcade', label: 'Canvas Game' },
+  { slug: 'neon-border', art: 'neon', photo: 'neon', label: 'Glow Border' },
 ].filter((x) => ALL.some((c) => c.slug === x.slug))
 let c3dIdx = 0
 const c3dTrack = document.getElementById('c3d-track')
@@ -87,7 +87,7 @@ function renderCarousel() {
     c3dTrack.innerHTML = CAROUSEL_ITEMS.map((ci, i) => {
       const item = ALL.find((c) => c.slug === ci.slug)
       return `<article class="c3d-card" data-i="${i}">
-        <div class="c3d-art c3d-art--${ci.art}">${escHtml(ci.label)}</div>
+        <div class="c3d-art c3d-art--${ci.art}"><img src="${ASSET_BASE}components/photos/${ci.photo}.jpg" alt="" decoding="async"><span>${escHtml(ci.label)}</span></div>
         <div><b>${escHtml(item.title)}</b><small>${escHtml(item.category)} · ${escHtml(item.source)}</small></div>
       </article>`
     }).join('')
@@ -306,7 +306,7 @@ function selectFeat(slug) {
   const item = ALL.find((c) => c.slug === slug)
   if (!item || !SAFE_PATH_RE.test(item.offlinePath)) return
   activeFeatSlug = slug
-  if (featIframe) featIframe.src = ASSET_BASE + item.offlinePath + '?embed=1'
+  if (featIframe) featIframe.src = ASSET_BASE + item.offlinePath + '?embed=1&photos=1'
   if (featTitle) featTitle.textContent = item.title
   if (featDesc) featDesc.textContent = item.description
   if (featNav) featNav.querySelectorAll('.feat-item').forEach((b) => b.classList.toggle('is-act', b.dataset.slug === slug))
@@ -331,7 +331,7 @@ if (accList) {
         <span>${i === 0 ? '−' : '+'}</span>
       </button>
       <div class="acc-body">
-        <iframe class="acc-frame" data-src="${escHtml(ASSET_BASE + c.offlinePath + '?embed=1')}" ${i === 0 ? `src="${escHtml(ASSET_BASE + c.offlinePath + '?embed=1')}"` : ''} title="${escHtml(c.title)} block preview" sandbox="allow-scripts" loading="lazy"></iframe>
+        <iframe class="acc-frame" data-src="${escHtml(ASSET_BASE + c.offlinePath + '?embed=1&photos=1')}" ${i === 0 ? `src="${escHtml(ASSET_BASE + c.offlinePath + '?embed=1&photos=1')}"` : ''} title="${escHtml(c.title)} block preview" sandbox="allow-scripts" loading="lazy"></iframe>
       </div>
     </div>
   `).join('')
@@ -433,7 +433,7 @@ function renderGrid() {
   }
 
   gridEl.innerHTML = list.slice(0, limit).map((c, idx) => {
-    const url = ASSET_BASE + c.offlinePath + '?embed=1'
+    const url = ASSET_BASE + c.offlinePath + '?embed=1&photos=1'
     return `
       <article class="card" data-slug="${escHtml(c.slug)}">
         <div class="card__media card__media--v${idx % 3}" data-preview="${escHtml(url)}">
@@ -509,8 +509,8 @@ const mModeOn = document.getElementById('m-mode-on')
 
 function applyModalFrame() {
   if (!activeItem) return
-  const offUrl = ASSET_BASE + activeItem.offlinePath
-  const onUrl = ASSET_BASE + activeItem.onlinePath
+  const offUrl = ASSET_BASE + activeItem.offlinePath + '?photos=1'
+  const onUrl = ASSET_BASE + activeItem.onlinePath + '?photos=1'
   mOffline.href = offUrl; mOnline.href = onUrl
   mFrame.src = modalMode === 'online' ? onUrl : offUrl
   mModeOff.classList.toggle('is-act', modalMode === 'offline')

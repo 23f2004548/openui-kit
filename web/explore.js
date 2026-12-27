@@ -184,7 +184,7 @@
     const pageSlice = list.slice(startIdx, endIdx)
 
     gridEl.innerHTML = pageSlice.map((c, idx) => {
-      const url = ASSET_BASE + c.offlinePath + '?embed=1'
+      const url = ASSET_BASE + c.offlinePath + '?embed=1&photos=1'
       return `
         <article class="ecard" data-slug="${esc(c.slug)}">
           <div class="ecard__media ecard__media--v${idx % 5}" data-preview="${esc(url)}">
@@ -260,8 +260,8 @@
 
   // Full-Screen Component Page
   function applyFsFrame(item) {
-    const offUrl = ASSET_BASE + item.offlinePath
-    const onUrl = ASSET_BASE + item.onlinePath
+    const offUrl = ASSET_BASE + item.offlinePath + '?photos=1'
+    const onUrl = ASSET_BASE + item.onlinePath + '?photos=1'
     fsFrame.src = fsMode === 'online' ? onUrl : offUrl
     fsOpen.href = fsMode === 'online' ? onUrl : offUrl
     fsModeOff.classList.toggle('is-act', fsMode === 'offline')
