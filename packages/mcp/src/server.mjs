@@ -108,7 +108,10 @@ async function handleToolCall(name, args = {}) {
   if (name === 'install_component') {
     const item = items.find((c) => c.slug === args.slug)
     if (!item) return { isError: true, ...textResult(`Component not found: ${args.slug}`) }
-    const dest = path.resolve(String(args.targetDir))
+    if (!args.targetDir || !String(args.targetDir).trim()) {
+      return { isError: true, ...textResult('Missing required argument: targetDir') }
+    }
+    const dest = path.resolve(String(args.targetDir).trim())
     fs.mkdirSync(dest, { recursive: true })
     const fmt = args.format || (item.vuePath ? 'vue' : 'offline')
     let outFile = ''
