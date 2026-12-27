@@ -335,7 +335,26 @@
       window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal() })
 
       async function copyText(text, btn, label) {
-        try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = label }, 1300) } catch {}
+        try {
+          await navigator.clipboard.writeText(text)
+        } catch {
+          try {
+            const ta = document.createElement('textarea')
+            ta.value = text
+            ta.style.position = 'fixed'
+            ta.style.opacity = '0'
+            document.body.appendChild(ta)
+            ta.select()
+            document.execCommand('copy')
+            ta.remove()
+          } catch {
+            btn.textContent = 'Copy failed'
+            setTimeout(() => { btn.textContent = label }, 1300)
+            return
+          }
+        }
+        btn.textContent = 'Copied!'
+        setTimeout(() => { btn.textContent = label }, 1300)
       }
 
       document.getElementById('hero-copy').onclick = (e) => copyText(heroCmd.textContent, e.currentTarget, 'Copy')
@@ -362,22 +381,28 @@ ${run} @23f2004548/openui-kit add velour-bolster --format offline</pre></div>
   "registryUrl": "https://23f2004548.github.io/openui-kit"
 }</pre></div>`
 
-        const mcpPath = 'C:\\\\Users\\\\HP\\\\.gemini\\\\antigravity\\\\scratch\\\\openui-kit\\\\packages\\\\mcp\\\\src\\\\server.mjs'
+        const mcpCmds = {
+          npm: { command: 'npx', args: ['-y', '--package=@23f2004548/openui-kit', 'openui-mcp'] },
+          pnpm: { command: 'pnpm', args: ['dlx', '--package=@23f2004548/openui-kit', 'openui-mcp'] },
+          yarn: { command: 'yarn', args: ['dlx', '-p', '@23f2004548/openui-kit', 'openui-mcp'] },
+          bun: { command: 'bunx', args: ['-p', '@23f2004548/openui-kit', 'openui-mcp'] },
+        }
+        const mc = mcpCmds[pm]
         document.getElementById('mcp-docs').innerHTML = `
-          <div class="doc-card"><h3>Antigravity / Claude Desktop / Cursor</h3><p>Add to your MCP config JSON (<code>mcp_config.json</code>, <code>claude_desktop_config.json</code>, or <code>.cursor/mcp.json</code>):</p><pre class="code">{
+          <div class="doc-card"><h3>Antigravity / Claude Desktop / Cursor</h3><p>Clone the repo and add to your MCP config JSON (<code>mcp_config.json</code>, <code>claude_desktop_config.json</code>, or <code>.cursor/mcp.json</code>):</p><pre class="code">{
   "mcpServers": {
     "openui-kit": {
       "command": "node",
-      "args": ["${mcpPath}"]
+      "args": ["&lt;path-to-openui-kit&gt;/packages/mcp/src/server.mjs"]
     }
   }
 }</pre></div>
-          <div class="doc-card"><h3>Windsurf / Cline / VS Code Copilot</h3><p>Use the same zero-dependency stdio MCP server once published or cloned locally:</p><pre class="code">{
+          <div class="doc-card"><h3>Windsurf / Cline / VS Code Copilot</h3><p>Use the same zero-dependency stdio MCP server once published (via ${pm.toUpperCase()}):</p><pre class="code">{
   "servers": {
     "openui-kit": {
       "type": "stdio",
-      "command": "${run}",
-      "args": ["openui-kit-mcp"]
+      "command": "${mc.command}",
+      "args": ${JSON.stringify(mc.args)}
     }
   }
 }</pre></div>

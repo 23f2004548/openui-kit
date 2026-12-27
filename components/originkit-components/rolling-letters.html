@@ -150,5 +150,5 @@ function createEngineComponent(container, spec, initial={}){
     h.style.textShadow=spec.variant==='neon'?'0 0 24px '+opts.color:'';
   }
   play();
-  return {update(n){Object.assign(opts,n);h.style.color=spec.variant==='stroke'?'transparent':opts.color;},replay(){play();},destroy(){clearInterval(timer);}};
+  return {update(n){Object.assign(opts,n);h.style.color=spec.variant==='stroke'?'transparent':opts.color;h.style.webkitTextStroke=spec.variant==='stroke'?'2px '+opts.color:'';h.style.textShadow=spec.variant==='neon'?'0 0 24px '+opts.color:'';},replay(){play();},destroy(){clearInterval(timer);}};
 };createApp({setup(){const r=ref(null);let i=null;onMounted(()=>{i=createEngineComponent(r.value,SPEC,{});});onBeforeUnmount(()=>{i&&i.destroy();});return{r};},template:'<main class="page"><header class="header"><div class="badges"><span class="badge">Vue 3 CDN</span><span class="badge">Text</span><span class="badge badge--accent">Rolling Letters</span></div><h1>Rolling Letters</h1><p class="subtitle">Vertical slot-machine rolling letter hover.</p></header><div class="stage" style="min-height:500px"><div ref="r" style="width:100%;height:100%"></div></div></main>'}).mount("#app");</script></body></html>

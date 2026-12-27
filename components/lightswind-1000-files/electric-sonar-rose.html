@@ -148,7 +148,8 @@ function createEngineComponent(container, spec, initial={}){
     }
     ctx.globalAlpha=1; rafId=requestAnimationFrame(tick);
   }
-  container.addEventListener('pointermove',(e)=>{const r=container.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;});
+  const onMove=(e)=>{const r=container.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;};
+  container.addEventListener('pointermove',onMove);
   const ro=new ResizeObserver(resize);ro.observe(container);resize();rafId=requestAnimationFrame(tick);
-  return {update(n){const pc=opts.count;Object.assign(opts,n);if(opts.count!==pc)seed();},replay(){seed();t=0;},destroy(){cancelAnimationFrame(rafId);ro.disconnect();}};
+  return {update(n){const pc=opts.count;Object.assign(opts,n);if(opts.count!==pc)seed();},replay(){seed();t=0;},destroy(){cancelAnimationFrame(rafId);ro.disconnect();container.removeEventListener('pointermove',onMove);}};
 };createApp({setup(){const r=ref(null);let i=null;onMounted(()=>{i=createEngineComponent(r.value,SPEC,{});});onBeforeUnmount(()=>{i&&i.destroy();});return{r};},template:'<main class="page"><header class="header"><div class="badges"><span class="badge">Vue 3 CDN</span><span class="badge">Particles & Cursors</span><span class="badge badge--accent">Electric Sonar</span></div><h1>Electric Sonar</h1><p class="subtitle">Electric sonar preset styled in rose tones for dark modern interfaces.</p></header><div class="stage" style="min-height:500px"><div ref="r" style="width:100%;height:100%"></div></div></main>'}).mount("#app");</script></body></html>

@@ -158,8 +158,10 @@ function createEngineComponent(container, spec, initial={}){
   function render(){
     const a=opts.accent;
     if(spec.variant==='code'){
-      card.innerHTML='<div class="lg-row"><b style="font-size:14px">'+spec.title+'</b><button type="button" id="ai-cp" class="lg-chip">Copy</button></div><pre class="ai-code"><code>const agent = createAgent({\n  model: "gemini-pro",\n  temperature: 0.2,\n  tools: ["search", "code", "chart"],\n});\nconst out = await agent.run(prompt);</code></pre>';
-      card.querySelector('#ai-cp').onclick=(e)=>{e.currentTarget.textContent='Copied';setTimeout(()=>{e.currentTarget.textContent='Copy';},1200);};
+      card.style.borderColor=a+'55';
+      card.innerHTML='<div class="lg-row"><b style="font-size:14px">'+spec.title+'</b><button type="button" data-ai="cp" class="lg-chip" style="border-color:'+a+'88;color:'+a+'">Copy</button></div><pre class="ai-code"><code>const agent = createAgent({\n  model: "gemini-pro",\n  temperature: 0.2,\n  tools: ["search", "code", "chart"],\n});\nconst out = await agent.run(prompt);</code></pre>';
+      const cpBtn=card.querySelector('[data-ai="cp"]'); const codeEl=card.querySelector('code');
+      cpBtn.onclick=async()=>{const txt=codeEl.textContent;try{await navigator.clipboard.writeText(txt);}catch{try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}catch{cpBtn.textContent='Failed';setTimeout(()=>{cpBtn.textContent='Copy';},1200);return;}}cpBtn.textContent='Copied';setTimeout(()=>{cpBtn.textContent='Copy';},1200);};
     } else if(spec.variant==='prompt'){
       card.innerHTML='<b style="font-size:14px">'+spec.title+'</b><div style="display:flex;gap:8px"><input id="ai-in" placeholder="Ask AI anything…" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#09090d;color:#fff;outline:none"/><button type="button" id="ai-go" style="padding:10px 14px;border-radius:10px;border:0;background:'+a+';color:#09090b;font-weight:700;cursor:pointer">Run</button></div><div id="ai-out" style="font-size:12.5px;color:#a1a1aa">Suggestions: '+steps.join(' · ')+'</div>';
       card.querySelector('#ai-go').onclick=()=>{const v=card.querySelector('#ai-in').value.trim()||'Generate summary';card.querySelector('#ai-out').textContent='✓ Queued: "'+v+'"';};

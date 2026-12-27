@@ -147,7 +147,7 @@ function createEngineComponent(container, spec, initial={}){
     h.style.textShadow=spec.variant==='neon'?'0 0 24px '+opts.color:'';
   }
   play();
-  return {update(n){Object.assign(opts,n);h.style.color=spec.variant==='stroke'?'transparent':opts.color;},replay(){play();},destroy(){clearInterval(timer);}};
+  return {update(n){Object.assign(opts,n);h.style.color=spec.variant==='stroke'?'transparent':opts.color;h.style.webkitTextStroke=spec.variant==='stroke'?'2px '+opts.color:'';h.style.textShadow=spec.variant==='neon'?'0 0 24px '+opts.color:'';},replay(){play();},destroy(){clearInterval(timer);}};
 }
 window.createEchoStackText = (el, o) => createEngineComponent(el, SPEC, o);
 const state = {"color":"#d97706","speed":1};

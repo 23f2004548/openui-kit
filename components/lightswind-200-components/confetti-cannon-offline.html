@@ -162,9 +162,10 @@ function createEngineComponent(container, spec, initial={}){
     }
     ctx.globalAlpha=1; rafId=requestAnimationFrame(tick);
   }
-  container.addEventListener('pointermove',(e)=>{const r=container.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;});
+  const onMove=(e)=>{const r=container.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;};
+  container.addEventListener('pointermove',onMove);
   const ro=new ResizeObserver(resize);ro.observe(container);resize();rafId=requestAnimationFrame(tick);
-  return {update(n){const pc=opts.count;Object.assign(opts,n);if(opts.count!==pc)seed();},replay(){seed();t=0;},destroy(){cancelAnimationFrame(rafId);ro.disconnect();}};
+  return {update(n){const pc=opts.count;Object.assign(opts,n);if(opts.count!==pc)seed();},replay(){seed();t=0;},destroy(){cancelAnimationFrame(rafId);ro.disconnect();container.removeEventListener('pointermove',onMove);}};
 }
 window.createConfettiCannon = (el, o) => createEngineComponent(el, SPEC, o);
 const state = {"count":60,"speed":1,"color":"#52525b"};

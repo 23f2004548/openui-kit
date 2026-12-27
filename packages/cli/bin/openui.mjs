@@ -23,17 +23,47 @@ const REMOTE_BASE = (process.env.OPENUI_REGISTRY_URL || cfg.registryUrl || 'http
 
 function getFlag(name, fallback = undefined) {
   const idx = args.indexOf(`--${name}`)
-  if (idx !== -1 && args[idx + 1] && !args[idx + 1].startsWith('--')) return args[idx + 1]
+  if (idx !== -1 && idx + 1 < args.length && !args[idx + 1].startsWith('--')) return args[idx + 1]
   const eq = args.find((a) => a.startsWith(`--${name}=`))
   if (eq) return eq.slice(name.length + 3)
   return fallback
 }
 
+function getPositionalArgs(start = 1) {
+  const out = []
+  const valueFlags = new Set(['--framework', '--dir', '--registry', '--limit', '--format'])
+  for (let i = start; i < args.length; i++) {
+    const a = args[i]
+    if (valueFlags.has(a)) { i++; continue }
+    if (a.startsWith('--')) continue
+    out.push(a)
+  }
+  return out
+}
+
+function safeResolveInside(base, relPath) {
+  const normalized = path.resolve(base, String(relPath || ''))
+  const prefix = base.endsWith(path.sep) ? base : base + path.sep
+  if (normalized !== base && !normalized.startsWith(prefix)) {
+    throw new Error(`Unsafe component path rejected: ${relPath}`)
+  }
+  return normalized
+}
+
 async function loadRegistry() {
   if (REMOTE_BASE) {
-    const res = await fetch(`${REMOTE_BASE}/registry/index.json`)
-    if (res.ok) return await res.json()
-    console.warn(`[openui] Remote registry unavailable (${res.status}), falling back to local registry.`)
+    try {
+      const res = await fetch(`${REMOTE_BASE}/registry/index.json`)
+      if (res.ok) {
+        const data = await res.json()
+        if (data && Array.isArray(data.components)) return data
+        console.warn('[openui] Remote registry returned invalid JSON shape, falling back to local registry.')
+      } else {
+        console.warn(`[openui] Remote registry unavailable (${res.status}), falling back to local registry.`)
+      }
+    } catch (err) {
+      console.warn(`[openui] Remote registry unreachable (${err.message}), falling back to local registry.`)
+    }
   }
   if (fs.existsSync(LOCAL_REGISTRY_PATH)) {
     return JSON.parse(fs.readFileSync(LOCAL_REGISTRY_PATH, 'utf8'))
@@ -43,12 +73,14 @@ async function loadRegistry() {
 }
 
 async function readComponentAsset(relPath) {
-  // 1) Try local repo copy first (instant, works offline)
-  const absLocal = path.resolve(ROOT, relPath)
+  // 1) Try local repo copy first (instant, works offline) with traversal guard
+  const absLocal = safeResolveInside(ROOT, relPath)
   if (fs.existsSync(absLocal)) return fs.readFileSync(absLocal, 'utf8')
   // 2) Fetch from configured remote host (GitHub Pages / Vercel / Cloudflare Pages / GitHub Raw)
   if (REMOTE_BASE) {
-    const url = `${REMOTE_BASE}/${relPath.replace(/^\/+/, '')}`
+    const cleanRel = String(relPath).replace(/^\/+/, '')
+    if (cleanRel.includes('..')) throw new Error(`Unsafe remote asset path rejected: ${relPath}`)
+    const url = `${REMOTE_BASE}/${cleanRel}`
     const res = await fetch(url)
     if (!res.ok) throw new Error(`Failed to fetch ${url} (HTTP ${res.status})`)
     return await res.text()
@@ -73,7 +105,13 @@ onMounted(() => {
   const el = elRef.value
   if (!el) return
   try {
-    ${js.replace(/document\.getElementById\(["'](?:mount|blob-mount)["']\)/g, 'el').replace(/<\/script>/gi, '<\\/script>')}
+    ${js
+      .replace(/document\.getElementById\(["'](?:mount|blob-mount)["']\)/g, 'el')
+      .replace(/const inst = (window\.create\w+\()/g, 'const inst = $1')
+      .replace(/<\/script>/gi, '<\\/script>')}
+    if (typeof inst !== 'undefined' && inst && typeof inst.destroy === 'function') {
+      cleanup = () => inst.destroy()
+    }
   } catch (err) {
     console.warn('[${toPascal(item.slug)}] init error:', err)
   }
@@ -119,6 +157,10 @@ async function main() {
 
   if (cmd === 'init') {
     const fw = getFlag('framework', 'vue')
+    if (fw !== 'vue' && fw !== 'html') {
+      console.error(`Invalid --framework "${fw}". Expected "vue" or "html".`)
+      process.exit(1)
+    }
     const dir = getFlag('dir', fw === 'vue' ? 'src/components/openui' : 'components/openui')
     const regUrl = getFlag('registry', cfg.registryUrl || 'https://23f2004548.github.io/openui-kit')
     const outCfg = { name: 'openui-kit', version: registry.version, framework: fw, componentsDir: dir, defaultFormat: fw === 'vue' ? 'vue' : 'offline', registryUrl: regUrl }
@@ -138,8 +180,10 @@ async function main() {
     return
   }
 
+  const pos = getPositionalArgs(1)
+
   if (cmd === 'list') {
-    const cat = args[1] && !args[1].startsWith('--') ? args[1].toLowerCase() : ''
+    const cat = (pos[0] || '').toLowerCase()
     const limit = Math.max(1, parseInt(getFlag('limit', '30'), 10) || 30)
     const filtered = cat ? items.filter((c) => c.category.toLowerCase().includes(cat) || c.source.toLowerCase().includes(cat)) : items
     console.log(`\nShowing ${Math.min(limit, filtered.length)} of ${filtered.length} components:\n`)
@@ -149,9 +193,9 @@ async function main() {
   }
 
   if (cmd === 'search') {
-    const q = (args[1] || '').toLowerCase()
+    const q = (pos[0] || '').toLowerCase()
     const limit = Math.max(1, parseInt(getFlag('limit', '20'), 10) || 20)
-    if (!q) { console.error('Usage: openui search <query>'); process.exit(1) }
+    if (!q) { console.error('Usage: openui search <query> [--limit 20]'); process.exit(1) }
     const hits = items.filter((c) => c.slug.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q) || c.description.toLowerCase().includes(q))
     console.log(`\nFound ${hits.length} match(es) for "${q}":\n`)
     for (const c of hits.slice(0, limit)) console.log(`  ${c.slug.padEnd(36)} ${c.title} (${c.category})`)
@@ -160,7 +204,7 @@ async function main() {
   }
 
   if (cmd === 'info') {
-    const slug = args[1]
+    const slug = pos[0]
     const item = items.find((c) => c.slug === slug)
     if (!item) { console.error(`Component not found: ${slug}`); process.exit(1) }
     const pkg = '@23f2004548/openui-kit'
@@ -178,12 +222,16 @@ async function main() {
   }
 
   if (cmd === 'add') {
-    const slug = args[1]
+    const slug = pos[0]
     if (!slug) { console.error('Usage: openui add <slug> [--format offline|online|vue] [--dir <path>]'); process.exit(1) }
     const item = items.find((c) => c.slug === slug)
     if (!item) { console.error(`Component not found: ${slug}\nTry: openui search ${slug}`); process.exit(1) }
 
     const format = getFlag('format', cfg.defaultFormat || (item.vuePath ? 'vue' : 'offline'))
+    if (!['offline', 'online', 'vue'].includes(format)) {
+      console.error(`Invalid --format "${format}". Expected "offline", "online", or "vue".`)
+      process.exit(1)
+    }
     const targetDir = path.resolve(process.cwd(), getFlag('dir', cfg.componentsDir || 'src/components/openui'))
     fs.mkdirSync(targetDir, { recursive: true })
 

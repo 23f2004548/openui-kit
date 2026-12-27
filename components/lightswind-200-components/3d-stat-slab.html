@@ -150,11 +150,14 @@ function createEngineComponent(container, spec, initial={}){
     box.style.transform='rotateX('+rx.toFixed(1)+'deg) rotateY('+ry.toFixed(1)+'deg)';
     rafId=requestAnimationFrame(tick);
   }
-  container.addEventListener('pointermove',(e)=>{const r=container.getBoundingClientRect();px=((e.clientX-r.left)/r.width)*2-1;py=((e.clientY-r.top)/r.height)*2-1;hover=true;});
-  container.addEventListener('pointerleave',()=>{hover=false;px=0;py=0;});
-  box.addEventListener('click',()=>{flipped=!flipped;});
+  const onMove=(e)=>{const r=container.getBoundingClientRect();px=((e.clientX-r.left)/r.width)*2-1;py=((e.clientY-r.top)/r.height)*2-1;hover=true;};
+  const onLeave=()=>{hover=false;px=0;py=0;};
+  const onFlip=()=>{flipped=!flipped;};
+  container.addEventListener('pointermove',onMove);
+  container.addEventListener('pointerleave',onLeave);
+  box.addEventListener('click',onFlip);
   rafId=requestAnimationFrame(tick);
-  return {update(n){Object.assign(opts,n);},replay(){flipped=false;spin=0;},destroy(){cancelAnimationFrame(rafId);}};
+  return {update(n){Object.assign(opts,n);},replay(){flipped=false;spin=0;},destroy(){cancelAnimationFrame(rafId);container.removeEventListener('pointermove',onMove);container.removeEventListener('pointerleave',onLeave);box.removeEventListener('click',onFlip);}};
 }
 const DemoComp = {
   name: "Lw3dStatSlab",

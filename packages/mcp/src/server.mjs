@@ -13,13 +13,28 @@ const ROOT = path.resolve(__dirname, '..', '..', '..')
 const LOCAL_REGISTRY_PATH = path.join(ROOT, 'registry', 'index.json')
 const REMOTE_BASE = (process.env.OPENUI_REGISTRY_URL || 'https://23f2004548.github.io/openui-kit').replace(/\/+$/, '')
 
+function safeResolveInside(base, relPath) {
+  const normalized = path.resolve(base, String(relPath || ''))
+  const prefix = base.endsWith(path.sep) ? base : base + path.sep
+  if (normalized !== base && !normalized.startsWith(prefix)) {
+    throw new Error(`Unsafe asset path rejected: ${relPath}`)
+  }
+  return normalized
+}
+
 let cachedRegistry = null
 async function getRegistry() {
   if (cachedRegistry) return cachedRegistry
   if (REMOTE_BASE) {
     try {
       const res = await fetch(`${REMOTE_BASE}/registry/index.json`)
-      if (res.ok) { cachedRegistry = await res.json(); return cachedRegistry }
+      if (res.ok) {
+        const data = await res.json()
+        if (data && Array.isArray(data.components)) {
+          cachedRegistry = data
+          return cachedRegistry
+        }
+      }
     } catch {}
   }
   cachedRegistry = JSON.parse(fs.readFileSync(LOCAL_REGISTRY_PATH, 'utf8'))
@@ -27,10 +42,12 @@ async function getRegistry() {
 }
 
 async function readAsset(relPath) {
-  const local = path.resolve(ROOT, relPath)
+  const local = safeResolveInside(ROOT, relPath)
   if (fs.existsSync(local)) return fs.readFileSync(local, 'utf8')
   if (REMOTE_BASE) {
-    const res = await fetch(`${REMOTE_BASE}/${relPath.replace(/^\/+/, '')}`)
+    const cleanRel = String(relPath).replace(/^\/+/, '')
+    if (cleanRel.includes('..')) throw new Error(`Unsafe remote asset path rejected: ${relPath}`)
+    const res = await fetch(`${REMOTE_BASE}/${cleanRel}`)
     if (res.ok) return await res.text()
     throw new Error(`Remote fetch failed (${res.status}): ${relPath}`)
   }
