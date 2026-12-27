@@ -31,10 +31,11 @@
   let quickFilter = 'all' // 'all' | 'handcrafted' | 'shaders' | 'originkit'
   let activeCat = 'all'
   let query = ''
-  let limit = 24
+  let limit = 12
   let currentList = []
   let activeSlug = ''
   let fsMode = 'offline'
+  let cardObserver = null
 
   try {
     const savedPm = localStorage.getItem('openui-pm')
@@ -95,7 +96,7 @@
     catPillsEl.querySelectorAll('.sb-pill').forEach((b) => {
       b.onclick = () => {
         activeCat = activeCat === b.dataset.cat ? 'all' : b.dataset.cat
-        limit = 24
+        limit = 12
         renderAll()
       }
     })
@@ -123,7 +124,7 @@
       (hasFilter ? ' <button type="button" id="clear-exp" class="clear-btn">Clear</button>' : '')
     const cb = document.getElementById('clear-exp')
     if (cb) cb.onclick = () => {
-      quickFilter = 'all'; activeCat = 'all'; query = ''; qEl.value = ''; limit = 24
+      quickFilter = 'all'; activeCat = 'all'; query = ''; qEl.value = ''; limit = 12
       document.querySelectorAll('#explore-pills .sb-pill').forEach((x) => x.classList.toggle('is-act', x.dataset.filter === 'all'))
       renderAll()
     }
@@ -140,10 +141,10 @@
         <article class="ecard" data-slug="${esc(c.slug)}">
           <div class="ecard__media ecard__media--v${idx % 5}" data-preview="${esc(url)}">
             <span class="ecard__badge">${esc(c.category)}</span>
-            <span class="ecard__hint">Hover to preview · Click for full screen</span>
-            <span class="ecard__open">Full Screen ↗</span>
+            <span class="ecard__hint">Loading live preview…</span>
+            <button type="button" class="ecard__open" data-fs-slug="${esc(c.slug)}" aria-label="Open ${esc(c.title)} full screen">Full Screen ↗</button>
           </div>
-          <div class="ecard__foot">
+          <div class="ecard__foot" data-fs-slug="${esc(c.slug)}">
             <span class="ecard__title">${esc(c.title)}</span>
             <span class="ecard__meta">${esc(c.source)}</span>
           </div>
@@ -151,33 +152,53 @@
       `
     }).join('')
 
-    // Mount live sandboxed iframe only on hover (keeps scrolling silky fast across 2,212 items!)
-    gridEl.querySelectorAll('.ecard').forEach((card) => {
-      const media = card.querySelector('.ecard__media')
-      let hoverTimer = null
-      card.addEventListener('pointerenter', () => {
-        const src = media.dataset.preview
-        if (!src || media.querySelector('iframe')) return
-        hoverTimer = setTimeout(() => {
-          const fr = document.createElement('iframe')
-          fr.className = 'ecard__iframe'
-          fr.setAttribute('sandbox', 'allow-scripts')
-          fr.title = card.querySelector('.ecard__title').textContent + ' preview'
-          fr.src = src
-          media.appendChild(fr)
-        }, 120)
+    // Disconnect previous observer before wiring new visible cards
+    if (cardObserver) { cardObserver.disconnect(); cardObserver = null }
+
+    // Auto-mount REAL interactive sandboxed iframes for every visible card (unloads far off-screen to avoid WebGL context limits)
+    function mountCardFrame(media, title) {
+      const src = media.dataset.preview
+      if (!src || media.querySelector('iframe')) return
+      const fr = document.createElement('iframe')
+      fr.className = 'ecard__iframe'
+      fr.setAttribute('sandbox', 'allow-scripts')
+      fr.title = title + ' live interactive preview'
+      fr.src = src
+      media.appendChild(fr)
+    }
+    function unmountCardFrame(media) {
+      const fr = media.querySelector('iframe')
+      if (fr) { fr.src = 'about:blank'; fr.remove() }
+    }
+
+    if ('IntersectionObserver' in window) {
+      cardObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          const media = entry.target
+          const title = media.closest('.ecard')?.querySelector('.ecard__title')?.textContent || 'Component'
+          if (entry.isIntersecting) mountCardFrame(media, title)
+          else unmountCardFrame(media)
+        }
+      }, { rootMargin: '240px 0px' })
+      gridEl.querySelectorAll('.ecard__media').forEach((media) => cardObserver.observe(media))
+    } else {
+      gridEl.querySelectorAll('.ecard__media').forEach((media) => {
+        const title = media.closest('.ecard')?.querySelector('.ecard__title')?.textContent || 'Component'
+        mountCardFrame(media, title)
       })
-      card.addEventListener('pointerleave', () => {
-        clearTimeout(hoverTimer)
-        const fr = media.querySelector('iframe')
-        if (fr) { fr.src = 'about:blank'; fr.remove() }
+    }
+
+    // Only the footer & Full Screen button open full screen so visitors can interact freely inside every card!
+    gridEl.querySelectorAll('[data-fs-slug]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation()
+        openFullScreen(el.dataset.fsSlug)
       })
-      card.addEventListener('click', () => openFullScreen(card.dataset.slug))
     })
 
     if (list.length > limit) {
       moreBtn.classList.remove('hidden')
-      moreBtn.textContent = `Load ${Math.min(24, list.length - limit)} more (${(list.length - limit).toLocaleString()} remaining)`
+      moreBtn.textContent = `Load ${Math.min(12, list.length - limit)} more (${(list.length - limit).toLocaleString()} remaining)`
     } else {
       moreBtn.classList.add('hidden')
     }
@@ -254,20 +275,20 @@
   // Events
   document.querySelectorAll('.seg-btn').forEach((b) => {
     b.onclick = () => {
-      mode = b.dataset.mode; activeCat = 'all'; limit = 24
+      mode = b.dataset.mode; activeCat = 'all'; limit = 12
       document.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('is-act', x.dataset.mode === mode))
       renderAll()
     }
   })
   document.querySelectorAll('#explore-pills .sb-pill').forEach((b) => {
     b.onclick = () => {
-      quickFilter = b.dataset.filter; activeCat = 'all'; limit = 24
+      quickFilter = b.dataset.filter; activeCat = 'all'; limit = 12
       document.querySelectorAll('#explore-pills .sb-pill').forEach((x) => x.classList.toggle('is-act', x.dataset.filter === quickFilter))
       renderAll()
     }
   })
-  qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); limit = 24; renderAll() })
-  moreBtn.onclick = () => { limit += 24; renderGrid(currentList) }
+  qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); limit = 12; renderAll() })
+  moreBtn.onclick = () => { limit += 12; renderGrid(currentList) }
   menuBtn.onclick = () => setSidebarOpen(!sidebar.classList.contains('is-open'))
   sbBackdrop.onclick = () => setSidebarOpen(false)
   themeBtn.onclick = () => {
