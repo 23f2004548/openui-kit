@@ -199,8 +199,7 @@ async function handleToolCall(name, args = {}) {
 }
 
 const send = (msg) => process.stdout.write(JSON.stringify(msg) + '\n')
-const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity })
-rl.on('line', async (line) => {
+async function handleLine(line) {
   const trimmed = line.trim()
   if (!trimmed) return
   let req; try { req = JSON.parse(trimmed) } catch { return }
@@ -213,4 +212,12 @@ rl.on('line', async (line) => {
     try { send({ jsonrpc: '2.0', id, result: await handleToolCall(params?.name, params?.arguments) }) }
     catch (err) { send({ jsonrpc: '2.0', id, result: { isError: true, ...textResult(err.message) } }) }
   } else if (id !== undefined) send({ jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${method}` } })
+}
+
+let queue = Promise.resolve()
+const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity })
+rl.on('line', (line) => {
+  queue = queue.then(() => handleLine(line)).catch((err) => {
+    process.stderr.write(`[openui-mcp] line error: ${err?.message || err}\n`)
+  })
 })

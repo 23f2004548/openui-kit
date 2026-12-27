@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a bug in the web portal, docs, CLI, MCP server, or a component
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Web Portal
+        - Documentation
+        - CLI (@23f2004548/openui-kit)
+        - MCP Server (openui-mcp)
+        - Component HTML / Vue SFC
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component slug (if applicable)
+      placeholder: e.g. ai-fluid-blob
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: 1. Go to...\n2. Click...\n3. See error...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment (Browser / OS / Node version)
+      placeholder: e.g. Chrome 131, Windows 11, Node 22

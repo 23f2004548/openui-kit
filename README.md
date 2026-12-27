@@ -1,5 +1,9 @@
 # OpenUI Kit
 
+[![CI](https://github.com/23f2004548/openui-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/23f2004548/openui-kit/actions/workflows/ci.yml)
+[![Deploy Pages](https://github.com/23f2004548/openui-kit/actions/workflows/pages.yml/badge.svg)](https://github.com/23f2004548/openui-kit/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 Free, MIT-licensed open-source UI component platform containing **2,212+ unique clean-room components** with:
 
 - **Self-contained Web Portal (`web/index.html`)** — Lightswind/OriginKit-style searchable catalog with live interactive iframe previews, package manager switcher, and MCP config generator.
@@ -38,6 +42,13 @@ pnpm dlx @23f2004548/openui-kit add ai-fluid-blob
 yarn dlx @23f2004548/openui-kit add ai-fluid-blob
 bunx @23f2004548/openui-kit add ai-fluid-blob
 ```
+
+## Community & Security
+
+- [Contributing Guide](./CONTRIBUTING.md)
+- [Code of Conduct](./CODE_OF_CONDUCT.md)
+- [Security Policy](./SECURITY.md)
+- [Changelog](./CHANGELOG.md)
 
 ## License
 MIT © 2026 OpenUI Kit Contributors

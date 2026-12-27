@@ -1,0 +1,14 @@
+name: Feature / Component Request
+description: Suggest a new component, engine feature, CLI flag, or MCP tool
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add?
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Why would this help users?

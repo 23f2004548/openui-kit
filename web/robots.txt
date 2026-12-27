@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://23f2004548.github.io/openui-kit/sitemap.xml
