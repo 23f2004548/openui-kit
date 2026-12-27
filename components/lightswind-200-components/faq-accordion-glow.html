@@ -142,7 +142,7 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .studio[data-mode=radial] .choices{width:130px;align-self:center;rotate:45deg;margin:22px}.studio[data-mode=radial] button{border-radius:50%;rotate:-45deg;aspect-ratio:1;font-size:22px}
 .studio[data-mode=stats] button{font-size:17px;padding:18px 4px}
 .studio[data-mode=tiles] button:first-child{grid-column:1/-1}
-@media(prefers-reduced-motion:reduce){.eng-fill *{animation:none!important;transition:none!important}}</style>
+@media(prefers-reduced-motion:reduce){.eng-fill *{animation:none!important;transition:none!important}}.studio[data-mode=faq] button[aria-expanded=true]:after{content:"−"}</style>
   </head>
   <body>
     <div id="app"></div>
@@ -222,6 +222,8 @@ box.querySelector('p').textContent=detail
 let result=box.querySelector('output')
 buttons.forEach((item,j)=>{
 let b=document.createElement('button');b.type='button';b.textContent=item;b.setAttribute('aria-pressed',j===value)
+b.setAttribute('aria-expanded',j===value)
+if(j===value){const answer=box.querySelector('p');answer.style.cssText='margin:2px 10px 12px;animation:enter .3s ease';queueMicrotask(()=>b.after(answer))}
 b.onclick=()=>{
 if(mode==='timer'&&j===0){clearInterval(timer);let n=60;timer=setInterval(()=>{box.querySelector('p').textContent='00:'+String(--n).padStart(2,'0');if(!n)clearInterval(timer)},1000);return}
 if(mode==='music'&&j===1){b.textContent=box.classList.toggle('playing')?'Pause':'Play';return}
@@ -229,8 +231,8 @@ if(['input','otp','range','drop'].includes(mode)){
 let inputs=[...box.querySelectorAll('input')]
 result.textContent=inputs.some(el=>!el.value.trim()||!el.checkValidity()||mode==='otp'&&!/^\d$/.test(el.value))?'Complete the highlighted form':test(/vault|api/)?'demo_'+Math.random().toString(36).slice(2):'✓ Preview complete'
 return}
-value=j;if(mode==='level')opts.level=[20,55,92][j];render()
-box.querySelector('output').textContent='✓ '+item
+value=j===value?-1:j;if(mode==='level')opts.level=[20,55,92][j];render()
+if(value<0)box.querySelector('p').hidden=true
 box.querySelectorAll('button')[j]?.focus({preventScroll:true})
 }
 box.querySelector('.choices').append(b)

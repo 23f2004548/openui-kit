@@ -161,10 +161,12 @@ el.classList.toggle('current',!d)
 play(slides[k].firstChild,[{transform:'scale(.75)',opacity:.4},{transform:'none',opacity:1}],690)}
 
 
+  sheet.textContent+="\n.atelier footer button{width:36px;height:36px}\n.atelier footer button:focus-visible{outline:2px solid white;outline-offset:2px}\n@media(max-width:570px),(pointer:coarse){.atelier footer button{width:44px;height:44px}.atelier footer{gap:14px}.atelier .set{min-height:51%}}\n@media(max-height:360px){.atelier .set{scale:.82;translate:0 -10px}}\n"
+  out.setAttribute('aria-live','polite')
   const buttons=many('footer button')
   buttons[0].onclick=()=>select(step-1);buttons[1].onclick=()=>select(step+1)
-  scene.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(step+(e.key==='ArrowLeft'?-1:1))}else if(e.target===scene&&['Enter',' '].includes(e.key)){e.preventDefault();select(step+1)}}
-  set.onpointerdown=e=>{start=vertical?e.clientY:e.clientX;drag=false;set.setPointerCapture(e.pointerId)}
+  scene.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'||(vertical&&['ArrowUp','ArrowDown'].includes(e.key))){e.preventDefault();select(step+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))}else if(e.target===scene&&['Enter',' '].includes(e.key)){e.preventDefault();select(step+1)}}
+  set.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;scene.focus({preventScroll:true});start=vertical?e.clientY:e.clientX;drag=false;set.setPointerCapture(e.pointerId)}
   set.onpointermove=e=>{let r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
     if(!quiet){scene.style.setProperty('--x',x*opts.tilt+'deg');scene.style.setProperty('--y',-y*opts.tilt+'deg')}
     move(x,y,e)

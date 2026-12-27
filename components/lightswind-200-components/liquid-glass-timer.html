@@ -161,7 +161,7 @@ let value=+opts.active||0,selected='',timer
 const test=re=>re.test(name)
 const list=(a)=>a.split('|')
 function render(){
-clearInterval(timer)
+clearInterval(timer);timer=null
 const accent=opts.tint&&kind==='glass'?opts.tint:opts.accent
 box.style.setProperty('--tone',accent)
 box.style.backdropFilter='blur('+opts.blur+'px)'
@@ -225,7 +225,14 @@ let result=box.querySelector('output')
 buttons.forEach((item,j)=>{
 let b=document.createElement('button');b.type='button';b.textContent=item;b.setAttribute('aria-pressed',j===value)
 b.onclick=()=>{
-if(mode==='timer'&&j===0&&!test(/clock/)){clearInterval(timer);let n=60;timer=setInterval(()=>{box.querySelector('p').textContent='00:'+String(--n).padStart(2,'0');if(!n)clearInterval(timer)},1000);return}
+if(mode==='timer'&&j===0){
+  if(timer){clearInterval(timer);timer=null;b.textContent='Resume';return}
+  const read=box.querySelector('p')
+  let n=read.textContent==='01:00'||read.textContent==='00:00'?60:+read.textContent.slice(-2)
+  b.textContent='Pause'
+  timer=setInterval(()=>{read.textContent='00:'+String(--n).padStart(2,'0');if(!n){clearInterval(timer);timer=null;b.textContent='Start'}},1000)
+  return
+}
 if(mode==='music'&&j===1){b.textContent=box.classList.toggle('playing')?'Pause':'Play';return}
 if(['input','otp','range','drop'].includes(mode)){
 let inputs=[...box.querySelectorAll('input')]

@@ -133,7 +133,14 @@ function createPerspectiveCard3D(container, initial = {}) {
     if (opts.glare) { gl.style.opacity = '1'; gl.style.background = 'radial-gradient(circle at ' + (50 + px*40) + '% ' + (50 + py*40) + '%, rgba(255,255,255,0.22), transparent 55%)'; }
   }
   function onLeave() { card.style.transform = 'rotateX(0deg) rotateY(0deg)'; gl.style.opacity = '0'; }
-  container.addEventListener('pointermove', onMove); container.addEventListener('pointerleave', onLeave);
+  let idleReset
+  function tap(event){
+    if(event.pointerType==='mouse')return
+    clearTimeout(idleReset);onMove(event);idleReset=setTimeout(onLeave,1350)
+  }
+  const leave=event=>{if(event.pointerType==='mouse')onLeave();else tap(event)}
+  container.addEventListener('pointerdown',tap)
+  container.addEventListener('pointermove', onMove); container.addEventListener('pointerleave', leave);
   return { update(n) { Object.assign(opts, n); }, replay() { onLeave(); }, destroy() {} };
 }
 window.createPerspectiveCard3D = createPerspectiveCard3D;

@@ -219,11 +219,13 @@ box.querySelectorAll('button')[j]?.focus({preventScroll:true})
 }
 box.querySelector('.choices').append(b)
 })
+const slots=[...box.querySelectorAll('input')]
+slots.forEach((el,j)=>{el.setAttribute('aria-label','Digit '+(j+1));el.onkeydown=e=>{if(e.key==='Backspace'&&!el.value)slots[j-1]?.focus()};el.onpaste=e=>{let digits=e.clipboardData.getData('text').replace(/[^0-9]/g,'').slice(0,6);if(!digits)return;e.preventDefault();slots.forEach((cell,i)=>cell.value=digits[i]||'');slots[Math.min(5,digits.length)].focus()}})
 box.oninput=e=>{
 let el=e.target
 if(el.type==='search')box.querySelectorAll('button').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(el.value.toLowerCase()))
 if(el.type==='color')box.style.setProperty('--tone',el.value)
-if(mode==='otp'&&el.value)el.nextElementSibling?.focus()
+el.value=el.value.replace(/[^0-9]/g,'');if(mode==='otp'&&el.value)el.nextElementSibling?.focus()
 if(mode==='split')box.querySelector('.panes').style.gridTemplateColumns=(10+.8*el.value)+'% 1fr'
 if(mode==='level'){opts.level=+el.value;box.querySelector('p').textContent=el.value+'%'}
 if(mode==='range')result.textContent=test(/dual/)?[...box.querySelectorAll('input')].map(x=>+x.value).sort((a,b)=>a-b).join(' – '):el.value+' × $19 = $'+el.value*19

@@ -175,7 +175,13 @@ function createEngineComponent(container, spec, initial={}){
   container.className='eng-fill';
   const canvas=document.createElement('canvas'); canvas.className='eng-canvas';
   container.innerHTML=''; container.appendChild(canvas);
-  const gl=canvas.getContext('webgl'); let direction=1;canvas.onclick=()=>direction*=-1;let prog,buf,vs,fs,u={},w=0,h=0,t=0,mx=0,my=0,lastTs=0,rafId=null;
+  const gl=canvas.getContext('webgl'); let direction=1;canvas.tabIndex=0
+  canvas.setAttribute('aria-label',spec.title+' — tap or press Space to reverse')
+  canvas.style.cursor='pointer'
+  canvas.onclick=()=>{direction*=-1;canvas.dataset.direction=direction}
+  canvas.onpointerdown=e=>onM(e)
+  canvas.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();canvas.click()}}
+  let prog,buf,vs,fs,u={},w=0,h=0,t=0,mx=0,my=0,lastTs=0,rafId=null;
   if(gl){
     const mk=(ty,s)=>{const sh=gl.createShader(ty);gl.shaderSource(sh,s);gl.compileShader(sh);return sh;};
     vs=mk(gl.VERTEX_SHADER,SH_VS); fs=mk(gl.FRAGMENT_SHADER,SH_FS);
@@ -186,10 +192,10 @@ function createEngineComponent(container, spec, initial={}){
   } else {
     container.style.background='radial-gradient(circle at 30% 30%,'+opts.colorA+',transparent 55%),radial-gradient(circle at 70% 70%,'+opts.colorB+',#050508 75%)';
   }
-  function resize(){const r=container.getBoundingClientRect();const d=Math.min(window.devicePixelRatio||1,1.5);w=Math.max(1,Math.round(r.width*d));h=Math.max(1,Math.round(r.height*d));canvas.width=w;canvas.height=h;if(gl)gl.viewport(0,0,w,h);}
+  function resize(){const r=container.getBoundingClientRect();const d=Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(1800000/Math.max(1,r.width*r.height)));w=Math.max(1,Math.round(r.width*d));h=Math.max(1,Math.round(r.height*d));canvas.width=w;canvas.height=h;if(gl)gl.viewport(0,0,w,h);}
   function tick(ts){
-    const dt=lastTs?Math.min((ts-lastTs)/1000,0.05):0.016; lastTs=ts; t+=dt*Number(opts.speed);
-    if(gl&&prog){gl.useProgram(prog);gl.uniform2f(u.uR,w,h);gl.uniform2f(u.uM,mx,my);gl.uniform1f(u.uT,t*direction);gl.uniform1f(u.uMode,spec.mode||0);gl.uniform1f(u.uScale,Number(opts.scale));gl.uniform1f(u.uInt,Number(opts.intensity));gl.uniform3fv(u.uA,hexToRgb01(opts.colorA));gl.uniform3fv(u.uB,hexToRgb01(opts.colorB));gl.drawArrays(gl.TRIANGLES,0,6);}
+    const dt=lastTs?Math.min((ts-lastTs)/1000,0.05):0.016; lastTs=ts; t+=dt*Number(opts.speed)*direction;
+    if(gl&&prog){gl.useProgram(prog);gl.uniform2f(u.uR,w,h);gl.uniform2f(u.uM,mx,my);gl.uniform1f(u.uT,t);gl.uniform1f(u.uMode,spec.mode||0);gl.uniform1f(u.uScale,Number(opts.scale));gl.uniform1f(u.uInt,Number(opts.intensity));gl.uniform3fv(u.uA,hexToRgb01(opts.colorA));gl.uniform3fv(u.uB,hexToRgb01(opts.colorB));gl.drawArrays(gl.TRIANGLES,0,6);}
     rafId=requestAnimationFrame(tick);
   }
   const onM=(e)=>{const r=container.getBoundingClientRect();mx=((e.clientX-r.left)/r.width)*2-1;my=-(((e.clientY-r.top)/r.height)*2-1);};

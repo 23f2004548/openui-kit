@@ -116,7 +116,7 @@ h1{margin:0 0 8px;font-size:clamp(26px,3.8vw,38px);font-weight:600;letter-spacin
 .eng-fill :is(.studio,.ai-card,.kpi-card){width:min(411px,92%);max-height:92%;overflow:auto;color:#f7f7fc;background:#13131b99;border:1px solid #ffffff26;border-radius:26px;padding:22px;box-shadow:0 20px 40px #0005;animation:enter .4s both}
 .ai-card{gap:8px}.ai-card div:not(.lg-row){animation:enter .4s}.ai-card input{min-width:0}.ai-card pre{white-space:pre-wrap;overflow-wrap:anywhere}.ai-card>div:hover{border-color:var(--tone)!important}
 .ai-card:has(#ai-nxt){display:grid;grid-template-columns:1fr 1fr}.ai-card .lg-row,.ai-card #ai-nxt{grid-column:1/-1}@media(prefers-reduced-motion:reduce){.eng-fill *{animation:none!important;transition:none!important}}/* refinement */.ai-card{border-top:2px solid var(--tone)!important}.ai-card pre{margin:0;line-height:1.5}.ai-card .lg-chip{font-size:12px}.ai-card #ai-out{line-height:1.5}
-.ai-card{display:grid!important;grid-template-columns:1fr 1fr}.ai-card>*{grid-column:1/-1}.ai-card:has(#ai-nxt)>div:not(.lg-row){grid-column:auto}.ai-card #ai-go{border-radius:40px!important}</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"0235","slug":"workflow-tool-call-indigo","title":"Workflow Tool Call","engine":"ai","category":"AI & Neural","mode":18,"variant":"trace","colorA":"#4f46e5","colorB":"#818cf8","badge":"AI & Neural · Indigo","desc":"Workflow tool call preset styled in indigo tones for dark modern interfaces.","label":"Workflow Tool Call","items":["Tool Call Init","Context Read","Synthesis","Verified"]};
+.ai-card{display:grid!important;grid-template-columns:1fr 1fr}.ai-card>*{grid-column:1/-1}.ai-card:has(#ai-nxt)>div:not(.lg-row){grid-column:auto}.ai-card #ai-go{border-radius:40px!important}.eng-fill .ai-card{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ai-card .lg-row,.ai-card #ai-nxt{grid-column:1/-1}.ai-card>div:not(.lg-row){padding:16px 8px!important;flex-direction:column;justify-content:center;text-align:center;margin:0!important}.ai-card #ai-nxt{background:var(--tone);color:white;justify-self:center}</style></head><body><div id="app"></div><script>const {createApp,onMounted,onBeforeUnmount,ref}=Vue;const SPEC={"n":"0235","slug":"workflow-tool-call-indigo","title":"Workflow Tool Call","engine":"ai","category":"AI & Neural","mode":18,"variant":"trace","colorA":"#4f46e5","colorB":"#818cf8","badge":"AI & Neural · Indigo","desc":"Workflow tool call preset styled in indigo tones for dark modern interfaces.","label":"Workflow Tool Call","items":["Tool Call Init","Context Read","Synthesis","Verified"]};
 function createEngineComponent(container, spec, initial={}){
   const opts={accent:spec.colorA||'#a7deff',speed:1,active:0,...initial};
   container.className='eng-fill'; container.style.background='#07070c';
@@ -159,7 +159,7 @@ function createEngineComponent(container, spec, initial={}){
   }
   const card=document.createElement('div'); card.className='ai-card';
   container.innerHTML=''; container.appendChild(card);
-  const steps=spec.items||['Analyzing prompt intent','Retrieving vector context','Synthesizing response','Verifying output'];
+  const steps=['Read request','Select tool','Run query','Return result'];
   function render(){
     const a=opts.accent;
     if(spec.variant==='code'){

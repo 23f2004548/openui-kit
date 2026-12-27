@@ -155,7 +155,7 @@ function createEngineComponent(container,spec,initial={}){
  if(start>=end){reset();return}
  objects.push([start,end-start]);pts++;if(objects.length>10)objects.shift()
  }}
- cv.onpointermove=aim;cv.onpointerdown=e=>{aim(e);press(e)}
+ cv.onpointermove=aim;cv.onpointercancel=()=>{live=false};cv.onpointerdown=e=>{cv.focus({preventScroll:true});aim(e);press(e)};cv.onclick=e=>{if(e.detail===0)press()}
  cv.onkeydown=e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key)){e.preventDefault();live=true;if(e.key===' ')press();else x=Math.max(20,Math.min(300,x+(e.key==='ArrowLeft'?-30:30)))}}
  container.querySelector('button').onclick=reset
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,Math.min(7,h/2));g.fill()}
@@ -188,7 +188,7 @@ function createEngineComponent(container,spec,initial={}){
  }else if(id===4){
  objects.forEach((p,j)=>{p[0]+=Math.cos(phase+j*2)*dt;p[1]+=Math.sin(phase+j)*dt*.72;p[0]=Math.max(20,Math.min(300,p[0]));p[1]=Math.max(20,Math.min(244,p[1]));g.strokeStyle=j%2?a:b;g.lineWidth=4;g.beginPath();g.arc(...p,18,0,7);g.stroke();rect(p[0]-5,p[1]-5,10,10,'white')})
  }else{objects.forEach(([p,w],j)=>rect(p,233-j*19,w,17,j%2?b:a));rect(96+Math.sin(phase)*90,233-objects.length*19,126,16,'white')}
- score.textContent='Score · '+pts
+ score.textContent=(live?'Playing · ':'Score · ')+pts
  }
  reset();raf=requestAnimationFrame(frame)
  return {update(n){Object.assign(opts,n)},replay:reset,destroy(){cancelAnimationFrame(raf)}}
