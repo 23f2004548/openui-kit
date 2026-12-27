@@ -8,7 +8,7 @@
     <meta name="description" content="OpenUI Kit — Free, MIT-licensed open-source library of 2,212+ UI components, zero-dependency CLI (npm/pnpm/yarn/bun), and stdio MCP server for AI agents." />
     <title>OpenUI Kit — Stunning UI components for modern developers</title>
     <link rel="stylesheet" href="./portal.css?v=3" />
-  </head>
+    <link rel="stylesheet" href="./vista.css" /></head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
 
@@ -22,7 +22,7 @@
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="./explore.html" class="nlink">Explore</a>
           <a href="./docs.html" class="nlink">Docs</a>
-          <a href="#blocks" class="nlink">Blocks</a>
+          <a href="#showcase" class="nlink">Showcase</a>
           <a href="#mcp-section" class="nlink">MCP</a>
           <a href="#catalog" class="nlink">All 2,212</a>
         </nav>
@@ -36,49 +36,22 @@
     </div>
 
     <main id="main-content" tabindex="-1">
-      <!-- 1. Centered Split-Tone Hero with Symmetrical Blue Vertical Aurora Beams -->
-      <section class="hero">
-        <div class="aurora-beam aurora-beam--l" aria-hidden="true"></div>
-        <div class="aurora-beam aurora-beam--r" aria-hidden="true"></div>
-        <div class="hero__inner">
-          <a href="./docs.html#changelog" class="announce-pill">
-            <span class="dot-live" aria-hidden="true"></span>
-            <span>Introducing OpenUI Kit v1.0 &middot; 2,212 free components →</span>
-          </a>
-          <h1>
-            Stunning UI components
-            <span class="muted-half">for modern developers</span>
-          </h1>
-          <p class="hero__sub">
-            Zero-dependency offline HTML, Vue 3 SFCs, WebGL shaders, liquid glass, and interactive blocks —
-            installable with npm, pnpm, yarn, bun, or any AI agent via MCP.
-          </p>
-          <div class="btn-row btn-row--center">
-            <a href="./explore.html" class="pill-btn pill-btn--pri">Explore components</a>
-            <div class="cmd-pill">
-              <span><b class="prompt">$</b><span id="hero-cmd">npx @23f2004548/openui-kit add ai-fluid-blob</span></span>
-              <button id="hero-copy" type="button" class="copy-mini">Copy</button>
-            </div>
-          </div>
-
-          <div class="stack-strip">
-            <small>Built for developers using</small>
-            <div class="stack-logos">
-              <span>Vue 3</span>
-              <span>Vite</span>
-              <span>HTML5</span>
-              <span>WebGL</span>
-              <span>npm</span>
-              <span>pnpm</span>
-              <span>yarn</span>
-              <span>bun</span>
-              <span>MCP</span>
-            </div>
-          </div>
+      <section class="vista">
+        <canvas aria-hidden="true"></canvas>
+        <div class="intro">
+          <a href="#catalog">2,212 free components &nbsp; ↗</a>
+          <h1>UI components<br>in <em>motion.</em></h1>
+          <p>Bring your interface to life with open-source animations, glass effects and interactive controls.</p>
+          <div><a href="./explore.html">Explore components &nbsp; →</a><a href="./docs.html">Read docs</a></div>
         </div>
+        <a class="scene-link" href="#showcase">↓ &nbsp; Live showcase</a>
+        <button type="button" id="motion">Ⅱ &nbsp; Pause motion</button>
       </section>
-
-      <!-- 2. Library Curved 3D Perspective Carousel -->
+      <section class="spot wrap" id="showcase">
+        <div><h2>Live showcase</h2><a href="./explore.html">View all ↗</a></div>
+        <div id="samples"></div>
+      </section>
+<!-- 2. Library Curved 3D Perspective Carousel -->
       <section id="library" class="sec">
         <div class="wrap sec-center">
           <span class="eyebrow">Library</span>
@@ -363,6 +336,7 @@
     </div>
 
     <script src="./catalog.js"></script>
-    <script src="./app.js?v=3"></script>
-  </body>
+    <script src="./app.js?v=4"></script>
+    <script src="./vista.js"></script></body>
 </html>
+

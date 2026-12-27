@@ -1,0 +1,31 @@
+.nav-wrap{height:0;align-items:flex-start}
+.vista{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;height:clamp(650px,83svh,860px);background:linear-gradient(#080920,#282354 42%,#955480 65%,#ffab78 80%,#ffddb0);color:white;text-align:center}
+.vista canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.intro{padding:0 18px 74px}
+.intro>a,.intro div a,#motion,.scene-link{display:inline-block;border:1px solid #ffffff40;background:#15112750;backdrop-filter:blur(12px);border-radius:40px;padding:9px 16px;font:500 13px system-ui;color:white}
+.intro h1{font:650 clamp(65px,8vw,112px)/.95 system-ui;letter-spacing:-.075em;margin:25px 0 18px}
+.intro em{font:italic 1.09em/.9 Georgia;letter-spacing:-.065em;color:#ffdebf}
+.intro p{max-width:490px;margin:0 auto 25px;font:400 18px/1.5 system-ui;text-wrap:balance;text-shadow:0 1px 6px #29162d}
+.intro div{display:flex;justify-content:center;gap:10px}
+.intro div a{font-size:15px;padding:14px 23px}
+.intro div a:first-child{background:white;color:#171221}
+.vista a:hover,#motion:hover{transform:translateY(-2px);box-shadow:0 3px 20px #ffffff32}
+#motion,.scene-link{position:absolute;bottom:18px;right:4%;cursor:pointer;font-size:12px}
+.scene-link{right:auto;left:4%}
+.spot{padding-top:52px;scroll-margin-top:60px}
+.spot>div:first-child,.sample a{display:flex;align-items:center;justify-content:space-between}
+.spot h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.055em;margin:0}
+#samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px 16px;margin-top:25px}
+.sample section{height:300px;overflow:hidden;border:1px solid var(--border-strong);border-radius:22px;background:#09090b}
+.sample iframe{width:200%;height:200%;border:none;transform:scale(.5);transform-origin:0 0}
+.sample a{padding:12px 6px;font-weight:550}
+.sample a:hover,.spot a:hover{color:var(--accent)}
+@media(max-width:950px){#samples{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){
+#samples{grid-template-columns:1fr}
+.intro h1{font-size:12vw}
+.intro p{font-size:16px}
+.intro div a{padding:13px 14px;font-size:13px}
+.nav-utils .gh-pill{display:none}
+}
+

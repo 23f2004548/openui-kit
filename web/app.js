@@ -124,7 +124,7 @@ renderCarousel()
 
 // 2. Live Interactive Bento Micro-Widgets
 // 2a. Particle burst canvas
-(function initBurst() {
+;(function initBurst() {
   const cv = document.getElementById('b-burst-cv')
   const btn = document.getElementById('b-burst-btn')
   if (!cv || !btn) return
@@ -157,7 +157,7 @@ renderCarousel()
 })()
 
 // 2b. Stacked 3D card deck
-(function initDeck() {
+;(function initDeck() {
   const deck = document.getElementById('b-deck')
   if (!deck) return
   let offset = 0
@@ -181,7 +181,7 @@ document.querySelectorAll('#b-reacts .react-btn').forEach((btn) => {
 })
 
 // 2d. Mini chat thread
-(function initChat() {
+;(function initChat() {
   const form = document.getElementById('b-chat-form')
   const inp = document.getElementById('b-chat-in')
   const log = document.getElementById('b-chat-log')
@@ -200,7 +200,7 @@ document.querySelectorAll('#b-reacts .react-btn').forEach((btn) => {
 })()
 
 // 2e. Star rating
-(function initStars() {
+;(function initStars() {
   const btns = Array.from(document.querySelectorAll('#b-stars .star-btn'))
   const msg = document.getElementById('b-star-msg')
   btns.forEach((b) => {
@@ -213,7 +213,7 @@ document.querySelectorAll('#b-reacts .react-btn').forEach((btn) => {
 })()
 
 // 2f. Revenue counter
-(function initRev() {
+;(function initRev() {
   let rev = 48250
   const valEl = document.getElementById('b-rev-val')
   const btn = document.getElementById('b-rev-btn')
@@ -225,7 +225,7 @@ document.querySelectorAll('#b-reacts .react-btn').forEach((btn) => {
 })()
 
 // 2g. Generative Truchet pattern canvas
-(function initTruchet() {
+;(function initTruchet() {
   const cv = document.getElementById('b-truchet-cv')
   const btn = document.getElementById('b-truchet-btn')
   if (!cv || !btn) return
@@ -264,7 +264,7 @@ document.querySelectorAll('#b-reacts .react-btn').forEach((btn) => {
 })()
 
 // 3. Purple Orbital Vortex Canvas (MCP Section)
-(function initVortex() {
+;(function initVortex() {
   const cv = document.getElementById('mcp-vortex')
   if (!cv) return
   const ctx = cv.getContext('2d')
