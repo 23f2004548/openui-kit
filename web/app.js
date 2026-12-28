@@ -5,7 +5,7 @@ const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' 
 const SAFE_PATH_RE = /^components\/[a-zA-Z0-9/_-]+\.html$/
 const ASSET_BASE = (location.protocol === 'file:' || location.pathname.includes('/web/')) ? '../' : './'
 
-let pm = 'npm', cat = 'all', query = '', sortBy = 'featured', limit = 12, activeItem = null, modalMode = 'offline', gridObserver = null
+let pm = 'npm', activeItem = null, modalMode = 'offline'
 try {
   const savedPm = localStorage.getItem('openui-pm')
   if (savedPm && PM_PREFIX[savedPm]) pm = savedPm
@@ -31,15 +31,16 @@ async function copyText(text, btn, label) {
       ta.remove()
     } catch {
       btn.textContent = 'Failed'
-      setTimeout(() => { btn.textContent = label }, 1300)
+      setTimeout(() => { btn.classList.remove('copied'); btn.textContent = label }, 1300)
       return
     }
   }
-  btn.textContent = 'Copied!'
-  setTimeout(() => { btn.textContent = label }, 1300)
+  btn.classList.add('copied')
+    btn.textContent = 'Copied'
+  setTimeout(() => { btn.classList.remove('copied'); btn.textContent = label }, 1300)
 }
 
-// Theme toggle + navbar search shortcut
+// Theme toggle
 const themeBtn = document.getElementById('theme-toggle')
 if (themeBtn) {
   themeBtn.onclick = () => {
@@ -49,15 +50,6 @@ if (themeBtn) {
     try { localStorage.setItem('openui-theme', next) } catch {}
   }
 }
-const navSearchBtn = document.getElementById('nav-search')
-const qEl = document.getElementById('q')
-if (navSearchBtn && qEl) {
-  navSearchBtn.onclick = () => {
-    document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' })
-    setTimeout(() => qEl.focus(), 350)
-  }
-}
-
 // Hero & MCP copy buttons
 const heroCmd = document.getElementById('hero-cmd')
 if (heroCmd) heroCmd.textContent = cmdFor('ai-fluid-blob')
@@ -65,7 +57,7 @@ const heroCopy = document.getElementById('hero-copy')
 if (heroCopy && heroCmd) heroCopy.onclick = () => copyText(heroCmd.textContent, heroCopy, 'Copy')
 const mcpCmd = document.getElementById('mcp-cmd')
 const mcpCopy = document.getElementById('mcp-copy')
-if (mcpCopy && mcpCmd) mcpCopy.onclick = () => copyText(mcpCmd.textContent, mcpCopy, 'Copy')
+if (mcpCopy && mcpCmd) mcpCopy.onclick = () => copyText(mcpCmd.textContent, mcpCopy, 'Copy MCP')
 
 // 1. Curved 3D Library Carousel
 const CAROUSEL_ITEMS = [
@@ -349,118 +341,6 @@ if (accList) {
   })
 }
 
-const catSel = document.getElementById('cat-sel')
-const sortSel = document.getElementById('sort-sel')
-const countEl = document.getElementById('count')
-const gridEl = document.getElementById('grid')
-const moreEl = document.getElementById('more')
-
-function matchesQuery(c) {
-  return !query || c.slug.includes(query) || c.title.toLowerCase().includes(query) || c.category.toLowerCase().includes(query) || c.description.toLowerCase().includes(query)
-}
-
-function renderCatSelect() {
-  const pool = ALL.filter((c) => matchesQuery(c))
-  const counts = Object.create(null)
-  pool.forEach((c) => { counts[c.category] = (counts[c.category] || 0) + 1 })
-  if (cat !== 'all' && !counts[cat]) cat = 'all'
-  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1])
-  const totalInPool = Object.values(counts).reduce((a, b) => a + b, 0)
-  catSel.innerHTML =
-    `<option value="all">All categories (${totalInPool.toLocaleString()})</option>` +
-    sorted.map(([k, v]) => `<option value="${escHtml(k)}">${escHtml(k)} (${v})</option>`).join('')
-  catSel.value = cat
-}
-catSel.onchange = () => { cat = catSel.value; limit = 12; renderGrid() }
-sortSel.onchange = () => { sortBy = sortSel.value; renderGrid() }
-
-function resetFilters() {
-  cat = 'all'; query = ''; sortBy = 'featured'; limit = 12
-  qEl.value = ''; sortSel.value = 'featured'
-  renderCatSelect(); renderGrid()
-}
-
-function renderGrid() {
-  let list = ALL.filter((c) => (cat === 'all' || c.category === cat) && matchesQuery(c))
-  if (sortBy === 'az') list = list.slice().sort((a, b) => a.title.localeCompare(b.title))
-
-  const hasFilter = cat !== 'all' || Boolean(query)
-  countEl.innerHTML =
-    `Showing ${Math.min(limit, list.length).toLocaleString()} of ${list.length.toLocaleString()} matching components` +
-    (hasFilter ? ' <button type="button" id="clear-filters" class="copy-mini">Clear filters</button>' : '')
-  const clearBtn = document.getElementById('clear-filters')
-  if (clearBtn) clearBtn.onclick = resetFilters
-
-  if (!list.length) {
-    gridEl.innerHTML = `<div class="empty-state"><p>No components match the active filters.</p><button type="button" id="empty-reset" class="pill-btn pill-btn--pri">Reset all filters (${ALL.length.toLocaleString()})</button></div>`
-    const eb = document.getElementById('empty-reset'); if (eb) eb.onclick = resetFilters
-    moreEl.classList.add('hidden')
-    return
-  }
-
-  gridEl.innerHTML = list.slice(0, limit).map((c, idx) => {
-    const url = ASSET_BASE + c.offlinePath + '?embed=1&photos=1'
-    return `
-      <article class="card" data-slug="${escHtml(c.slug)}">
-        <div class="card__media card__media--v${idx % 3}" data-preview="${escHtml(url)}">
-          <span class="card__hint">Loading live canvas…</span>
-          <button type="button" class="card__open" data-open-slug="${escHtml(c.slug)}" aria-label="Open ${escHtml(c.title)}">Inspect ↗</button>
-        </div>
-        <div class="card__body" data-open-slug="${escHtml(c.slug)}">
-          <div class="card__top">
-            <span>${escHtml(c.category)}</span>
-          </div>
-          <h3>${escHtml(c.title)}</h3>
-          <p>${escHtml(c.description)}</p>
-          <div class="card__cmd">$ ${escHtml(cmdFor(c.slug))}</div>
-        </div>
-      </article>
-    `
-  }).join('')
-
-  if (gridObserver) { gridObserver.disconnect(); gridObserver = null }
-  function mountCard(media, title) {
-    const src = media.dataset.preview
-    if (!src || media.querySelector('iframe')) return
-    const fr = document.createElement('iframe')
-    fr.className = 'card__iframe'
-    fr.setAttribute('sandbox', 'allow-scripts')
-    fr.title = title + ' live interactive canvas'
-    fr.src = src
-    media.appendChild(fr)
-  }
-  function unmountCard(media) {
-    const fr = media.querySelector('iframe')
-    if (fr) { fr.remove() }
-  }
-  if ('IntersectionObserver' in window) {
-    gridObserver = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        const media = entry.target
-        const title = media.closest('.card')?.querySelector('h3')?.textContent || 'Component'
-        if (entry.isIntersecting) mountCard(media, title)
-        else unmountCard(media)
-      }
-    }, { rootMargin: '200px 0px' })
-    gridEl.querySelectorAll('.card__media').forEach((media) => gridObserver.observe(media))
-  } else {
-    gridEl.querySelectorAll('.card__media').forEach((media) => {
-      const title = media.closest('.card')?.querySelector('h3')?.textContent || 'Component'
-      mountCard(media, title)
-    })
-  }
-
-  gridEl.querySelectorAll('[data-open-slug]').forEach((el) => {
-    el.onclick = (e) => { e.stopPropagation(); openModal(el.dataset.openSlug) }
-  })
-  if (list.length > limit) {
-    moreEl.classList.remove('hidden')
-    moreEl.textContent = `Load ${Math.min(12, list.length - limit)} more (${(list.length - limit).toLocaleString()} remaining)`
-  } else {
-    moreEl.classList.add('hidden')
-  }
-}
-
 // 7. Preview Modal (Offline / Vue CDN toggle)
 const modal = document.getElementById('modal')
 const mTitle = document.getElementById('m-title')
@@ -522,12 +402,4 @@ document.getElementById('m-close').onclick = closeModal
 modal.onclick = (e) => { if (e.target === modal) closeModal() }
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal() })
 document.getElementById('m-copy').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug), e.currentTarget, 'Copy CLI')
-document.getElementById('m-copy-vue').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug, '--format vue'), e.currentTarget, 'Copy Vue CLI')
-
-qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); limit = 12; renderCatSelect(); renderGrid() })
-moreEl.onclick = () => { limit += 12; renderGrid() }
-
-renderCatSelect()
-
-renderGrid()
-
+document.getElementById('m-copy-vue').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug, '--format vue'), e.currentTarget, 'Vue CLI')

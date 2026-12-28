@@ -7,8 +7,8 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="description" content="Explore all 2,212 OpenUI Kit components with a sidebar browser, Creative & Functional filter tabs, interactive hover previews, and full-screen component pages." />
     <title>Explore Components — OpenUI Kit</title>
-    <link rel="stylesheet" href="./explore.css?v=9" />
-  </head>
+    <link rel="stylesheet" href="./explore.css?v=12" />
+  <link rel="stylesheet" href="./copy.css" /></head>
   <body>
     <a href="#explore-main" class="skip-link">Skip to components</a>
 
@@ -42,10 +42,7 @@
             <button type="button" class="seg-btn" data-mode="creative">Creative</button>
             <button type="button" class="seg-btn" data-mode="functional">Functional</button>
           </div>
-          <div class="sb-search">
-            <input id="q" type="search" class="sb-search__in" placeholder="Search" aria-label="Search components" />
-            <span class="sb-search__kbd">/</span>
-          </div>
+
         </div>
 
         <div class="sb-scroll">
@@ -74,6 +71,10 @@
       </aside>
 
       <main id="explore-main" class="main" tabindex="-1">
+        <div class="sb-search">
+            <input id="q" type="search" class="sb-search__in" placeholder="Search components" aria-label="Search components" />
+            <span class="sb-search__kbd">/</span>
+          </div>
         <div class="main-bar">
           <div aria-live="polite" id="main-count" class="main-count">Discover <b>2,212</b> Components</div>
           <a href="./docs.html#cli" class="banner-pill">
@@ -113,6 +114,6 @@
     </div>
 
     <script src="./catalog.js"></script>
-    <script src="./explore.js?v=9"></script>
+    <script src="./explore.js?v=12"></script>
   </body>
 </html>

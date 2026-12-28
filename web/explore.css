@@ -357,3 +357,11 @@ html:has(.fs-page.is-open),html:has(.sb-backdrop.is-open){overflow:hidden}
 }
 
 @media(max-width:900px){.sidebar:not(.is-open){display:none}}
+
+.main .sb-search{margin-bottom:18px}
+.main .sb-search__in{height:46px;font-size:16px;border-radius:14px;padding-inline:16px 40px}
+@media(max-width:900px){
+.fs-right{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px}
+.fs-mode{grid-column:1/-1;justify-content:center}
+.fs-right .fs-btn{padding:6px 2px;min-height:44px;font-size:12px;justify-content:center}
+}

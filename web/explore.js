@@ -327,17 +327,18 @@
         const ta = document.createElement('textarea')
         ta.value = text; ta.className = 'sr-copy'; document.body.appendChild(ta)
         ta.select(); document.execCommand('copy'); ta.remove()
-      } catch { btn.textContent = 'Failed'; setTimeout(() => { btn.textContent = label }, 1200); return }
+      } catch { btn.textContent = 'Failed'; setTimeout(() => { btn.classList.remove('copied'); btn.textContent = label }, 1200); return }
     }
-    btn.textContent = 'Copied!'
-    setTimeout(() => { btn.textContent = label }, 1200)
+    btn.classList.add('copied')
+    btn.textContent = 'Copied'
+    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = label }, 1200)
   }
 
   function setSidebarOpen(open) {
     open = open && small.matches
     sidebar.classList.toggle('is-open', open)
     document.querySelector('main').inert = open
-    if (open) qEl.focus()
+    if (open) document.getElementById('done').focus()
     else if (sidebar.contains(document.activeElement) && small.matches) menuBtn.focus()
     sbBackdrop.classList.toggle('is-open', open)
     menuBtn.setAttribute('aria-expanded', String(open))
@@ -384,7 +385,7 @@
       return
     }
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
-      e.preventDefault(); setSidebarOpen(true); qEl.focus()
+      e.preventDefault(); setSidebarOpen(false); qEl.focus()
     } else if (e.key === 'Escape') {
       setSidebarOpen(false)
     }

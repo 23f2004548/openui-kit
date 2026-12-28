@@ -1,6 +1,4 @@
 ;(() => {
-  const canvas = document.querySelector('.vista canvas')
-  const ctx = canvas.getContext('2d')
   const button = document.querySelector('#motion')
   const groups = {
     'Website UI': [
@@ -62,79 +60,57 @@
     samples.append(card)
   }
 
-  let w,h,layers,paused = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let pointer = 0, pending = false
-  function build() {
-    const ratio = Math.min(devicePixelRatio,1.5)
-    w = canvas.width = canvas.clientWidth * ratio
-    h = canvas.height = canvas.clientHeight * ratio
-    let seed = 437
-    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
-    layers = ['#fff','#bb6377','#83466d','#512f5c','#2c2043','#15132c','#070810'].map((color,i) => {
-      const layer = document.createElement('canvas')
-      layer.width = w+100
-      layer.height = h+100
-      const g = layer.getContext('2d')
-      g.fillStyle = color
-      if (!i) {
-        for(let n=0;n<w/3;n++){
-          g.globalAlpha = random()*.85
-          const r = random()*2
-          g.fillRect(random()*layer.width,random()*h*.66,r,r)
-        }
-        g.globalAlpha = 1
-        g.fillStyle = '#fff0ca'
-        g.shadowColor = '#ffbd79'
-        g.shadowBlur = 55
-        g.beginPath()
-        g.arc(layer.width/2,h*.813,h*.057,0,Math.PI*2)
-        g.fill()
-        return layer
-      }
-      let noise = 0
-      for(let x=0;x<layer.width;x++){
-        const t = (x-50)/w-.5
-        noise = noise*.96 + (random()-.5)*.004
-        const y = h*(.787+i*.038 - Math.abs(t)*(.56-i*.032)
-          + .044*Math.sin(14*t+i*4)+.018*Math.sin(39*t+i)+.008*Math.cos(96*t+i)+noise)
-        g.fillRect(x,y,1,h)
-        if(i>=4 && random()<.18){
-          const size = h*(.009+random()**3*.09)*(i-3)/3
-          for(let k=0;k<12;k++){
-            const radius = size*(k+1)*.013
-            g.beginPath()
-            g.moveTo(x,y-size+k*size/12)
-            g.lineTo(x-radius,y-size+(k+3)*size/12)
-            g.lineTo(x+radius,y-size+(k+3)*size/12)
-            g.fill()
-          }
-        }
-      }
-      return layer
-    })
-    draw()
-  }
-  function draw(){
-    pending = false
-    const progress = paused ? 0 : Math.min(1,scrollY/canvas.clientHeight)
-    ctx.clearRect(0,0,w,h)
-    layers.forEach((layer,i)=>ctx.drawImage(layer,-50+(paused?0:pointer*i*6),progress*(5-i)*h*.045))
-  }
-  function update(){
-    if(!pending && !paused && scrollY<canvas.clientHeight){
-      pending = true
-      requestAnimationFrame(draw)
+  // Hero Parallax, with local photo tiles and a scroll offset.
+  const stage = document.querySelector('.hp-stage')
+  const photos = ['neon','alpine-dawn','cobalt-wave','desert-dune','prism-studio','night','nordic-aurora','sunset-lagoon','mist-forest','nebula','arcade','obsidian-arch']
+  const rows = [0,1].map(ri => {
+    const row = document.createElement('div')
+    row.className = 'hp-row'
+    for(let i=0;i<8;i++){
+      const img = new Image()
+      img.alt = ''
+      img.src = ASSET_BASE+'components/photos/'+photos[(i+ri*6)%photos.length]+'.jpg'
+      row.append(img)
     }
+    stage.append(row)
+    return row
+  })
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let paused = reduced.matches, visible = true, time = 0, last = 0, raf
+  function tick(ts){
+    if(last) time += Math.min(ts-last,50)*.00045
+    last = ts
+    const p = .5 + .32*Math.sin(time) + .18*Math.min(1,scrollY/stage.clientHeight)
+    stage.style.transform = 'rotateX('+16*(1-p*.7)+'deg) rotateZ('+(-8*(1-p*.7))+'deg)'
+    rows[0].style.transform = 'translateX('+(-40-p*220)+'px)'
+    rows[1].style.transform = 'translateX('+(-260+p*220)+'px)'
+    if(visible && !paused) raf=requestAnimationFrame(tick)
   }
-  function setMotion(){
-    button.textContent = paused ? '▶  Play parallax' : 'Ⅱ  Pause parallax'
-    draw()
+  function sync(){
+    cancelAnimationFrame(raf)
+    last=0
+    button.textContent=paused?'▶  Play motion':'Ⅱ  Pause motion'
+    tick(performance.now())
   }
-  button.onclick = () => { paused = !paused; setMotion() }
-  canvas.parentElement.onpointermove = e => { pointer = e.clientX/innerWidth*2-1; update() }
-  addEventListener('scroll',update,{passive:true})
-  new ResizeObserver(build).observe(canvas)
-  build()
-  setMotion()
+  button.onclick=()=>{paused=!paused;sync()}
+  reduced.onchange=()=>{paused=reduced.matches;sync()}
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(stage.parentElement)
+  sync()
+  // Sparkle Cursor and Gradient Text tilt, fine pointers only.
+  const word=document.querySelector('.intro em')
+  const fine=matchMedia('(hover:hover) and (pointer:fine)')
+  let previous=0
+  stage.parentElement.onpointermove=e=>{
+    if(paused || !fine.matches || e.timeStamp-previous<45)return
+    previous=e.timeStamp
+    word.style.transform='perspective(500px) rotateY('+((e.clientX/innerWidth-.5)*28)+'deg)'
+    const spark=document.createElement('i')
+    spark.className='spark'
+    spark.style.left=e.clientX+'px'
+    spark.style.top=e.clientY+'px'
+    document.body.append(spark)
+    spark.animate([{transform:'scale(1)'},{transform:'translateY(24px) rotate(100deg) scale(0)',opacity:0}],450).onfinish=()=>spark.remove()
+  }
+  stage.parentElement.onpointerleave=()=>word.style.transform=''
   filters.firstElementChild.click()
 })()

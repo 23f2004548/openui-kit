@@ -8,7 +8,7 @@
     <meta name="description" content="OpenUI Kit — Free, MIT-licensed open-source library of 2,212+ UI components, zero-dependency CLI (npm/pnpm/yarn/bun), and stdio MCP server for AI agents." />
     <title>OpenUI Kit — Stunning UI components for modern developers</title>
     <link rel="stylesheet" href="./portal.css?v=9" />
-    <link rel="stylesheet" href="./vista.css?v=9" /></head>
+    <link rel="stylesheet" href="./vista.css?v=12" /><link rel="stylesheet" href="./copy.css" /></head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
 
@@ -24,22 +24,20 @@
           <a href="./docs.html" class="nlink">Docs</a>
           <a href="#showcase" class="nlink">Showcase</a>
           <a href="#mcp-section" class="nlink">MCP</a>
-          <a href="#catalog" class="nlink">All 2,212</a>
         </nav>
         <div class="nav-utils">
-          <button id="nav-search" type="button" class="icon-pill" title="Search components" aria-label="Search components"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
           <button id="theme-toggle" type="button" class="icon-pill" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
           <a href="https://github.com/23f2004548/openui-kit" target="_blank" rel="noopener noreferrer" class="gh-pill">GitHub ↗</a>
-          <a href="#catalog" class="cta-pill">Catalog</a>
+          <a href="./explore.html" class="cta-pill">Explore</a>
         </div>
       </header>
     </div>
 
     <main id="main-content" tabindex="-1">
       <section class="vista">
-        <canvas aria-hidden="true"></canvas>
+        <div class="hp-stage" aria-hidden="true"></div>
         <div class="intro">
-          <a href="#catalog">2,212 free components &nbsp; ↗</a>
+          <a href="./explore.html">2,212 free components &nbsp; ↗</a>
           <h1>UI components<br>in <em>motion.</em></h1>
           <p>Bring your interface to life with open-source animations, glass effects and interactive controls.</p>
           <div><a href="./explore.html">Explore components &nbsp; →</a><a href="./docs.html">Read docs</a></div>
@@ -57,7 +55,7 @@
           <span class="eyebrow">Library</span>
           <h2 class="split-h2">2,212 UI components. <span class="muted-half">Find the one you need.</span></h2>
           <p class="sec-sub">Organized across 44 categories — preview offline HTML or Vue 3 CDN right in your browser.</p>
-          <a href="#catalog" class="pill-btn pill-btn--pri">Browse components</a>
+          <a href="./explore.html" class="pill-btn pill-btn--pri">Browse components</a>
 
           <div class="c3d-shell" aria-label="Featured component 3D carousel">
             <div id="c3d-track" class="c3d-track"></div>
@@ -158,7 +156,7 @@
             </article>
           </div>
 
-          <a href="#catalog" class="bento-link">See all 2,212 components →</a>
+          <a href="./explore.html" class="bento-link">See all 2,212 components →</a>
         </div>
       </section>
 
@@ -174,10 +172,10 @@
               </p>
               <div class="cmd-pill">
                 <span><b class="prompt">$</b><span id="mcp-cmd">npx -y --package=@23f2004548/openui-kit openui-mcp</span></span>
-                <button id="mcp-copy" type="button" class="copy-mini">Copy</button>
+                <button id="mcp-copy" type="button" class="copy-mini">Copy MCP</button>
               </div>
               <div class="btn-row">
-                <a href="./docs.html#mcp" class="pill-btn pill-btn--pri">Connect your agent</a>
+                <a href="./docs.html#mcp" class="pill-btn pill-btn--pri">Connect MCP</a>
                 <a href="./docs.html#mcp:mcp-tools" class="bento-link">See all 4 tools →</a>
               </div>
               <div class="agent-chips" aria-label="Supported AI agents">
@@ -226,29 +224,6 @@
         </div>
       </section>
 
-      <!-- 7. Full Searchable 2,212 Component Catalog -->
-      <section id="catalog" class="sec">
-        <div class="wrap">
-          <h2 class="split-h2">Explore all <span class="muted-half">2,212 components.</span></h2>
-          <p class="sec-sub">Search by name or category and preview components in your browser.</p>
-
-          <div class="filter-dock">
-            <div class="toolbar">
-              <input id="q" type="search" class="search" placeholder="Search 2,212 components, shaders, glass, 3D blocks, games…" aria-label="Search components" />
-              <select id="cat-sel" class="sel" aria-label="Filter category"></select>
-              <select id="sort-sel" class="sel" aria-label="Sort components">
-                <option value="featured">Sort: Featured</option>
-                <option value="az">Sort: A → Z</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="count" class="count"></div>
-          <section id="grid" class="grid"></section>
-          <button id="more" type="button" class="more hidden"></button>
-        </div>
-      </section>
-
       <!-- 8. Free Forever Open-Source CTA -->
       <section class="sec sec--tight">
         <div class="wrap">
@@ -278,7 +253,7 @@
             <h4>Library</h4>
             <a href="#library">3D Carousel</a>
             <a href="#blocks">Drop-in Blocks</a>
-            <a href="#catalog">All 2,212 Components</a>
+            <a href="./explore.html">All 2,212 Components</a>
           </div>
           <div class="footer-col">
             <h4>Tooling</h4>
@@ -323,7 +298,7 @@
           <div class="modal__cmd-row">
             <code id="m-cmd" class="modal__cmd"></code>
             <button type="button" class="pill-btn" id="m-copy">Copy CLI</button>
-            <button type="button" class="pill-btn" id="m-copy-vue">Copy Vue CLI</button>
+            <button type="button" class="pill-btn" id="m-copy-vue">Vue CLI</button>
           </div>
           <div class="modal__links">
             <a id="m-online" target="_blank" rel="noopener noreferrer" class="pill-btn">Open Vue CDN</a>
@@ -334,7 +309,6 @@
     </div>
 
     <script src="./catalog.js"></script>
-    <script src="./app.js?v=9"></script>
-    <script src="./vista.js?v=9"></script></body>
+    <script src="./app.js?v=12"></script>
+    <script src="./vista.js?v=12"></script></body>
 </html>
-

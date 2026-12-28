@@ -1,0 +1,13 @@
+/* Copy Morph Button */
+:is(#mcp-copy,#m-copy,#m-copy-vue,#fs-copy-cli,#fs-copy-vue){
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+ font:600 13px system-ui;letter-spacing:-.02em;white-space:nowrap;padding:10px 14px;
+ border:1px solid #ffffff38;border-radius:14px;background:linear-gradient(120deg,#ae215e,#862265);color:white;
+ transition:border-radius .25s,background-color .25s,transform .2s;cursor:pointer
+}
+:is(#mcp-copy,#m-copy,#m-copy-vue,#fs-copy-cli,#fs-copy-vue):before{content:"";width:9px;height:11px;border-radius:2px;border:1.5px solid;box-shadow:-3px -3px 0 -1px #99205f,-3px -3px 0 0 currentColor}
+:is(#mcp-copy,#m-copy,#m-copy-vue,#fs-copy-cli,#fs-copy-vue).copied{background:#13664f;border-radius:32px}
+:is(#mcp-copy,#m-copy,#m-copy-vue,#fs-copy-cli,#fs-copy-vue).copied:before{box-shadow:none;border-width:0 2px 2px 0;width:6px;transform:rotate(45deg) translateY(-2px)}
+@media(max-width:600px){
+:is(#fs-copy-cli,#fs-copy-vue){font-size:12px;padding:6px 2px}
+}
