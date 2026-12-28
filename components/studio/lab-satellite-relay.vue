@@ -122,7 +122,7 @@ function mount(host,spec){
  box(p,copper,x,.02,z+d/2,.24,.044,.11)
  repeat(4,i=>box(p,graphite,x,.081,z+i*.04-d*.2,w*.52-i*.073,.002,.016))
  }
- function screen(p,w,d,y){
+ function screen(p,w,d,y,half=0){
  const t=texture(1024,768,(c,w,h)=>{
  c.fillStyle='#080d19';c.fillRect(0,0,w,h)
  repeat(65,i=>{
@@ -131,6 +131,7 @@ function mount(host,spec){
  })
  c.fillStyle='white';c.font='500 86px sans-serif';c.fillText('09:41',65,126)
  })
+ if(half){t.repeat.x=.5;t.offset.x=half>0?.5:0}
  const mat=material(0xffffff,0,.18,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.32})
  const o=mesh(p,'screen'+[w,d],()=>new T.PlaneGeometry(w,d),mat,0,y,0);o.rotation.x=-pi/2
  }
@@ -272,88 +273,185 @@ function bricks(){
 }
 
 function machinery(){
- let y=0
- const accent=[orange,blue,copper,gold,graphite][spec.id%5]
- const dims=spec.id===7?[1.38,2.44]:[2,1.42]
- spec.parts.forEach(([type,size,depth,finish],i)=>{
- const r=size/85,h=depth/78,m=[silver,graphite,dark,edge,accent][finish]
- let g=layer(type[0].toUpperCase()+type.slice(1),0,y+h/2,0,0,i*.69,0)
- y+=h
- // Each section carries its own enclosure lip so the seams close at zero travel.
- const rect=[1,4,5,7,9,11,13,15,17,18,19].includes(spec.id)
- const base=Math.max(...spec.parts.map(a=>a[1]))/85
- const last=i===spec.parts.length-1
- const finishWall=i===0||last?graphite:silver
- const cap=(spec.id===5&&i===3)||last&&['glass','crystal','fan','grille','ring','core','dial','valve','screen','keys','plate'].includes(type)
- if(spec.id===5&&last){ /* label rests on vinyl */ }else if(rect && (spec.id!==19||i<2)){
-   const w=base*dims[0]+.09,d=base*([5,17,19].includes(spec.id)?2:dims[1])+.09
-   const top=cap?-h/2+.01:h/2
-   box(g,finishWall,0,(top-h/2)/2,0,w,top+h/2+.006,d,Math.min(.018,h/4))
-   box(g,dark,0,-h/2,0,w-.008,.016,d-.008,.007)
-   if(!i)for(const x of [-1,1])for(const z of [-1,1])disk(g,rubber,x*w*.42,-h/2-.02,z*d*.39,.083,.05)
- }else{
-   const radius=spec.id===17?base*1.24:base+.049
-   const top=cap?-h/2+.009:h/2
-   disk(g,finishWall,0,(top-h/2)/2,0,radius,top+h/2+.006)
-   ring(g,dark,0,-h/2,0,radius-.006,.012)
-   if(last&&['glass','ring','grille','fan'].includes(type)){
-     pipe(g,graphite,0,0,0,radius,r*.94,h)
-     ring(g,edge,0,h/2,0,radius-.028,.018)
-   }
+ const id=spec.id,red=material(0xbb2420,.32,.24),teal=material(0x007b89,.56,.29),oak=material(0x783415,.15,.4)
+ const both=f=>[-1,1].forEach(f)
+ const part=(name,y,dy,x=0,z=0,dx=0,dz=0)=>layer(name,x,y,z,dx,dy,dz)
+ function inside(...parts){for(const p of parts)layers.find(l=>l.g===p).buried=true}
+ function radial(g,n,r,y,fn){repeat(n,(i,a)=>{const o=group(g,r*sin(a),y,r*cos(a));o.rotation.y=a;fn(o,i)})}
+ function lathe(g,m,profile){
+ const pts=profile.map(([x,y])=>new T.Vector2(x,y))
+ mesh(g,'profile'+JSON.stringify(profile),()=>new T.LatheGeometry(pts,96),m,0,0,0)
  }
- const housing=g
- const inner=group(housing)
- g=inner
- if(!last && ['board','chip','cell','gear','coil','iris','fan','sensor','grille','ring','case','valve','core','keys'].includes(type)){
-   // Seat the component on the carrier in the open view.
-   inner.position.y=h/2+(['board','chip','cell','grille'].includes(type)?.065:h/2)
-   layers[i].inner=inner
+ function face(angle){
+ const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),angle)
+ layers.forEach(l=>{l.origin.applyQuaternion(q);l.dir.applyQuaternion(q);l.g.quaternion.premultiply(q)})
  }
- if(spec.id===9&&last){
-   disk(g,rubber,-.56,0,0,.38,h)
-   disk(g,edge,-.56,.36,0,.085,.66)
-   ball(g,orange,-.56,.8,0,.32)
-   repeat(6,j=>disk(g,j%3?graphite:orange,.22+j%3*.39,.12,Math.floor(j/3)*.43-.21,.164,.14))
- }else if(type==='grille')grille(g,r)
- else if(type==='gear'){
- pipe(g,m,0,0,0,r*.89,r*.42,h)
- repeat(28,(i,a)=>{box(g,m,r*.92*cos(a),0,r*.92*sin(a),r*.19,h,r*.119,.014).rotation.y=-a})
- pipe(g,copper,0,0,0,r*.48,r*.28,h+.039);screws(g,6,r*.68,h/2)
- }else if(type==='fan'||type==='iris'){
- const n=type==='fan'?8:15
- pipe(g,graphite,0,0,0,r,r*.925,h)
- repeat(n,(j,a)=>{
- const blade=group(g);blade.rotation.y=a
- const o=box(blade,j%2?m:dark,r*.57,0,0,r*.72,.039,r*(type==='fan'?.31:.18),.017)
- o.rotation.x=.35;o.rotation.y=.23
+ function label(g,text,x,y,z,w,d,color='#fff'){
+ const t=texture(512,128,c=>{c.fillStyle=color;c.font='bold 95px sans-serif';c.textAlign='center';c.fillText(text,256,99,496)})
+ const o=mesh(g,'type'+[w,d],()=>new T.PlaneGeometry(w,d),material(0xffffff,0,.6,{map:t,transparent:true}),x,y,z);o.rotation.x=-pi/2
+ }
+ function rotor(g,r,n,m){
+ disk(g,dark,0,0,0,r*.28,.24)
+ radial(g,n,r*.59,0,o=>{let b=box(o,m,0,0,0,r*.31,.065,r*.78,.03);b.rotation.z=.42;b.rotation.y=.31})
+ disk(g,edge,0,.13,0,r*.14,.05)
+ }
+ function dial(g,r){
+ disk(g,blue,0,0,0,r,.08)
+ radial(g,60,r*.88,.05,(o,i)=>box(o,i%5?silver:gold,0,0,0,i%5?.014:.05,.015,i%5?.055:.18))
+ for(const [a,l,m] of [[2.1,.64,gold],[-2.3,.47,white],[.34,.82,red]]){
+ let o=group(g,0,.085,0);o.rotation.y=a;box(o,m,0,0,r*l*.43,m===red?.018:.054,.025,r*l)}
+ disk(g,gold,0,.11,0,.076,.055)
+ }
+ let g,b,c,d
+ switch(id){
+ case 0:{
+ g=part('Bracelet and lugs',0,0)
+ both(s=>{
+ both(t=>box(g,silver,.54*t,0,s*1.13,.2,.31,.58,.08))
+ repeat(6,i=>{let o=group(g,0,-i*i*.024,s*(1.4+i*.34));o.rotation.x=s*i*.13
+ both(t=>box(o,graphite,.4*t,0,0,.32,.22,.33,.06));box(o,edge,0,0,s*.13,.51,.23,.32,.045)})})
+ b=part('Crown and case',0,-.9);disk(b,silver,0,-.13,0,1.23,.29);pipe(b,edge,0,.05,0,1.24,1.07,.38)
+ let k=group(b,1.31,0,0);k.rotation.z=-pi/2;disk(k,gold,0,0,0,.18,.19);radial(k,24,.18,0,o=>box(o,gold,0,0,0,.02,.17,.02))
+ c=part('Escapement',.04,.42)
+ for(const [x,z,r] of [[-.42,0,.48],[.34,.22,.32],[.3,-.42,.28]]){
+ let o=group(c,x,0,z);pipe(o,gold,0,0,0,r,r*.8,.07);radial(o,24,r,0,v=>box(v,gold,0,0,0,.045,.08,.072));radial(o,5,r*.43,0,v=>box(v,copper,0,0,0,.04,.05,r*.86));disk(o,edge,0,0,0,.07,.13)}
+ inside(c);d=part('Chronograph',.145,1.2);dial(d,1.08);label(d,'MERIDIAN',0,.054,-.38,.68,.12)
+ g=part('Sapphire bezel',.28,2);ring(g,graphite,0,0,0,1.15,.098);disk(g,glass,0,.042,0,1.11,.044);break}
+ case 1:{
+ g=part('Machined chassis',0,-1);box(g,teal,0,0,0,3.52,.46,4.26,.21)
+ b=part('Matrix PCB',.12,-.34);pcb(b,3,3.76);inside(b)
+ c=part('Switch plate',.24,.22);box(c,dark,0,0,0,3.27,.075,4,.036)
+ d=part('Tactile stems',.34,.87);g=part('Double shot caps',.5,1.64)
+ ;['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','00','.','='].forEach((v,i)=>{
+ let x=(i%4-1.5)*.79,z=(Math.floor(i/4)-2)*.78
+ box(d,white,x,0,z,.48,.18,.48,.05);box(d,red,x,.11,z,.17,.14,.17)
+ box(g,i%4===3?orange:i<4?graphite:white,x,0,z,.72,.27,.7,.11);label(g,v,x,.139,z,.56,.26,i%4===3||i<4?'white':'#161924')});break}
+ case 2:{
+ g=part('Weighted desk stand',0,0);disk(g,dark,0,0,0,1.32,.2,1.44);disk(g,graphite,0,.51,0,.14,.95)
+ wire(g,dark,[[-1.06,2.42,0],[-1.06,1.32,0],[-.85,1,0],[0,.93,0],[.85,1,0],[1.06,1.32,0],[1.06,2.42,0]],.106)
+ both(s=>disk(g,edge,s*.94,2.31,0,.19,.56).rotation.z=pi/2)
+ b=part('Preamp housing',2.02,.44);disk(b,teal,0,0,0,.78,1.64,.66);disk(b,black,0,0,.72,.23,.19).rotation.x=pi/2;box(b,white,0,.09,.82,.026,.105,.021)
+ c=part('Condenser capsule',3.16,1.58);disk(c,gold,0,0,0,.52,.25).rotation.x=pi/2;ring(c,copper,0,0,.13,.49,.03).rotation.x=0;inside(c)
+ g=part('Woven windscreen',2.82,3.14);ball(g,fabric,0,.54,0,.82,.99,.82);disk(g,fabric,0,.25,0,.82,.52);ring(g,edge,0,0,0,.79,.06)
+ repeat(16,i=>ring(g,graphite,0,.08+i*.086,0,.82*Math.sqrt(1-Math.max(0,i*.086-.46)**2),.016))
+ both(s=>wire(g,silver,[[.81*s,0,0],[.81*s,.62,0],[.59*s,1.22,0],[0,1.53,0]],.046));break}
+ case 3:{
+ g=part('Injector manifold',-.88,-1);disk(g,dark,0,0,0,.75,.72);screws(g,12,.65,.36)
+ radial(g,6,.72,0,o=>wire(o,copper,[[0,-.57,-.36],[0,-.46,.11],[0,.2,.14],[0,.4,0]],.063))
+ b=part('Magnetic coils',-.16,-.26);repeat(10,i=>ring(b,copper,0,i*.065-.29,0,.76,.039))
+ c=part('Accelerator grid',.26,.54);grille(c,.85)
+ g=part('Expansion bell',.33,1.47);lathe(g,graphite,[[.81,0],[.67,.26],[.71,.54],[.96,.98],[1.5,1.59],[1.43,1.59],[.89,.98],[.63,.54],[.59,.26],[.73,0],[.81,0]])
+ ring(g,edge,0,1.59,0,1.47,.063);radial(g,24,0,0,o=>wire(o,silver,[[0,0,.82],[0,.3,.68],[0,.53,.71],[0,.98,.96],[0,1.58,1.51]],.024));face(2.38);break}
+ case 4:{
+ g=part('Threaded probe',0,-1.5);disk(g,edge,0,-.96,0,.45,1.96);repeat(13,i=>ring(g,silver,0,-1.8+i*.097,0,.45,.046));disk(g,graphite,0,-1.92,0,.31,.41)
+ b=part('Hex nut',.27,-.65);disk(b,silver,0,0,0,.96,.61,.96,6);ring(b,rubber,0,-.33,0,.68,.053)
+ c=part('Quartz resonator',.74,.12);disk(c,gold,0,0,0,.57,.19);ball(c,glass,0,.15,0,.53,.3,.53)
+ d=part('Signal amplifier',1.13,.85);pcb(d,1.05,.9);inside(c,d)
+ g=part('Connector sleeve',.57,1.82);disk(g,teal,0,.55,0,.78,1.12);pipe(g,black,0,1.42,0,.56,.47,.64);radial(g,4,.26,1.39,o=>disk(o,gold,0,0,0,.053,.57));break}
+ case 5:{
+ g=part('Walnut plinth',0,-.83);box(g,oak,0,0,0,5.8,.56,4.33,.18);both(x=>both(z=>disk(g,rubber,x*2.37,-.33,z*1.68,.26,.23)))
+ disk(g,edge,2.31,.32,1.52,.31,.13);box(g,orange,2.31,.39,1.66,.034,.02,.19)
+ b=part('Direct drive',.33,-.12,-.73);disk(b,dark,0,0,0,1.44,.16);radial(b,16,1,.08,o=>box(o,copper,0,0,0,.27,.12,.57,.045))
+ c=part('Strobe platter',.55,1.04,-.73);disk(c,silver,0,0,0,1.95,.24);radial(c,100,1.95,0,o=>box(o,dark,0,0,0,.05,.083,.01))
+ d=part('Vinyl and spindle',.69,2.31,-.73);disk(d,black,0,0,0,1.87,.05);repeat(36,i=>ring(d,dark,0,.026,0,.59+i*.034,.006));disk(d,red,0,.03,0,.55,.02);disk(d,edge,0,.07,0,.058,.16)
+ g=part('Tonearm',.29,.94,2,-1.25,1);disk(g,graphite,0,.21,0,.37,.51);wire(g,edge,[[0,.54,-.52],[0,.54,0],[-.1,.54,1.5],[-.82,.54,2.27]],.067);box(g,black,-.89,.49,2.32,.31,.19,.54,.042).rotation.y=-.78;break}
+ case 6:{
+ g=part('Cooling fins and feet',0,0);disk(g,teal,0,0,0,1.14,2.42);radial(g,32,1.18,0,o=>box(o,teal,0,0,0,.084,2.12,.19,.03));both(s=>box(g,dark,s*.86,0,1.12,.63,2.23,.32,.06));box(g,teal,0,0,-1.3,1.2,1.21,.53,.09)
+ b=part('Copper stator',0,-3.19);pipe(b,silver,0,0,0,1,.72,1.91);radial(b,12,.8,0,o=>box(o,copper,0,0,0,.32,2.01,.32,.14));inside(b)
+ c=part('Armature',0,2.64);disk(c,graphite,0,0,0,.63,1.82);disk(c,silver,0,.45,0,.21,3.91);box(c,black,0,2,.2,.07,.62,.045)
+ d=part('Bearing flange',1.35,4.68);disk(d,teal,0,0,0,.87,.34,1.23);pipe(d,edge,0,.19,0,.51,.22,.2);screws(d,8,.78,.16)
+ g=part('Cooling fan',-1.4,-5.24);rotor(g,1.09,10,black);face(1.57);break}
+ case 7:{
+ both(s=>{
+ g=part(s<0?'Rear camera housing':'Hinged cover',0,-.84,s*.945,0,s*.6);box(g,graphite,0,0,0,2.07,.27,4.24,.13)
+ if(s<0)repeat(3,i=>{disk(g,black,-.55,-.17,-1.51+i*.62,.29,.15);disk(g,blue,-.55,-.25,-1.51+i*.62,.22,.04)})
+ b=part(s<0?'Radio board':'Battery',.09,.18,s*.945,0,s*.6);if(s<0)pcb(b,1.72,3.6);else cell(b,0,0,1.67,3.52);inside(b)
+ c=part(s<0?'Left OLED':'Right OLED',.17,1.2,s*.945,0,s*.6);box(c,black,0,0,0,2.06,.12,4.21,.058);screen(c,1.94,3.97,.064,s)
+ for(let p of [g,b,c]){p.rotation.z=s*.42;layers.find(l=>l.g===p).origin.x-=s*p.position.y*sin(.42)}
  })
- pipe(g,edge,0,0,0,.32,.17,h)
- }else if(type==='dial'){
- disk(g,rubber,0,0,0,r,h);ring(g,edge,0,h/2,0,r*.96,.026)
- repeat(60,(j,a)=>{const o=box(g,j%5?silver:gold,0,h/2+.01,0,j%5?.012:.036,.02,j%5?.047:r*.17);o.rotation.y=a;o.translateZ(.836*r)})
- for(const [ang,len,mat] of [[2.1,.61,silver],[-2.36,.45,edge],[.65,.74,orange]]){
- const o=box(g,mat,0,h/2+.034,0,mat===orange?.014:.05,.018,len*r);o.rotation.y=ang;o.translateZ(len*r*.46)
+ g=part('Folding spine',-.41,0);repeat(15,i=>disk(g,i%2?edge:dark,0,0,i*.276-1.93,.182,.27).rotation.x=pi/2);break}
+ case 8:{
+ g=part('Vault body',-.98,-2.61);box(g,dark,0,0,0,4.38,2.46,3.85,.25);box(g,graphite,0,1.22,0,3.98,.22,3.49,.11)
+ both(s=>disk(g,edge,-1.99,1.32,s*1.18,.16,.74).rotation.x=pi/2)
+ b=part('Deadbolts',.37,-.42);radial(b,4,1.19,0,o=>both(s=>disk(o,edge,.4*s,0,0,.12,1.03).rotation.x=pi/2))
+ c=part('Armoured door',.41,1.25);box(c,teal,0,0,0,3.79,.35,3.29,.16)
+ d=part('Combination dial',.71,2.86,.92);dial(d,.58)
+ g=part('Lock wheel',.85,3.09,-.71);disk(g,edge,0,-.09,0,.23,.46);ring(g,silver,0,0,0,.78,.085);radial(g,3,.39,0,o=>box(o,edge,0,0,0,.12,.12,.79,.045));face(1.57);break}
+ case 9:{
+ g=part('Arcade enclosure',0,-1);box(g,red,0,0,0,5.41,.74,3.16,.29);box(g,black,0,-.31,0,5.26,.23,3.04,.11)
+ b=part('USB encoder',.17,-.16);pcb(b,3.84,2.26);inside(b)
+ c=part('Control fascia',.37,.54);box(c,blue,0,0,0,5.29,.16,3.05,.079);label(c,'ARCADE   /   08',0,.455-.37,-1.13,2.43,.29)
+ d=part('Ball top joystick',.45,2.03,-1.42);disk(d,rubber,0,0,0,.56,.083);disk(d,edge,0,.56,0,.105,1.12);ball(d,red,0,1.16,0,.44)
+ g=part('Action switches',.48,1.97,1);repeat(8,i=>{let x=(i%4-1.5)*.68,z=(i<4?-.24:.52)+.14*x*x;disk(g,edge,x,0,z,.324,.106);disk(g,i%4===3?orange:white,x,.082,z,.27,.14)});break}
+ case 10:{
+ g=part('Grinder base',0,0);disk(g,black,0,0,0,1.13,.24,1.23);box(g,teal,0,1.44,-.57,1.38,2.89,.78,.32);disk(g,edge,0,2.71,0,.95,.51)
+ b=part('Grounds cup',.19,0,0,.39,0,1.83);pipe(b,graphite,0,.69,0,.73,.66,1.35);disk(b,silver,0,0,0,.731,.08)
+ c=part('Conical burr',2.84,.74);disk(c,edge,0,0,0,.27,.54,.67);radial(c,22,.48,0,o=>box(o,graphite,0,0,0,.05,.63,.073).rotation.x=-.61)
+ d=part('Grind adjustment',3.11,1.38);pipe(d,black,0,0,0,1,.49,.33);radial(d,48,1,0,o=>box(o,silver,0,0,0,.029,.23,.023))
+ g=part('Bean hopper',3.27,2.11);disk(g,glass,0,.66,0,1.14,1.33,.58);repeat(42,(i,a)=>{let r=.61*random();ball(g,oak,r*sin(a),.13+random()*.57,r*cos(a),.125,.088,.19).rotation.y=a});disk(g,oak,0,1.39,0,1.18,.16);break}
+ case 11:{
+ g=part('Hexagonal heat sink',0,-1.25);disk(g,dark,0,0,0,2,.41,2,6);radial(g,6,1.68,0,o=>repeat(8,i=>box(o,silver,i*.19-.665,0,0,.09,.57,.29,.026)))
+ b=part('Induction loop',.31,-.49);repeat(14,i=>ring(b,copper,0,0,0,.44+i*.073,.038))
+ c=part('Ceramic insulator',.44,.18);pipe(c,white,0,0,0,1.55,.83,.24)
+ d=part('Plasma core',.54,.97);ball(d,teal,0,0,0,.79,.73,.79);ring(d,gold,0,.39,0,.67,.046)
+ g=part('Containment claws',.27,1.91);radial(g,6,1.21,0,o=>{box(o,graphite,0,.45,0,.54,.42,1.21,.1).rotation.x=.52;box(o,orange,0,.67,0,.14,.044,.85).rotation.x=.52;disk(o,edge,0,.42,.31,.13,.25,undefined,6)});break}
+ case 12:{
+ g=part('Ferrite magnet',0,-2.51);disk(g,black,0,0,0,.96,.65);disk(g,edge,0,-.31,0,1,.13)
+ b=part('Cast basket',.31,-1.11);ring(b,dark,0,1,0,1.94,.154);radial(b,8,1.37,.52,o=>box(o,graphite,0,0,0,.37,1.47,.15,.05).rotation.x=.85)
+ c=part('Voice coil',.62,.3);repeat(13,i=>ring(c,copper,0,i*.035-.26,0,.57,.023))
+ d=part('Paper diaphragm',.73,1.93);lathe(d,black,[[0,0],[.56,0],[1.79,.68],[1.79,.72],[.56,.04],[0,.04]])
+ g=part('Surround and dust cap',1.39,3.63);ring(g,rubber,0,0,0,1.74,.18);ball(g,graphite,0,0,0,.67,.31,.67);radial(g,8,1.99,0,o=>disk(o,silver,0,.052,0,.07,.04));face(1.18);break}
+ case 13:{
+ g=part('Optical cage',0,-.65);box(g,black,0,-1.36,0,3,.22,3,.074);both(x=>both(z=>box(g,silver,x*1.39,0,z*1.39,.17,2.8,.17,.04)))
+ b=part('Beam splitter',0,.51);box(b,glass,0,0,0,3.59,2.44,.075,.025).rotation.y=.785
+ both(s=>{c=part(s<0?'Reflector':'Output mirror',0,0,1.38*s,0,s*1.82);box(c,s<0?edge:glass,0,0,0,.048,2.61,2.65)
+ d=part(s<0?'Back mirror':'Viewing window',0,0,0,1.39*s,0,s*1.63);box(d,s<0?blue:glass,0,0,0,2.66,2.63,.05)})
+ g=part('Infinity frame',1.38,1.61);box(g,glass,0,0,0,2.76,.06,2.76);radial(g,4,1.39,0,o=>{box(o,dark,0,0,0,2.96,.19,.18,.05);repeat(10,i=>box(o,teal,i*.26-1.17,.098,0,.14,.016,.062))});break}
+ case 14:{
+ g=part('Dust bin',0,-1.24);disk(g,glass,0,.68,0,.78,1.36);disk(g,graphite,0,0,0,.82,.16)
+ b=part('Vortex cone',1.21,-.36);disk(b,orange,0,0,0,1.16,1.78,.26)
+ c=part('Tangential inlet',2.53,.32);disk(c,teal,0,0,0,1.17,.92);disk(c,teal,1.14,0,.76,.38,1.62).rotation.z=pi/2;disk(c,black,1.96,0,.76,.31,.03).rotation.z=pi/2
+ d=part('Pleated filter',3.46,1.13);radial(d,40,.74,0,o=>box(o,white,0,0,0,.062,1,.39,.02));pipe(d,dark,0,.51,0,.95,.52,.13)
+ g=part('Exhaust impeller',4.13,1.99);rotor(g,.88,10,graphite);break}
+ case 15:{
+ g=part('Console shell',0,-1);box(g,black,0,0,0,4.51,.49,2.81,.24)
+ b=part('Game board',.12,-.15);pcb(b,3.94,2.37);inside(b)
+ c=part('Touch display',.23,.85);box(c,graphite,0,0,0,4.35,.15,2.68,.074);screen(c,4.06,2.39,.08)
+ both(s=>{let o=part(s<0?'Directional pad':'Action keys',0,.14,s*2.78,0,s*1.55)
+ box(o,s<0?teal:red,0,0,0,1.28,.63,2.86,.31)
+ let z=s*.61;disk(o,black,0,.4,z,.38,.23);ring(o,graphite,0,.52,z,.29,.041)
+ radial(group(o,0,.36,-z),4,.303,0,v=>{if(s<0)box(v,black,0,0,-.088,.25,.15,.43,.048);else disk(v,rubber,0,0,0,.164,.16)})
+ box(o,white,0,.33,0,.26,.043,.062,.02)});break}
+ case 16:{
+ g=part('Volute casing',0,-2.05);disk(g,teal,0,0,0,1.41,.94);box(g,graphite,0,0,1.37,2.91,1.4,.25,.07)
+ disk(g,teal,1.14,0,-.98,.43,2.12).rotation.z=pi/2
+ let o=group(g,2.18,0,-.98);o.rotation.z=-pi/2;disk(o,teal,0,0,0,.71,.23);disk(o,black,0,.12,0,.35,.021);screws(o,8,.55,.129)
+ b=part('Helical impeller',.46,.12);rotor(b,1.25,7,copper)
+ c=part('Seal',.57,1.49);ring(c,rubber,0,0,0,1.31,.09)
+ d=part('Inlet flange',.73,3.01);disk(d,teal,0,0,0,1.48,.25);screws(d,12,1.32,.128);pipe(d,teal,0,.51,0,.61,.48,.87);pipe(d,silver,0,1,0,.86,.48,.17);screws(d,8,.71,1.1);face(1.57);break}
+ case 17:{
+ g=part('Bayonet mount',0,-3.2);pipe(g,edge,0,0,0,1.19,.86,.43);radial(g,9,1,.22,o=>disk(o,gold,0,0,0,.046,.061))
+ b=part('Rear element',.29,-1.62);ball(b,blue,0,0,0,.98,.34,.98)
+ c=part('Aperture blades',.58,.1);radial(c,14,.74,0,o=>box(o,graphite,0,0,0,.48,.047,.95,.02).rotation.y=.55)
+ d=part('Focus barrel',1.06,2.11);pipe(d,black,0,0,0,1.47,1.12,1.69);radial(d,76,1.48,.17,o=>box(o,dark,0,0,0,.071,.91,.082,.029));ring(d,red,0,.73,0,1.48,.044);radial(d,12,1.29,.86,o=>box(o,gold,0,0,0,.035,.032,.15))
+ g=part('Coated front glass',1.74,4.34);ball(g,blue,0,0,0,1.14,.32,1.14);ball(g,glass,0,.055,0,1.13,.33,1.13);ring(g,edge,0,.14,0,1.1,.026);face(1.16);break}
+ case 18:{
+ g=part('Power station body',0,-2.47);box(g,graphite,0,0,0,3.66,2.87,2.41,.28)
+ box(g,black,0,.17,1.19,3.21,1.76,.16,.08)
+ both(s=>{let o=group(g,s*.85,0,1.29);o.rotation.x=pi/2;disk(o,rubber,0,0,0,.55,.12);both(x=>box(o,edge,x*.17,.067,0,.083,.023,.26));disk(o,edge,0,.067,.23,.079,.024);repeat(9,i=>box(g,black,s*1.83,i*.18-.78,0,.027,.081,1.31))})
+ b=part('Lithium cells',0,1.61);repeat(24,i=>{let x=(i%6-2.5)*.53,z=(Math.floor(i/6)-1.5)*.52;disk(b,teal,x,0,z,.25,2.31);disk(b,edge,x,1.17,z,.17,.06)})
+ c=part('Protection board',1.27,2.79);pcb(c,3.33,2.13);inside(b,c)
+ d=part('Carry handle',1.42,4.22);box(d,orange,0,0,0,3.71,.36,2.45,.17);wire(d,black,[[-1.26,0,0],[-1.19,.66,0],[-.89,.79,0],[.89,.79,0],[1.19,.66,0],[1.26,0,0]],.17);break}
+ case 19:{
+ g=part('Avionics bus',0,0);box(g,gold,0,0,0,1.81,1.87,1.74,.1);both(s=>both(t=>box(g,edge,s*.88,0,t*.84,.13,1.96,.13,.038)))
+ both(s=>{let o=part(s<0?'Port solar wing':'Starboard solar wing',0,0,3.01*s,0,1.71*s)
+ box(o,edge,0,0,0,4.25,.11,.13)
+ repeat(3,i=>{let x=(i-1)*1.18;box(o,silver,x,0,0,1.17,.094,2.32);repeat(18,j=>box(o,blue,x+(j%3-1)*.37,.06,(Math.floor(j/3)-2.5)*.373,.352,.036,.355))})})
+ b=part('Transceiver',.84,.91);pcb(b,1.62,1.42);inside(b)
+ c=part('Dish mount',1.14,1.56);disk(c,graphite,0,0,0,.51,.56)
+ g=part('Parabolic reflector',1.39,2.55);g.rotation.x=.71;lathe(g,white,[[0,-.07],[.6,.03],[1.22,.42],[1.47,.7],[1.47,.77],[1.22,.5],[.6,.11],[0,0]])
+ radial(g,3,0,0,o=>wire(o,edge,[[0,.66,1.36],[0,1.26,.1]],.036));disk(g,gold,0,1.28,0,.2,.39);break}
  }
- disk(g,gold,0,h/2+.05,0,.06,.041)
- }else if(type==='glass'||type==='crystal'){
- ring(g,edge,0,0,0,r,.032);ball(g,glass,0,0,0,r,h*.92,r)
- }else if(type==='coil'||type==='groove'){
- disk(g,black,0,0,0,r,h)
- const steps=type==='coil'?20:47
- repeat(steps,j=>ring(g,type==='coil'?copper:dark,0,h/2,0,r*(.28+j*.71/steps),r*.29/steps))
- disk(g,accent,0,h/2,0,r*.26,.034)
- }else if(type==='board'||type==='chip')pcb(g,r*dims[0],r*dims[1])
- else if(type==='keys'){box(g,m,0,0,0,r*2,h,r*1.42,.04);keys(group(g,0,h/2,0),r*1.92,r*1.35,8,4)}
- else if(type==='cell'){repeat(3,j=>cell(g,(j-1)*r*dims[0]/3,0,r*dims[0]/3-.042,r*dims[1]))}
- else if(['plate','panel','screen','sensor'].includes(type)){
- box(g,m,0,0,0,r*dims[0],h,r*dims[1],.03)
- if(spec.id===15&&last)for(let side of [-1,1])repeat(4,(j,a)=>disk(g,side===1&&j===0?orange:dark,side*1.33+.195*cos(a),0,.195*sin(a),.108,.1))
- if(type==='screen'||type==='sensor')screen(g,r*dims[0]*.92,r*dims[1]*.9,h/2+.012)
- else for(let a of [-1,1])for(let b of [-1,1])disk(g,black,a*r*dims[0]*.44,h/2,b*r*dims[1]*.42,.048,.023,.048,6)
- }else if(type==='nozzle'){disk(g,dark,0,0,0,r*.6,h,r);ring(g,copper,0,-h/2,0,r,.033)}
- else if(type==='ring'||type==='case'){pipe(g,m,0,0,0,r,r*.77,h);ring(g,edge,0,h/2,0,r*.96,.018);screws(g,10,r*.86,h/2)}
- else{disk(g,m,0,0,0,r,h,r,12);pipe(g,edge,0,h*.48,0,r*.83,r*.72,.075);disk(g,black,0,h/2,0,r*.59,.071);screws(g,6,r*.915,h/2)}
- })
 }
 const create={headphones,bud,laptop,phone,bricks}
 ;(create[spec.kind]||machinery)()
@@ -363,11 +461,9 @@ for(const entry of layers){
  g.updateWorldMatrix(true,true)
  const inv=g.matrixWorld.clone().invert(),sets=new Map()
  g.traverse(o=>{if(o.isMesh){
- let parent=o
- while(parent!==g&&parent!==entry.inner)parent=parent.parent
- const key=o.material.uuid+(parent===entry.inner?'inside':'')
+ const key=o.material.uuid
  let list=sets.get(key)
- if(!list)sets.set(key,list=[]);list.mat=o.material;list.internal=parent===entry.inner
+ if(!list)sets.set(key,list=[]);list.mat=o.material
  let geo=o.geometry.clone()
  geo.applyMatrix4(inv.clone().multiply(o.matrixWorld))
  if(geo.index)geo=geo.toNonIndexed()
@@ -377,7 +473,7 @@ for(const entry of layers){
  for(const list of sets.values()){
  const m=list.mat
  const combined=mergeGeometries(list)
- const o=new T.Mesh(combined,m);o.castShadow=m!==glass;o.receiveShadow=true;o.userData.internal=list.internal;g.add(o)
+ const o=new T.Mesh(combined,m);o.castShadow=m!==glass;o.receiveShadow=true;g.add(o)
  list.forEach(v=>v.dispose())
  }
 }
@@ -389,7 +485,8 @@ if(spec.kind==='phone'){
  }
 }
 const defaults={headphones:[-.52,.38],bud:[-.64,.38],bricks:[.63,.49],laptop:[.58,.47],phone:[.67,.52]}
-const [defaultYaw,defaultPitch]=defaults[spec.kind]||[.59,.43]
+const views={0:[.38,.76],1:[.32,.67],2:[.47,.21],5:[.36,.62],6:[.97,.37],8:[.94,.29],9:[.46,.57],12:[1.05,.19],16:[1.04,.34],17:[1.1,.16],19:[.31,.44]}
+const [defaultYaw,defaultPitch]=defaults[spec.kind]||views[spec.id]||[.59,.43]
 let yaw=defaultYaw,pitch=defaultPitch,zoom=1,amount=.8,target=.8,raf,dirty=true,visible=false,dead=false,renderer,env,ground
 const v=new T.Vector3(),bounds=new T.Box3()
 const corners=layers.map(({g})=>{
@@ -445,8 +542,8 @@ function render(w,h){
  layers.forEach(({g,origin,dir},i)=>{
  const closed=id===-1&&amount===0
  const buried={laptop:[1,2],phone:[2,3,4],bud:[3,4,5,6],headphones:[3,4]}
- g.visible=id===i||(id===-1&&!(closed&&buried[spec.kind]?.includes(i)))
- for(const mesh of g.children)mesh.visible=id!==-1||amount>.01||!mesh.userData.internal;
+ g.visible=id===i||(id===-1&&!(closed&&(layers[i].buried||buried[spec.kind]?.includes(i))))
+ 
  if(!g.visible)return
  g.position.copy(origin).addScaledVector(dir,amount)
  for(const pt of corners[i]){v.copy(pt).applyQuaternion(g.quaternion).add(g.position);low=Math.min(low,v.y);bounds.expandByPoint(v.applyQuaternion(rot))}
