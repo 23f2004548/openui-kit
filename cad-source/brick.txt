@@ -1,0 +1,5 @@
+CC0 1.0 · Wikimedia Commons · repeated STL mesh
+Source files and modifications: https://github.com/23f2004548/openui-kit/tree/main/cad-source
+
+https://commons.wikimedia.org/wiki/File:Lego_brick.stl
+OpenUI Kit · 2026-12-28 · converted, grouped, posed and shaded for display. Exploded positions and finishes are illustrative.

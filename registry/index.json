@@ -2,7 +2,7 @@
   "name": "openui-kit",
   "version": "1.0.0",
   "license": "MIT",
-  "generatedAt": "2026-12-28T16:11:01.919Z",
+  "generatedAt": "2026-12-28T18:05:02.231Z",
   "totalComponents": 1436,
   "sources": {
     "studio": 155,
@@ -58,7 +58,7 @@
       "title": "Studio Headphones",
       "category": "Exploded Views",
       "source": "studio",
-      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the studio headphones.",
+      "description": "Includes CAD view · Ploopy · Rev A. 3D product study. Orbit, separate, isolate and export a 4K view of the studio headphones.",
       "offlinePath": "components/studio/lab-headphones-cutaway-offline.html",
       "onlinePath": "components/studio/lab-headphones-cutaway.html",
       "vuePath": "components/studio/lab-headphones-cutaway.vue"
@@ -78,7 +78,7 @@
       "title": "Ultrabook",
       "category": "Exploded Views",
       "source": "studio",
-      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the ultrabook.",
+      "description": "Includes CAD view · Framework 13 · exterior. 3D product study. Orbit, separate, isolate and export a 4K view of the ultrabook.",
       "offlinePath": "components/studio/lab-laptop-cutaway-offline.html",
       "onlinePath": "components/studio/lab-laptop-cutaway.html",
       "vuePath": "components/studio/lab-laptop-cutaway.vue"
@@ -98,7 +98,7 @@
       "title": "Interlocking Bricks",
       "category": "Exploded Views",
       "source": "studio",
-      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the interlocking bricks.",
+      "description": "Includes CAD view · 1×1 brick · study. 3D product study. Orbit, separate, isolate and export a 4K view of the interlocking bricks.",
       "offlinePath": "components/studio/lab-bricks-cutaway-offline.html",
       "onlinePath": "components/studio/lab-bricks-cutaway.html",
       "vuePath": "components/studio/lab-bricks-cutaway.vue"
@@ -168,7 +168,7 @@
       "title": "Neon Keypad",
       "category": "Exploded Views",
       "source": "studio",
-      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the neon keypad.",
+      "description": "Includes CAD view · Yampad · case and plate. 3D product study. Orbit, separate, isolate and export a 4K view of the neon keypad.",
       "offlinePath": "components/studio/lab-neon-keypad-offline.html",
       "onlinePath": "components/studio/lab-neon-keypad.html",
       "vuePath": "components/studio/lab-neon-keypad.vue"
@@ -228,7 +228,7 @@
       "title": "Field Microphone",
       "category": "Exploded Views",
       "source": "studio",
-      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the field microphone.",
+      "description": "Includes CAD view · Studio Mic · preamp. 3D product study. Orbit, separate, isolate and export a 4K view of the field microphone.",
       "offlinePath": "components/studio/lab-field-microphone-offline.html",
       "onlinePath": "components/studio/lab-field-microphone.html",
       "vuePath": "components/studio/lab-field-microphone.vue"
@@ -408,7 +408,7 @@
       "title": "Studio Turntable",
       "category": "Exploded Views",
       "source": "studio",
-      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the studio turntable.",
+      "description": "Includes CAD view · DIY turntable. 3D product study. Orbit, separate, isolate and export a 4K view of the studio turntable.",
       "offlinePath": "components/studio/lab-studio-turntable-offline.html",
       "onlinePath": "components/studio/lab-studio-turntable.html",
       "vuePath": "components/studio/lab-studio-turntable.vue"
@@ -708,7 +708,7 @@
       "title": "Coffee Mill",
       "category": "Exploded Views",
       "source": "studio",
-      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the coffee mill.",
+      "description": "Includes CAD view · Fab Lab · grinder V2. 3D product study. Orbit, separate, isolate and export a 4K view of the coffee mill.",
       "offlinePath": "components/studio/lab-coffee-mill-offline.html",
       "onlinePath": "components/studio/lab-coffee-mill.html",
       "vuePath": "components/studio/lab-coffee-mill.vue"
@@ -1008,7 +1008,7 @@
       "title": "Portable Console",
       "category": "Exploded Views",
       "source": "studio",
-      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the portable console.",
+      "description": "Includes CAD view · GameTiger · PCB. 3D product study. Orbit, separate, isolate and export a 4K view of the portable console.",
       "offlinePath": "components/studio/lab-portable-console-offline.html",
       "onlinePath": "components/studio/lab-portable-console.html",
       "vuePath": "components/studio/lab-portable-console.vue"
@@ -1248,7 +1248,7 @@
       "title": "Satellite Relay",
       "category": "Exploded Views",
       "source": "studio",
-      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the satellite relay.",
+      "description": "Includes CAD view · BIRDS-X · 2U chassis. 3D product study. Orbit, separate, isolate and export a 4K view of the satellite relay.",
       "offlinePath": "components/studio/lab-satellite-relay-offline.html",
       "onlinePath": "components/studio/lab-satellite-relay.html",
       "vuePath": "components/studio/lab-satellite-relay.vue"

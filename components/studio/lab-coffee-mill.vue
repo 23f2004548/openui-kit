@@ -4,7 +4,17 @@ import {ref,onMounted,onBeforeUnmount} from 'vue'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { inflateSync } from 'three/addons/libs/fflate.module.js'
 function mount(host,spec){
+ let cleanup
+ function mode(cad){
+ cleanup?.()
+ cleanup=display(host,spec,cad,mode)
+ }
+ mode(!!spec.cad)
+ return ()=>cleanup?.()
+}
+function display(host,spec,cadMode,mode){
  const root=document.createElement('div')
  host.replaceChildren(root)
  root.style.cssText='height:100%;width:100%;overflow:auto;min-height:185px'
@@ -23,12 +33,33 @@ function mount(host,spec){
  @container (height<430px){header,footer{padding:5px 9px}small{display:none}header button,footer button,select{padding:6px 10px;font-size:12px}}
  @container (height<330px){header{display:none}aside{display:none}footer select{max-width:34%}}
  @container (width<360px){output{display:none}}
+ .modes{display:flex;align-items:center;gap:5px;justify-content:center;padding:0 4px 4px;font-size:12px;flex-wrap:wrap}
+ .modes button{padding:5px 11px}.modes button[aria-pressed=true]{color:white;background:#202934}
+ dialog{max-width:min(94%,580px);max-height:84%;border:0;border-radius:16px;padding:16px;color:#18212b}dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace}
+ @container (width<500px){header strong{font-size:14px}header div{display:flex;flex-shrink:0;gap:3px}header button{padding:7px 8px}}
  </style><section><header><strong></strong><div><button class="reset">Reset</button> <button class="save">4K PNG</button></div></header>
  <main><aside><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button></aside></main>
  <footer><button class="switch">Assemble</button><input aria-label="Layer separation" type="range" min="0" max="100" value="80"><output>80%</output><select aria-label="Inspect part"><option value="-1">All parts</option></select></footer>
  <small>Drag to orbit · Scroll to separate · Select a part to isolate it</small></section>`
  const $=s=>dom.querySelector(s),stage=$('main'),range=$('input'),pick=$('select')
- $('strong').textContent=spec.title
+ $('strong').textContent=cadMode?spec.cad.title:spec.title
+ if(spec.cad||spec.study){
+ const bar=document.createElement('div');bar.className='modes';if(cadMode&&location.protocol==='file:')bar.classList.add('local')
+ bar.innerHTML='<button>Studio</button><button>CAD</button><button>Source</button><dialog><form method="dialog"><button>Close</button></form><p><a target="_blank" rel="noopener noreferrer">Original model ↗</a></p><pre></pre></dialog>'
+ stage.before(bar)
+ const [studio,cad,info]=bar.children;if(cadMode&&location.protocol==='file:'&&!location.pathname.includes('/cad/'))studio.remove()
+ for(const [button,active] of [[studio,false],[cad,true]]){
+ button.setAttribute('aria-pressed',String(active===cadMode))
+ button.onclick=()=>{
+ if(cadMode===active)return
+ const path=active?'../../cad/'+spec.slug+'.html':'../components/studio/'+spec.slug+'-offline.html'
+ location.replace(path+location.search)
+ }
+ }
+ if(!spec.cad){info.remove();if(location.protocol==='file:'&&!location.pathname.includes('/components/studio/'))bar.remove()}else{bar.querySelector('a').href=spec.cad.url; if(window.self!==window.top)bar.querySelector('a').remove()
+ bar.querySelector('pre').textContent=spec.cad.title+'\n'+spec.cad.license
+ info.onclick=()=>bar.querySelector('dialog').showModal();bar.querySelector('form button').onclick=e=>{e.preventDefault();bar.querySelector('dialog').close()}}
+ }
  const framed=window.self!==window.top
  if(framed)$('.save').remove()
  const scene=new T.Scene(),model=new T.Group(),cam=new T.OrthographicCamera(-4,4,4,-4,.1,120)
@@ -612,8 +643,108 @@ function machinery(){
  break}
  }
 }
+function cadView(){
+ const cad=spec.cad,key=spec.id??spec.kind
+ const bytes=inflateSync(Uint8Array.from(atob(cad.data),c=>c.charCodeAt(0)))
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+ let at=0
+ const groups=new Map(),bounds=new T.Box3()
+ const oak=material(0x864120,.05,.48,{map:surface('wood')})
+ const glaze=material(0x233959,.3,.19,{clearcoat:.88})
+ const colors=[orange,tealColor(),white,blue,redColor(),gold]
+ function tealColor(){return material(0x008c96,.23,.32,{clearcoat:.6})}
+ function redColor(){return material(0xc91f15,.08,.24,{clearcoat:.7})}
+ function add(i,geo,name,m,dx=0,dy=0,dz=0){
+  if(!groups.has(name))groups.set(name,layer(name,0,0,0,dx,dy,dz))
+  geo.computeBoundingBox();bounds.union(geo.boundingBox)
+  const o=new T.Mesh(geo,m);groups.get(name).add(o);geos.set('cad'+i+name,geo)
+ }
+ cad.parts.forEach(([nv,ni],i)=>{
+ const p=new Float32Array(nv),indices=new Uint32Array(ni)
+ for(let j=0;j<nv;j++,at+=2)p[j]=view.getInt16(at,true)/(key==='bricks'?20000:key===5?64:125)
+ for(let j=0;j<ni;j++,at+=4)indices[j]=(indices[j-1]||0)+view.getInt32(at,true)
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setIndex(new T.BufferAttribute(indices,1))
+ if(key!=='headphones'&&key!=='laptop'&&key!==1)geo.rotateX(-pi/2)
+ if(key===10)geo.rotateZ(pi/2)
+ if(key==='laptop'&&i>=7&&i<85)geo.translate(0,.62,0)
+ if(key==='laptop'&&i>=92)geo.rotateX(1.95*-1)
+ geo.computeVertexNormals();geo.computeBoundingBox()
+ const center=geo.boundingBox.getCenter(new T.Vector3())
+ const uv=new Float32Array(nv/3*2)
+ for(let j=0;j<nv/3;j++){
+ const n=geo.attributes.normal
+ const ax=Math.abs(n.getX(j)),ay=Math.abs(n.getY(j)),az=Math.abs(n.getZ(j))
+ uv[j*2]=p[j*3+(ax>ay&&ax>az?2:0)]*.022
+ uv[j*2+1]=p[j*3+(ay>az&&ay>ax?2:1)]*.022
+ }
+ geo.setAttribute('uv',new T.BufferAttribute(uv,2))
+ const put=(...args)=>add(i,geo,...args)
+ if(key==='bricks'){
+ const positions=[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]]
+ positions.forEach(([x,y],j)=>add(j,geo.clone().translate(x*1.008,y*1.243,0),'Brick '+(j+1),colors[j],x?1:-1,y*1.36))
+ geo.dispose()
+ }else if(key==='laptop'){
+ if(i<4)put('Expansion cards',graphite,0,-.92,1.45)
+ else if(i===4||i===91||i>=97&&i<=99)put('Hinge',dark,0,0,-.85)
+ else if(i>=7&&i<85)put('Keycaps',rubber,0,.91,.57)
+ else if(i<=6||i===85||i===86||i===87)put('Input cover',i===86?graphite:silver,0,-.12,.34)
+ else if(i<92)put('Base',silver,0,-1.39,0)
+ else if(i===92||i===104)put('Lid',i===104?dark:silver,0,1.31,-1.77)
+ else if(i===93)put('Panel',glaze,0,1.14,-.41)
+ else put('Bezel and sensors',i===105?blue:rubber,0,1.01,.98)
+ }else if(key===19){
+ if(i<4)put('Corner rail '+(i+1),graphite,Math.sign(center.x)*1.21,0,Math.sign(center.z)*1.21)
+ else if(i<=6)put(['Lower frame','Upper frame','Mid frame'][i-4],silver,0,Math.sign(center.y)*Number(i!==6)*1.62)
+ else if(i>=20&&i<24)put('Tie rods',gold,0,1.05,0)
+ else put('Mounting hardware',edge,0,0,1.92)
+ }else if(key===2||key===15){
+ const pcb=i===cad.parts.length-1
+ const high=geo.boundingBox.max.y>5
+ if(pcb)put('Circuit board',green)
+ else if(key===15&&i<10)put('Switches',graphite,0,2.25,.68)
+ else if(high)put('Through-hole parts',graphite,0,1.53,0)
+ else if(center.y<0)put('Reverse components',i%3?dark:edge,0,-1.1,-1.5)
+ else put('Surface components',i%4?dark:gold,0,1.07,.5)
+ }else if(key===1){
+ if(i)put('Machined case',oak,0,-.7,0)
+ else put('Switch plate',graphite,0,1.15,0)
+ }else if(key===10){
+ if(i===162||i===163)put(i===162?'Bottom plate':'Top plate',silver,0,0,i===162?1.55:-1.55)
+ else if(i>=164)put('Side panels',graphite,1.32,0,0)
+ else if(i===3||i===5)put('Motor',dark,0,-1.23,0)
+ else if(i===157)put('Chamber',glass,1.96,1.66,0)
+ else if(i===7||i===6)put('Mounting plates',i===7?glass:silver,0,.67,0)
+ else if(i===140||i===8||i===141||i===142)put('Blade and hub',edge,0,1.74,0)
+ else if(i===146||i===147||i===133)put('Cap',i===147?black:edge,0,2.65,0)
+ else if(i>=130)put('Fasteners',edge,-1.24,1.13,0)
+ else put('Controls',i%3?dark:copper,-1.31,-.84,0)
+ }else if(key===5){
+ if(i===21||i===20)put('Record',i===21?black:orange,0,1.02,0)
+ else if(i===22)put('Record weight',edge,0,1.93,0)
+ else if(i===8)put('Base',oak,0,-1.6,0)
+ else if(i===13)put('Platter',silver,0,.1,0)
+ else if(i>=9&&i<=12)put('Stepper drive',graphite,0,-.73,0)
+ else if(i>=14&&i<=18)put('Pivot support',silver,1.05,-.67,0)
+ else put('Tonearm',i===3?orange:dark,1.11,1.91,1.31)
+ }else if(key==='headphones'){
+ if(i===40)put('Display stand',rubber,0,-2.1,-1.41)
+ else if(i===15||i===1)put('Cushions',fabric,0,-.68,1.02)
+ else if(i===11||i===5||i===7||i===16)put(i<9?'Left housing':'Right housing',i===7||i===16?graphite:dark,i<9?-2.96:2.96,0,0)
+ else if(i===8||i===14||i===13||i===4||i===3)put(i<9?'Left grille':'Right grille',i===8||i===14?silver:black,i<9?-1.87:1.87,0,0)
+ else if(i<21||i>=36)put(i<9||i>=17&&i<21?'Left driver':'Right driver',i===17||i===36?copper:graphite,center.x<0?-.82:.82,0,0)
+ else put('Headband and pivots',i===22||i===28?rubber:graphite,0,1.37,0)
+ }
+ })
+ const scale=5.4/Math.max(...bounds.getSize(new T.Vector3()).toArray())
+ const center=bounds.getCenter(new T.Vector3())
+ groups.forEach(g=>g.children.forEach(o=>{o.geometry.translate(-center.x,-center.y,-center.z);o.geometry.scale(scale,scale,scale)}))
+}
+
+
+
 const create={headphones,bud,laptop,phone,bricks}
-;(create[spec.kind]||machinery)()
+;if(cadMode)cadView();else (create[spec.kind]||machinery)()
 // Collapse repeated hardware into one draw call per finish and layer.
 for(const entry of layers){
  const {g}=entry
@@ -645,7 +776,7 @@ if(spec.kind==='phone'){
 }
 const defaults={headphones:[-.52,.38],bud:[-.64,.38],bricks:[.63,.49],laptop:[.58,.47],phone:[.67,.52]}
 const views={0:[.38,.76],1:[.32,.67],2:[.47,.21],5:[.36,.62],6:[.97,.37],8:[.94,.29],9:[.46,.57],12:[1.05,.19],16:[1.04,.34],17:[1.1,.16],19:[.31,.44]}
-const [defaultYaw,defaultPitch]=defaults[spec.kind]||views[spec.id]||[.59,.43]
+const [defaultYaw,defaultPitch]=cadMode?({laptop:[.6,.39],headphones:[-.74,.22],bricks:[.54,.41],1:[.36,.8],2:[.58,.81],5:[.45,.74],10:[.55,.51],15:[.24,.82],19:[.52,.34]}[spec.id??spec.kind]):defaults[spec.kind]||views[spec.id]||[.59,.43]
 let yaw=defaultYaw,pitch=defaultPitch,zoom=1,amount=.8,target=.8,raf,dirty=true,visible=false,dead=false,renderer,env,ground
 const v=new T.Vector3(),bounds=new T.Box3()
 const corners=layers.map(({g})=>{
@@ -756,7 +887,7 @@ function render(w,h){
  layers.forEach(({g,origin,dir},i)=>{
  const closed=id===-1&&amount===0
  const buried={laptop:[1,2],phone:[2,3,4],bud:[3,4,5,6],headphones:[3,4]}
- g.visible=id===i||(id===-1&&!(closed&&(layers[i].buried||buried[spec.kind]?.includes(i))))
+ g.visible=id===i||(id===-1&&!(!cadMode&&closed&&(layers[i].buried||buried[spec.kind]?.includes(i))))
  
  if(!g.visible)return
  g.position.copy(origin).addScaledVector(dir,amount)
@@ -797,7 +928,7 @@ if(!framed)$('.save').onclick=()=>{
  const ctx=canvas.getContext('2d')
  ctx.fillStyle='#edece9';ctx.fillRect(0,0,3840,2160)
  render(3840,2160);ctx.drawImage(renderer.domElement,0,0);update()
- canvas.toBlob(blob=>{const a=document.createElement('a');a.download=spec.slug+'-4k.png';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)})
+ canvas.toBlob(blob=>{const a=document.createElement('a');a.download=spec.slug+(cadMode?'-cad':'')+'-4k.png';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)})
 }
 const resize=new ResizeObserver(update);resize.observe(stage)
 const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;update()});observer.observe(stage)
@@ -807,8 +938,9 @@ return ()=>{dead=true;cancelAnimationFrame(raf);resize.disconnect();observer.dis
 }
 
 
+
 const stage=ref(null)
 let cleanup
-onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Coffee Mill","id":10,"slug":"lab-coffee-mill","parts":[["valve",62,19,3],["gear",105,14,2],["iris",86,11,1],["ring",106,20,0],["glass",95,19,3]]})})
+onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Coffee Mill","id":10,"slug":"lab-coffee-mill","parts":[["valve",62,19,3],["gear",105,14,2],["iris",86,11,1],["ring",106,20,0],["glass",95,19,3]],"study":true})})
 onBeforeUnmount(()=>cleanup?.())
 </script>

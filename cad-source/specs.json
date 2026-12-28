@@ -1,0 +1,254 @@
+[
+  {
+    "kind": "bricks",
+    "title": "Interlocking Bricks",
+    "slug": "lab-bricks-cutaway",
+    "study": true
+  },
+  {
+    "kind": "machine",
+    "title": "Coffee Mill",
+    "id": 10,
+    "slug": "lab-coffee-mill",
+    "parts": [
+      [
+        "valve",
+        62,
+        19,
+        3
+      ],
+      [
+        "gear",
+        105,
+        14,
+        2
+      ],
+      [
+        "iris",
+        86,
+        11,
+        1
+      ],
+      [
+        "ring",
+        106,
+        20,
+        0
+      ],
+      [
+        "glass",
+        95,
+        19,
+        3
+      ]
+    ],
+    "study": true
+  },
+  {
+    "kind": "machine",
+    "title": "Field Microphone",
+    "id": 2,
+    "slug": "lab-field-microphone",
+    "parts": [
+      [
+        "valve",
+        54,
+        27,
+        2
+      ],
+      [
+        "coil",
+        76,
+        24,
+        1
+      ],
+      [
+        "ring",
+        94,
+        14,
+        3
+      ],
+      [
+        "grille",
+        102,
+        11,
+        1
+      ],
+      [
+        "grille",
+        88,
+        9,
+        0
+      ]
+    ],
+    "study": true
+  },
+  {
+    "kind": "headphones",
+    "title": "Studio Headphones",
+    "slug": "lab-headphones-cutaway",
+    "study": true
+  },
+  {
+    "kind": "laptop",
+    "title": "Ultrabook",
+    "slug": "lab-laptop-cutaway",
+    "study": true
+  },
+  {
+    "kind": "machine",
+    "title": "Neon Keypad",
+    "id": 1,
+    "slug": "lab-neon-keypad",
+    "parts": [
+      [
+        "plate",
+        128,
+        17,
+        2
+      ],
+      [
+        "cell",
+        100,
+        9,
+        1
+      ],
+      [
+        "board",
+        122,
+        6,
+        4
+      ],
+      [
+        "panel",
+        128,
+        5,
+        3
+      ],
+      [
+        "keys",
+        123,
+        11,
+        2
+      ]
+    ],
+    "study": true
+  },
+  {
+    "kind": "machine",
+    "title": "Portable Console",
+    "id": 15,
+    "slug": "lab-portable-console",
+    "parts": [
+      [
+        "plate",
+        140,
+        14,
+        1
+      ],
+      [
+        "board",
+        131,
+        5,
+        2
+      ],
+      [
+        "chip",
+        55,
+        6,
+        0
+      ],
+      [
+        "keys",
+        136,
+        9,
+        2
+      ],
+      [
+        "screen",
+        84,
+        5,
+        1
+      ]
+    ],
+    "study": true
+  },
+  {
+    "kind": "machine",
+    "title": "Satellite Relay",
+    "id": 19,
+    "slug": "lab-satellite-relay",
+    "parts": [
+      [
+        "board",
+        122,
+        7,
+        1
+      ],
+      [
+        "plate",
+        107,
+        10,
+        3
+      ],
+      [
+        "ring",
+        79,
+        14,
+        4
+      ],
+      [
+        "grille",
+        119,
+        5,
+        0
+      ],
+      [
+        "core",
+        24,
+        18,
+        1
+      ]
+    ],
+    "study": true
+  },
+  {
+    "kind": "machine",
+    "title": "Studio Turntable",
+    "id": 5,
+    "slug": "lab-studio-turntable",
+    "parts": [
+      [
+        "plate",
+        137,
+        13,
+        2
+      ],
+      [
+        "core",
+        70,
+        15,
+        4
+      ],
+      [
+        "ring",
+        119,
+        13,
+        1
+      ],
+      [
+        "groove",
+        133,
+        6,
+        2
+      ],
+      [
+        "dial",
+        47,
+        3,
+        4
+      ]
+    ],
+    "study": true
+  }
+]
