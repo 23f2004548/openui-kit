@@ -5,7 +5,7 @@ const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' 
 const SAFE_PATH_RE = /^components\/[a-zA-Z0-9/_-]+\.html$/
 const ASSET_BASE = (location.protocol === 'file:' || location.pathname.includes('/web/')) ? '../' : './'
 
-let pm = 'npm', source = 'all', cat = 'all', query = '', sortBy = 'featured', limit = 12, activeItem = null, modalMode = 'offline', gridObserver = null
+let pm = 'npm', cat = 'all', query = '', sortBy = 'featured', limit = 12, activeItem = null, modalMode = 'offline', gridObserver = null
 try {
   const savedPm = localStorage.getItem('openui-pm')
   if (savedPm && PM_PREFIX[savedPm]) pm = savedPm
@@ -88,7 +88,7 @@ function renderCarousel() {
       const item = ALL.find((c) => c.slug === ci.slug)
       return `<article class="c3d-card" data-i="${i}">
         <div class="c3d-art c3d-art--${ci.art}"><img src="${ASSET_BASE}components/photos/${ci.photo}.jpg" alt="" decoding="async"><span>${escHtml(ci.label)}</span></div>
-        <div><b>${escHtml(item.title)}</b><small>${escHtml(item.category)} · ${escHtml(item.source)}</small></div>
+        <div><b>${escHtml(item.title)}</b><small>${escHtml(item.category)}</small></div>
       </article>`
     }).join('')
     c3dTrack.querySelectorAll('.c3d-card').forEach((el) => {
@@ -327,7 +327,7 @@ if (accList) {
   accList.innerHTML = bItems.map((c, i) => `
     <div class="acc-item${i === 0 ? ' is-open' : ''}" data-slug="${escHtml(c.slug)}">
       <button type="button" class="acc-head">
-        <span>${escHtml(c.title)}<span class="meta">${escHtml(c.category)} · ${escHtml(c.source)}</span></span>
+        <span>${escHtml(c.title)}<span class="meta">${escHtml(c.category)}</span></span>
         <span>${i === 0 ? '−' : '+'}</span>
       </button>
       <div class="acc-body">
@@ -349,10 +349,8 @@ if (accList) {
   })
 }
 
-// 6. Full Searchable Catalog (dynamic pack-aware dropdown & chips)
 const catSel = document.getElementById('cat-sel')
 const sortSel = document.getElementById('sort-sel')
-const srcChips = document.getElementById('source-chips')
 const countEl = document.getElementById('count')
 const gridEl = document.getElementById('grid')
 const moreEl = document.getElementById('more')
@@ -362,19 +360,10 @@ function matchesQuery(c) {
 }
 
 function renderCatSelect() {
-  const pool = ALL.filter((c) => (source === 'all' || c.source === source) && matchesQuery(c))
+  const pool = ALL.filter((c) => matchesQuery(c))
   const counts = Object.create(null)
   pool.forEach((c) => { counts[c.category] = (counts[c.category] || 0) + 1 })
-  if (cat !== 'all' && !counts[cat]) {
-    const globalCount = ALL.filter((c) => c.category === cat && matchesQuery(c)).length
-    if (globalCount > 0) {
-      source = 'all'
-      Object.keys(counts).forEach((k) => delete counts[k])
-      ALL.filter(matchesQuery).forEach((c) => { counts[c.category] = (counts[c.category] || 0) + 1 })
-    } else {
-      cat = 'all'
-    }
-  }
+  if (cat !== 'all' && !counts[cat]) cat = 'all'
   const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1])
   const totalInPool = Object.values(counts).reduce((a, b) => a + b, 0)
   catSel.innerHTML =
@@ -382,43 +371,20 @@ function renderCatSelect() {
     sorted.map(([k, v]) => `<option value="${escHtml(k)}">${escHtml(k)} (${v})</option>`).join('')
   catSel.value = cat
 }
-catSel.onchange = () => { cat = catSel.value; limit = 12; renderSrcChips(); renderGrid() }
+catSel.onchange = () => { cat = catSel.value; limit = 12; renderGrid() }
 sortSel.onchange = () => { sortBy = sortSel.value; renderGrid() }
 
-const srcOrder = ['all', ...Object.keys(DATA.sources || {})]
-function renderSrcChips() {
-  const srcCounts = Object.create(null)
-  srcCounts.all = 0
-  Object.keys(DATA.sources || {}).forEach((k) => { srcCounts[k] = 0 })
-  ALL.filter((c) => (cat === 'all' || c.category === cat) && matchesQuery(c)).forEach((c) => {
-    srcCounts.all++
-    srcCounts[c.source] = (srcCounts[c.source] || 0) + 1
-  })
-  srcChips.innerHTML = srcOrder
-    .map((k) => `<button type="button" class="chip${source === k ? ' is-act' : ''}" data-src="${escHtml(k)}">${k === 'all' ? 'All packs' : escHtml(k)} (${(srcCounts[k] || 0).toLocaleString()})</button>`)
-    .join('')
-  srcChips.querySelectorAll('.chip').forEach((b) => {
-    b.onclick = () => {
-      source = b.dataset.src
-      limit = 12
-      if (cat !== 'all' && source !== 'all' && !ALL.some((c) => c.source === source && c.category === cat)) cat = 'all'
-      renderCatSelect(); renderSrcChips(); renderGrid()
-    }
-  })
-}
-
 function resetFilters() {
-  source = 'all'; cat = 'all'; query = ''; sortBy = 'featured'; limit = 12
+  cat = 'all'; query = ''; sortBy = 'featured'; limit = 12
   qEl.value = ''; sortSel.value = 'featured'
-  renderCatSelect(); renderSrcChips(); renderGrid()
+  renderCatSelect(); renderGrid()
 }
 
 function renderGrid() {
-  let list = ALL.filter((c) => (source === 'all' || c.source === source) && (cat === 'all' || c.category === cat) && matchesQuery(c))
+  let list = ALL.filter((c) => (cat === 'all' || c.category === cat) && matchesQuery(c))
   if (sortBy === 'az') list = list.slice().sort((a, b) => a.title.localeCompare(b.title))
-  else if (sortBy === 'pack') list = list.slice().sort((a, b) => a.source.localeCompare(b.source) || a.title.localeCompare(b.title))
 
-  const hasFilter = source !== 'all' || cat !== 'all' || Boolean(query)
+  const hasFilter = cat !== 'all' || Boolean(query)
   countEl.innerHTML =
     `Showing ${Math.min(limit, list.length).toLocaleString()} of ${list.length.toLocaleString()} matching components` +
     (hasFilter ? ' <button type="button" id="clear-filters" class="copy-mini">Clear filters</button>' : '')
@@ -442,7 +408,6 @@ function renderGrid() {
         </div>
         <div class="card__body" data-open-slug="${escHtml(c.slug)}">
           <div class="card__top">
-            <span class="tag${c.source === 'handcrafted' ? ' tag--hc' : ''}">${escHtml(c.source)}</span>
             <span>${escHtml(c.category)}</span>
           </div>
           <h3>${escHtml(c.title)}</h3>
@@ -529,7 +494,7 @@ function openModal(slug, push = true) {
   if(push) history.pushState({inspect:slug},'',location.href)
   activeItem = item; modalMode = 'offline'
   mTitle.textContent = item.title
-  mSub.textContent = `${item.slug} · ${item.category} · ${item.source}`
+  mSub.textContent = `${item.slug} · ${item.category}`
   mCmd.textContent = cmdFor(item.slug)
   applyModalFrame()
   modal.classList.add('is-open')
@@ -559,10 +524,10 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal()
 document.getElementById('m-copy').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug), e.currentTarget, 'Copy CLI')
 document.getElementById('m-copy-vue').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug, '--format vue'), e.currentTarget, 'Copy Vue CLI')
 
-qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); limit = 12; renderCatSelect(); renderSrcChips(); renderGrid() })
+qEl.addEventListener('input', () => { query = qEl.value.trim().toLowerCase(); limit = 12; renderCatSelect(); renderGrid() })
 moreEl.onclick = () => { limit += 12; renderGrid() }
 
 renderCatSelect()
-renderSrcChips()
+
 renderGrid()
 

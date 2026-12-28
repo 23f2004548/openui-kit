@@ -7,7 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="description" content="Official documentation for OpenUI Kit — installation, Vue 3 SFC & offline HTML guides, 13 engine API tables, CLI reference, MCP setup, and security model." />
     <title>Introduction — OpenUI Kit Docs</title>
-    <link rel="stylesheet" href="./docs.css?v=8" />
+    <link rel="stylesheet" href="./docs.css?v=9" />
   </head>
   <body>
     <a href="#main-article" class="skip-link">Skip to content</a>
@@ -53,8 +53,8 @@
           <button type="button" class="sb-link" data-doc="structure">Project Structure</button>
         </div>
         <div class="sb-group">
-          <div class="sb-group__title">Library &amp; Packs</div>
-          <button type="button" class="sb-link" data-doc="packs">Component Packs <span class="sb-pill">2,212</span></button>
+          <div class="sb-group__title">Library</div>
+          <button type="button" class="sb-link" data-doc="packs">Browse components <span class="sb-pill">2,212</span></button>
           <button type="button" class="sb-link" data-doc="api">Component API &amp; Props</button>
           <button type="button" class="sb-link" data-doc="theming">Theming &amp; CSS</button>
         </div>
@@ -117,7 +117,7 @@
           <ul>
             <li><strong>Own the code:</strong> Like shadcn/ui, components are copied directly into your repo — no locked runtime dependencies.</li>
             <li><strong>Offline-first:</strong> Every component ships as a zero-dependency vanilla JS offline HTML file with zero external URLs.</li>
-            <li><strong>Vue 3 ready:</strong> Includes the handcrafted <code class="inline-code">AiFluidBlob.vue</code> SFC plus clean mount-only Vue 3 SFC wrapping via <code class="inline-code">--format vue</code>.</li>
+            <li><strong>Vue 3 ready:</strong> Includes the <code class="inline-code">AiFluidBlob.vue</code> SFC plus clean mount-only Vue 3 SFC wrapping via <code class="inline-code">--format vue</code>.</li>
             <li><strong>Agent-native:</strong> Ships a built-in stdio JSON-RPC 2.0 MCP server (<code class="inline-code">openui-mcp</code>) with 4 tools.</li>
           </ul>
 
@@ -125,8 +125,7 @@
           <div class="callout">
             <div class="callout__title">Clean-Room Transparency</div>
             All components in OpenUI Kit are original clean-room recreations built from public previews and descriptions.
-            The flagship <strong>AI Fluid Blob</strong> and the <strong>10 / 20 / 50</strong> packs are bespoke handcrafted implementations;
-            the high-volume <strong>200</strong>, <strong>1,000</strong>, and <strong>OriginKit (931)</strong> packs share 13 modular interactive engines
+            Many components share 13 modular interactive engines
             (<code class="inline-code">shader</code>, <code class="inline-code">glass</code>, <code class="inline-code">ai</code>, <code class="inline-code">kpi</code>, <code class="inline-code">fx</code>, <code class="inline-code">card3d</code>, <code class="inline-code">btn</code>, <code class="inline-code">text</code>, <code class="inline-code">form</code>, <code class="inline-code">block</code>, <code class="inline-code">loader</code>, <code class="inline-code">border</code>, <code class="inline-code">game</code>).
           </div>
 
@@ -310,7 +309,7 @@ const aiState = ref('speaking')
 
           <h2 id="qs-wrapped">Wrapped Vue SFCs (<code class="inline-code">--format vue</code>)</h2>
           <p>
-            For any non-handcrafted component, the CLI strips the demo sidebar/controls HTML wiring and emits a clean mount-only Vue 3 SFC with an <code class="inline-code">options</code> prop, reactive <code class="inline-code">watch()</code>, exposed <code class="inline-code">replay()</code> / <code class="inline-code">update()</code>, and automatic <code class="inline-code">onBeforeUnmount(() =&gt; inst.destroy())</code> cleanup:
+            For components without a dedicated Vue file, the CLI strips the demo sidebar/controls HTML wiring and emits a clean mount-only Vue 3 SFC with an <code class="inline-code">options</code> prop, reactive <code class="inline-code">watch()</code>, exposed <code class="inline-code">replay()</code> / <code class="inline-code">update()</code>, and automatic <code class="inline-code">onBeforeUnmount(() =&gt; inst.destroy())</code> cleanup:
           </p>
           <div class="code-wrap">
             <div class="code-head">
@@ -365,13 +364,6 @@ blob.destroy()</code></pre>
             </div>
             <pre><code>openui-kit/
 ├── components/
-│   ├── handcrafted/               # AiFluidBlob (Vue SFC, offline HTML, Vue CDN HTML)
-│   ├── lightswind-10-components/  # 10 curated Pro-style components (20 HTML + index)
-│   ├── lightswind-20-components/  # 20 unique interactive components (40 HTML + index)
-│   ├── lightswind-50-components/  # 50 unique interactive components (100 HTML + index)
-│   ├── lightswind-200-components/ # 200 components across 10 engines (400 HTML + index)
-│   ├── lightswind-1000-files/     # 1,000 preset components (2,000 HTML + index)
-│   └── originkit-components/      # 931 OriginKit recreations (1,862 HTML + index)
 ├── packages/
 │   ├── cli/
 │   │   ├── package.json
@@ -399,44 +391,15 @@ blob.destroy()</code></pre>
         </article>
 
         <!-- 5. COMPONENT PACKS -->
-        <article class="doc-page" data-doc="packs" data-group="Library & Packs" data-title="Component Packs">
-          <h1>Component Packs</h1>
-          <p class="lead">
-            All <strong>2,212</strong> components are organized into 7 packs and <strong>44</strong> categories.
-            Every component ships both an offline zero-dependency HTML file and an online Vue 3 CDN HTML file (with pinned <code class="inline-code">vue@3.5.48</code> + SHA-384 SRI).
-          </p>
-
-          <h2 id="packs-table">Pack Breakdown</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Pack ID</th><th>Components</th><th>HTML Files</th><th>Categories</th></tr>
-              </thead>
-              <tbody>
-                <tr><td><code>handcrafted</code></td><td>1</td><td>2 (+ 1 <code class="inline-code">.vue</code>)</td><td>AI &amp; Neural (flagship 3D glass orb shader)</td></tr>
-                <tr><td><code>lightswind-10</code></td><td>10</td><td>20</td><td>3D &amp; Galleries (pin, marquee, carousels, planet system)</td></tr>
-                <tr><td><code>lightswind-20</code></td><td>20</td><td>40</td><td>Shaders &amp; 3D (holographic deck, tubelight navbar, aurora)</td></tr>
-                <tr><td><code>lightswind-50</code></td><td>50</td><td>100</td><td>Pro Interactive, 3D Elements, Backgrounds, Navigation, Cards &amp; Borders, Buttons, Cursors, Scroll &amp; Motion, AI Charts, Shaders, Text Effects</td></tr>
-                <tr><td><code>lightswind-200</code></td><td>200</td><td>400</td><td>10 categories (20 each): AI &amp; Neural, Analytics &amp; KPI, Forms &amp; Auth, Liquid Glass, WebGL Shaders, 3D Showcase, Blocks &amp; Layout, Particles &amp; Cursors, Text Effects, Buttons &amp; UI</td></tr>
-                <tr><td><code>lightswind-1000</code></td><td>1,000</td><td>2,000</td><td>10 categories (100 each): 3D Blocks &amp; Cards, SaaS Blocks, WebGL Shaders, Analytics &amp; KPI, Liquid Glass, Text Effects, AI &amp; Neural, Forms &amp; Auth, Particles &amp; Cursors, Buttons &amp; Actions</td></tr>
-                <tr><td><code>originkit</code></td><td>931</td><td>1,862</td><td>21 categories: Background (314), Interactive Elements (145), Animations (116), Text (95), Image Gallery (62), Image (44), Loader (31), Button (30), Cursor (24), Carousels (9), Games (8), Galleries &amp; Card Stacks (8), Cards &amp; Badges (8), Tabs &amp; Selectors (6), Navigation (6), Text Effects (5), Inputs &amp; Forms (5), Border (4), Buttons &amp; Toggles (4), Sliders &amp; Progress (4), Widgets &amp; Media (3)</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h2 id="packs-3d">Finding 3D &amp; Block Categories</h2>
-          <p>When browsing the portal, select <strong>All packs</strong> to see every 3D and Block category across the full library:</p>
-          <ul>
-            <li><strong>3D Blocks &amp; Cards (100)</strong> and <strong>SaaS Blocks (100)</strong> → <code class="inline-code">lightswind-1000</code></li>
-            <li><strong>3D Showcase (20)</strong> and <strong>Blocks &amp; Layout (20)</strong> → <code class="inline-code">lightswind-200</code></li>
-            <li><strong>Shaders &amp; 3D (20)</strong> → <code class="inline-code">lightswind-20</code></li>
-            <li><strong>3D &amp; Galleries (10)</strong> → <code class="inline-code">lightswind-10</code></li>
-            <li><strong>3D Elements (7)</strong> → <code class="inline-code">lightswind-50</code></li>
-          </ul>
+        <article class="doc-page" data-doc="packs" data-group="Library" data-title="Browse components">
+          <h1>Browse components</h1>
+          <p>Search all 2,212 components in <a href="./explore.html">Explore</a>. Choose Creative or Functional to narrow the results.</p>
+          <h2 id="packs-3d">Find 3D components</h2>
+          <p>Search for <a href="./explore.html?q=3d">3D</a> or choose a category in the sidebar. On a phone, open the menu and select Show results.</p>
         </article>
 
         <!-- 6. COMPONENT API & PROPS -->
-        <article class="doc-page" data-doc="api" data-group="Library & Packs" data-title="Component API & Props">
+        <article class="doc-page" data-doc="api" data-group="Library" data-title="Component API & Props">
           <h1>Component API &amp; Props</h1>
           <p class="lead">
             Reference for the flagship <code class="inline-code">AiFluidBlob.vue</code> SFC props, the universal engine lifecycle, and exact <code class="inline-code">options</code> keys for all 13 modular engines.
@@ -493,16 +456,16 @@ blob.destroy()</code></pre>
                 <tr><td><code>text</code></td><td><code>color</code>, <code>speed</code></td><td><code>scramble</code>, <code>counter</code>, <code>type</code>, <code>stroke</code>, <code>neon</code></td></tr>
                 <tr><td><code>form</code></td><td><code>accent</code>, <code>seats</code></td><td><code>otp</code>, <code>calc</code> (live in-place slider), <code>auth</code>, default</td></tr>
                 <tr><td><code>block</code></td><td><code>accent</code>, <code>active</code></td><td>Selectable 6-tile modular SaaS section grid</td></tr>
-                <tr><td><code>loader</code></td><td><code>color</code>, <code>speed</code></td><td>Multi-ring concentric CSS spinner (OriginKit)</td></tr>
-                <tr><td><code>border</code></td><td><code>color</code></td><td>Animated conic-gradient glowing border card (OriginKit)</td></tr>
-                <tr><td><code>game</code></td><td><code>accent</code></td><td>Playable Arrow-Key canvas Snake grid (OriginKit)</td></tr>
+                <tr><td><code>loader</code></td><td><code>color</code>, <code>speed</code></td><td>Multi-ring concentric CSS spinner</td></tr>
+                <tr><td><code>border</code></td><td><code>color</code></td><td>Animated conic-gradient glowing border card</td></tr>
+                <tr><td><code>game</code></td><td><code>accent</code></td><td>Playable Arrow-Key canvas Snake grid</td></tr>
               </tbody>
             </table>
           </div>
         </article>
 
         <!-- 7. THEMING & CSS -->
-        <article class="doc-page" data-doc="theming" data-group="Library & Packs" data-title="Theming & CSS">
+        <article class="doc-page" data-doc="theming" data-group="Library" data-title="Theming & CSS">
           <h1>Theming &amp; CSS</h1>
           <p class="lead">
             Customize colors, surfaces, borders, and typography globally with CSS custom properties — no build step or Tailwind config required.
@@ -556,7 +519,7 @@ blob.destroy()</code></pre>
               <tbody>
                 <tr><td><code>init</code></td><td><code>--framework vue|html</code>, <code>--dir &lt;path&gt;</code>, <code>--registry &lt;https-url&gt;</code></td><td>Writes <code class="inline-code">openui.json</code> in the current directory.</td></tr>
                 <tr><td><code>categories</code></td><td>—</td><td>Prints all 44 categories sorted by component count.</td></tr>
-                <tr><td><code>list [filter]</code></td><td><code>--limit &lt;n&gt;</code></td><td>Lists components filtered by category or pack name.</td></tr>
+                <tr><td><code>list [filter]</code></td><td><code>--limit &lt;n&gt;</code></td><td>Lists components filtered by category.</td></tr>
                 <tr><td><code>search &lt;query&gt;</code></td><td><code>--limit &lt;n&gt;</code></td><td>Searches slugs, titles, categories, and descriptions.</td></tr>
                 <tr><td><code>info &lt;slug&gt;</code></td><td>—</td><td>Shows metadata and copy-paste install commands for all package managers.</td></tr>
                 <tr><td><code>add &lt;slug&gt;</code></td><td><code>--format offline|online|vue</code>, <code>--dir &lt;path&gt;</code>, <code>--force</code></td><td>Installs component (defaults to <code class="inline-code">openui.json</code>'s <code class="inline-code">defaultFormat</code>). Refuses overwrite unless <code class="inline-code">--force</code> is set.</td></tr>
@@ -737,11 +700,11 @@ npm publish --access public --provenance</code></pre>
 
           <h2 id="cl-100"><span class="badge-ver">v1.0.0</span> — December 2026</h2>
           <ul>
-            <li><strong>Documentation site upgraded:</strong> 13-page Lightswind/shadcn/Vue-inspired docs with combined Docs + 2,212 Component <code class="inline-code">Ctrl+K</code> search, arrow-key navigation, heading anchor links, Back/Forward history, <code class="inline-code">localStorage</code> PM persistence, and all 13 engine API tables.</li>
+            <li><strong>Documentation site upgraded:</strong> 13-page docs with combined Docs + 2,212 Component <code class="inline-code">Ctrl+K</code> search, arrow-key navigation, heading anchor links, Back/Forward history, <code class="inline-code">localStorage</code> PM persistence, and all 13 engine API tables.</li>
             <li><strong>Clean Vue SFC wrapper:</strong> <code class="inline-code">openui add --format vue</code> now strips demo panel DOM code and emits a clean mount-only SFC with <code class="inline-code">options</code> prop, reactive updates, and <code class="inline-code">onBeforeUnmount</code> cleanup.</li>
             <li><strong>Security hardening:</strong> Strict CSP, opaque-origin <code class="inline-code">sandbox="allow-scripts"</code> previews, pinned <code class="inline-code">vue@3.5.48</code> with SHA-384 SRI across all 2,212 online files, HTTPS-enforced CLI/MCP, traversal/overwrite guards, <code class="inline-code">OPENUI_ALLOWED_ROOT</code>, SHA-pinned GitHub Actions, <code class="inline-code">SECURITY.md</code>, and Dependabot.</li>
             <li><strong>Full engine debug pass:</strong> Fixed real clipboard copy in <code class="inline-code">ai:code</code> (286 files), in-place <code class="inline-code">calc</code> slider updates (258 files), stroke/neon color sync (440 files), WebGL cleanup &amp; CSS fallback (1,054 files), and pointer listener cleanup (1,064 files).</li>
-            <li><strong>Initial library release:</strong> 2,212 unique clean-room components across 7 packs, zero-dependency CLI, stdio MCP server, and GitHub Pages auto-deploy.</li>
+            <li><strong>Initial library release:</strong> 2,212 unique clean-room components, zero-dependency CLI, stdio MCP server, and GitHub Pages auto-deploy.</li>
           </ul>
         </article>
 
@@ -758,8 +721,7 @@ npm publish --access public --provenance</code></pre>
 
           <h2 id="faq-zero">Why did a category show 0 results previously?</h2>
           <p>
-            Each 3D and Block category lives inside a specific pack (for example, all 100 <em>3D Blocks &amp; Cards</em> are inside <code class="inline-code">lightswind-1000</code>).
-            The portal now dynamically syncs the category dropdown and pack chips and automatically switches to <strong>All packs</strong> when needed.
+            Clear the search and select All categories to see the full library.
           </p>
 
           <h2 id="faq-npm">Can I use the CLI before it is published to npm?</h2>
@@ -805,7 +767,7 @@ npm publish --access public --provenance</code></pre>
     </div>
 
     <script src="./catalog.js"></script>
-    <script src="./docs.js?v=8"></script>
+    <script src="./docs.js?v=9"></script>
   </body>
 </html>
 

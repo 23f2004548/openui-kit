@@ -75,9 +75,7 @@
   const isFunctional = (c) => FUNCTIONAL_CATS.has(c.category)
 
   function matchesQuick(c) {
-    if (quickFilter === 'handcrafted') return c.source === 'handcrafted' || c.source === 'lightswind-10' || c.source === 'lightswind-20' || c.source === 'lightswind-50'
     if (quickFilter === 'shaders') return /3d|shader|aurora|webgl|glass|orb/i.test(c.category + ' ' + c.title)
-    if (quickFilter === 'originkit') return c.source === 'originkit'
     return true
   }
 
@@ -199,7 +197,6 @@
           </div>
           <button type="button" class="ecard__foot" data-fs-slug="${esc(c.slug)}">
             <span class="ecard__title">${esc(c.title)}</span>
-            <span class="ecard__meta">${esc(c.source)}</span>
           </button>
         </article>
       `
@@ -293,7 +290,7 @@
     }
     activeSlug = slug
     fsTitle.textContent = item.title
-    fsSub.textContent = `${item.slug} · ${item.category} · ${item.source}`
+    fsSub.textContent = `${item.slug} · ${item.category}`
     applyFsFrame(item)
     fsPage.classList.add('is-open')
     document.title = `${item.title} — OpenUI Kit Explore`
@@ -433,7 +430,7 @@
   function restore(){
     const p = new URLSearchParams(location.search)
     mode = ['creative','functional'].includes(p.get('mode')) ? p.get('mode') : 'all'
-    quickFilter = ['handcrafted','shaders','originkit'].includes(p.get('filter')) ? p.get('filter') : 'all'
+    quickFilter = p.get('filter') === 'shaders' ? p.get('filter') : 'all'
     activeCat = ALL.some(c=>c.category===p.get('cat')) ? p.get('cat') : 'all'
     query = (p.get('q')||'').trim().toLowerCase()
     qEl.value = query

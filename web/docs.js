@@ -340,7 +340,7 @@
         const title = document.createElement('b')
         title.textContent = c.title
         const sub = document.createElement('span')
-        sub.textContent = `${c.category} · ${c.source}`
+        sub.textContent = `${c.category}`
         b.append(title, sub)
         b.addEventListener('click', action)
         currentSearchActions.push(action)
