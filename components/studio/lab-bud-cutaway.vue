@@ -941,6 +941,6 @@ return ()=>{dead=true;cancelAnimationFrame(raf);resize.disconnect();observer.dis
 
 const stage=ref(null)
 let cleanup
-onMounted(()=>{cleanup=mount(stage.value,{"kind":"bud","title":"Wireless Earbud","slug":"lab-bud-cutaway"})})
+onMounted(()=>{cleanup=mount(stage.value,{"kind":"bud","title":"Wireless Earbud","slug":"lab-bud-cutaway","study":true})})
 onBeforeUnmount(()=>cleanup?.())
 </script>

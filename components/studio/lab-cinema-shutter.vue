@@ -941,6 +941,6 @@ return ()=>{dead=true;cancelAnimationFrame(raf);resize.disconnect();observer.dis
 
 const stage=ref(null)
 let cleanup
-onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Cinema Shutter","id":17,"slug":"lab-cinema-shutter","parts":[["board",106,7,1],["sensor",86,4,2],["iris",110,16,1],["ring",118,12,0],["glass",113,4,1]]})})
+onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Cinema Shutter","id":17,"slug":"lab-cinema-shutter","parts":[["board",106,7,1],["sensor",86,4,2],["iris",110,16,1],["ring",118,12,0],["glass",113,4,1]],"study":true})})
 onBeforeUnmount(()=>cleanup?.())
 </script>

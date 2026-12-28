@@ -941,6 +941,6 @@ return ()=>{dead=true;cancelAnimationFrame(raf);resize.disconnect();observer.dis
 
 const stage=ref(null)
 let cleanup
-onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Chrono Reserve","id":0,"slug":"lab-chrono-reserve","parts":[["case",105,24,3],["gear",83,10,2],["gear",55,9,1],["dial",106,8,1],["glass",104,4,3]]})})
+onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Chrono Reserve","id":0,"slug":"lab-chrono-reserve","parts":[["case",105,24,3],["gear",83,10,2],["gear",55,9,1],["dial",106,8,1],["glass",104,4,3]],"study":true})})
 onBeforeUnmount(()=>cleanup?.())
 </script>

@@ -941,6 +941,6 @@ return ()=>{dead=true;cancelAnimationFrame(raf);resize.disconnect();observer.dis
 
 const stage=ref(null)
 let cleanup
-onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Quartz Sensor","id":4,"slug":"lab-quartz-sensor","parts":[["plate",115,10,2],["board",101,6,1],["chip",58,10,3],["sensor",89,8,1],["crystal",68,9,2]]})})
+onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Quartz Sensor","id":4,"slug":"lab-quartz-sensor","parts":[["plate",115,10,2],["board",101,6,1],["chip",58,10,3],["sensor",89,8,1],["crystal",68,9,2]],"study":true})})
 onBeforeUnmount(()=>cleanup?.())
 </script>

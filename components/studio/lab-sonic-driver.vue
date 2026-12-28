@@ -941,6 +941,6 @@ return ()=>{dead=true;cancelAnimationFrame(raf);resize.disconnect();observer.dis
 
 const stage=ref(null)
 let cleanup
-onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Sonic Driver","id":12,"slug":"lab-sonic-driver","parts":[["grille",105,11,1],["ring",117,8,3],["coil",67,23,2],["glass",74,7,1],["ring",115,17,2],["grille",114,5,2]]})})
+onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Sonic Driver","id":12,"slug":"lab-sonic-driver","parts":[["grille",105,11,1],["ring",117,8,3],["coil",67,23,2],["glass",74,7,1],["ring",115,17,2],["grille",114,5,2]],"study":true})})
 onBeforeUnmount(()=>cleanup?.())
 </script>
