@@ -1,7 +1,7 @@
 {
   "name": "@23f2004548/openui-kit",
   "version": "1.0.0",
-  "description": "Free, open-source UI component library (2,222+ components) with zero-dependency CLI (npm/pnpm/yarn/bun) and stdio MCP server for AI agents.",
+  "description": "Free, open-source UI component library (2,242+ components) with zero-dependency CLI (npm/pnpm/yarn/bun) and stdio MCP server for AI agents.",
   "license": "MIT",
   "type": "module",
   "publishConfig": {

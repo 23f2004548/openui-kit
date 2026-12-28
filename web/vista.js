@@ -1,7 +1,11 @@
 ;(() => {
   const button = document.querySelector('#motion')
   const groups = {
-    'New releases': [["prism-lens","Prism Lens"],["drift-desktop","Drift Desktop"],["pulse-island","Pulse Island"],["tidal-glass","Tidal Glass"],["silk-field","Silk Field"],["lumen-stage","Lumen Stage"],["atlas-infinite","Atlas Infinite"],["halo-configurator","Halo Configurator"],["folio-turn","Folio Turn"],["spring-board","Spring Board"]],
+    'Worlds': [["koi-post","Koi Post"],["last-tram","Last Tram"],["estuary-chart","Estuary Chart"],["lunar-index","Lunar Index"],["after-hours","After Hours"]],
+    'Design tools': [["curve-lab","Curve Lab"],["print-register","Print Register"],["pixel-foundry","Pixel Foundry"],["patchwork-press","Patchwork Press"],["pigment-desk","Pigment Desk"]],
+    'Playground': [["pendulum-choir","Pendulum Choir"],["grain-vault","Grain Vault"],["relay-path","Relay Path"],["arc-court","Arc Court"],["fulcrum","Fulcrum"]],
+    'Everyday': [["meridian-meet","Meridian Meet"],["matinee-seats","Matinee Seats"],["supper-split","Supper Split"],["habit-weave","Habit Weave"],["ribbon-budget","Ribbon Budget"]],
+    'Studio': [["prism-lens","Prism Lens"],["drift-desktop","Drift Desktop"],["pulse-island","Pulse Island"],["tidal-glass","Tidal Glass"],["silk-field","Silk Field"],["lumen-stage","Lumen Stage"],["atlas-infinite","Atlas Infinite"],["halo-configurator","Halo Configurator"],["folio-turn","Folio Turn"],["spring-board","Spring Board"]],
     'Website UI': [
       ['functional-magnetic-dock','Magnetic dock'],
       ['liquid-glass-control-center','Glass control center'],

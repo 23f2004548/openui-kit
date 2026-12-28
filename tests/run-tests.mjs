@@ -101,7 +101,7 @@ const cliTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'openui-ci-cli-'))
 const cliEnv = { ...process.env, OPENUI_REGISTRY_URL: 'http://127.0.0.1:1' }
 try {
   const rCat = spawnSync(process.execPath, [CLI, 'categories'], { cwd: cliTmp, encoding: 'utf8', env: cliEnv })
-  record('CLI', 'categories (local fallback)', rCat.status === 0 && rCat.stdout.includes('2222'))
+  record('CLI', 'categories (local fallback)', rCat.status === 0 && rCat.stdout.includes('2242'))
 
   const rBadHttp = spawnSync(process.execPath, [CLI, 'categories'], { cwd: cliTmp, encoding: 'utf8', env: { ...process.env, OPENUI_REGISTRY_URL: 'http://evil.example.com' } })
   record('CLI', 'rejects insecure http:// registry', rBadHttp.status !== 0 && /https/i.test(rBadHttp.stderr))
