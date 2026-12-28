@@ -227,7 +227,7 @@ box.querySelectorAll('button')[j]?.focus({preventScroll:true})
 }
 box.querySelector('.choices').append(b)
 })
-box.oninput=e=>{
+box.onkeydown=e=>{if(e.key==='Enter'&&e.target.type==='search')box.querySelector('button:not([hidden])')?.click()};box.oninput=e=>{
 let el=e.target
 if(el.type==='search')box.querySelectorAll('button').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(el.value.toLowerCase()))
 if(el.type==='color')box.style.setProperty('--tone',el.value)

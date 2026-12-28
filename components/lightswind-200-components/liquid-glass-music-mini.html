@@ -229,7 +229,7 @@ if(['input','otp','range','drop'].includes(mode)){
 let inputs=[...box.querySelectorAll('input')]
 result.textContent=inputs.some(el=>!el.value.trim()||!el.checkValidity()||mode==='otp'&&!/^\d$/.test(el.value))?'Complete the highlighted form':test(/vault|api/)?'demo_'+Math.random().toString(36).slice(2):'✓ Preview complete'
 return}
-value=j;if(mode==='level')opts.level=[20,55,92][j];render()
+if(mode==='music'){value=(value+(j===0?2:1))%3;box.classList.remove('playing');render();return}value=j;if(mode==='level')opts.level=[20,55,92][j];render()
 box.querySelector('output').textContent='✓ '+item
 box.querySelectorAll('button')[j]?.focus({preventScroll:true})
 }

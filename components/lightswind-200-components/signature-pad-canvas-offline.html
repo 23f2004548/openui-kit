@@ -222,12 +222,12 @@ const buttons=['input','otp','range','drop'].includes(mode)?[label]:mode==='spli
 box.innerHTML='<header><i></i>'+spec.title+'</header>'+content+'<p></p><div class="fields">'+field+'</div><div class="choices"></div><output aria-live="polite"></output>'
 box.querySelector('p').textContent=detail
 const pad=box.querySelector('canvas')
-if(pad){const pen=pad.getContext('2d');pen.lineWidth=2;pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pen.beginPath();pen.moveTo(e.offsetX*248/pad.clientWidth,e.offsetY*86/pad.clientHeight)};pad.onpointermove=e=>{if(e.buttons){pen.lineTo(e.offsetX*248/pad.clientWidth,e.offsetY*86/pad.clientHeight);pen.stroke()}}}
+if(pad){const pen=pad.getContext('2d');pen.lineWidth=2;pad.onpointerdown=e=>{result.textContent="";pad.setPointerCapture(e.pointerId);pen.beginPath();pen.moveTo(e.offsetX*248/pad.clientWidth,e.offsetY*86/pad.clientHeight)};pad.onpointermove=e=>{if(e.buttons){pen.lineTo(e.offsetX*248/pad.clientWidth,e.offsetY*86/pad.clientHeight);pen.stroke()}}}
 let result=box.querySelector('output')
 buttons.forEach((item,j)=>{
 let b=document.createElement('button');b.type='button';b.textContent=item;b.setAttribute('aria-pressed',j===value)
 b.onclick=()=>{
-if(pad){pad.width=248;return}
+if(pad){pad.getContext('2d').clearRect(0,0,pad.width,pad.height);result.textContent='Cleared';return}
 if(test(/tags|chips/)){let input=box.querySelector('input');if(input.value.trim()){let tag=document.createElement('button');tag.textContent=input.value+' ×';tag.onclick=()=>tag.remove();result.append(tag);input.value=''}return}
 if(mode==='timer'&&j===0){clearInterval(timer);let n=60;timer=setInterval(()=>{box.querySelector('p').textContent='00:'+String(--n).padStart(2,'0');if(!n)clearInterval(timer)},1000);return}
 if(mode==='music'&&j===1){b.textContent=box.classList.toggle('playing')?'Pause':'Play';return}

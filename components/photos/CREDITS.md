@@ -704,3 +704,39 @@ Photos from [Unsplash](https://unsplash.com/license), including selections found
 | gravitygallery | 3 | [Sudarshan Bhat](https://unsplash.com/photos/jgLTHYKnd5Q) |
 | gravitygallery | 4 | [Steve Richey](https://unsplash.com/photos/M-1MRfncLk0) |
 | gravitygallery | 5 | [Charles S.](https://unsplash.com/photos/lvSDZw6V8nw) |
+
+## Restored gallery images
+
+| Demo | Position | Source |
+|---|---|---|
+| blurcarousel | 1 | [Sylvain Guiheneuc](https://unsplash.com/photos/hIMdKs_0cSE) |
+| blurcarousel | 2 | [Zwaddi](https://unsplash.com/photos/YvYBOSiBJE8) |
+| blurcarousel | 3 | [Forrest Cavale](https://unsplash.com/photos/qfmd9bu7IgA) |
+| blurcarousel | 4 | [Samuel Zeller](https://unsplash.com/photos/9RqA6tnT0gA) |
+| draggable-grid | 1 | [Colton  Brown](https://unsplash.com/photos/aQoOdWdYpis) |
+| draggable-grid | 2 | [Isaak Dury](https://unsplash.com/photos/YhZbnxqtooM) |
+| draggable-grid | 3 | [Jonas Eriksson](https://unsplash.com/photos/BeD3vjQ8SI0) |
+| draggable-grid | 4 | [Jenna Beekhuis](https://unsplash.com/photos/Bm0Ja6LZWl4) |
+| draggable-grid | 5 | [Sven Scheuermeier](https://unsplash.com/photos/VNseEaTt9w4) |
+| draggable-grid | 6 | [Dmitry Sytnik](https://unsplash.com/photos/bW2vHKCxbx4) |
+| draggable-grid | 7 | [Lukas Schweizer](https://unsplash.com/photos/9VWOr22LhVI) |
+| draggable-grid | 8 | [Dakota Roos](https://unsplash.com/photos/Ok7BPF_XcN4) |
+| roundcarousel | 1 | [Ry Van](https://unsplash.com/photos/2UbJtgQp8VQ) |
+| roundcarousel | 2 | [Paul Jarvis](https://unsplash.com/photos/9702xTENR-M) |
+| roundcarousel | 3 | [J Duclos](https://unsplash.com/photos/6qORI5j_6n8) |
+| roundcarousel | 4 | [Bethany Legg](https://unsplash.com/photos/wJYricpDGM0) |
+| roundcarousel | 5 | [Joeri Römer](https://unsplash.com/photos/Xne1N4yZuOY) |
+| roundcarousel | 6 | [Christian Bardenhorst](https://unsplash.com/photos/8lMhzUjD1Wk) |
+| roundcarousel | 7 | [David Marcu](https://unsplash.com/photos/CaQ_KITtnVY) |
+| roundcarousel | 8 | [Thomas BRAULT](https://unsplash.com/photos/BnYkT95oHHg) |
+| coverflowgallery | 1 | [Roksolana Zasiadko](https://unsplash.com/photos/LyeduBb2Auk) |
+| coverflowgallery | 2 | [hieu le](https://unsplash.com/photos/SrkuyPb3aUk) |
+| coverflowgallery | 3 | [Luke Pamer](https://unsplash.com/photos/oUhr-qMTJoc) |
+| coverflowgallery | 4 | [Joshua Earle](https://unsplash.com/photos/ZMcLVBi9xx4) |
+| coverflowgallery | 5 | [Jake Melara](https://unsplash.com/photos/bA68bHUS9mA) |
+| hover-image-reveal | 1 | [Olu Eletu](https://unsplash.com/photos/omKdUQ9R3Zo) |
+| hover-image-reveal | 2 | [Sergey Zolkin](https://unsplash.com/photos/oDnfkgrxL64) |
+| hover-image-reveal | 3 | [Lechon Kirb](https://unsplash.com/photos/5tniytQs68E) |
+| hover-image-reveal | 4 | [David Marcu](https://unsplash.com/photos/JZXAr--Qdf4) |
+| hover-image-reveal | 5 | [Jordan Sanchez](https://unsplash.com/photos/sLraJyotfeY) |
+| dot-image-reveal | 1 | [Israel Sundseth](https://unsplash.com/photos/BYu8ITUWMfc) |

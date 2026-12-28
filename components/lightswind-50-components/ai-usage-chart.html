@@ -113,6 +113,22 @@ function createAiUsageChart(container, initial = {}) {
     }
     svg.innerHTML = inner;
     svg.querySelectorAll('[data-v]').forEach((el)=>{
+      const plot=el.ownerSVGElement
+      el.setAttribute('tabindex','0')
+      el.onfocus=()=>el.dispatchEvent(new Event('pointerenter'))
+      if(plot){
+        const inspect=event=>{
+          const marks=[...plot.querySelectorAll('[data-v]')]
+          let best=null,distance=Infinity
+          for(const mark of marks){
+            const box=mark.getBoundingClientRect(),dx=Math.abs(event.clientX-box.left-box.width/2)
+            if(dx<distance){best=mark;distance=dx}
+          }
+          if(best)best.dispatchEvent(new Event('pointerenter'))
+        }
+        plot.style.touchAction='pan-y'
+        plot.onpointermove=plot.onpointerdown=inspect
+      }
       el.addEventListener('pointerenter',()=>{ tip.textContent = 'Period '+(Number(el.dataset.i)+1)+': '+(Number(el.dataset.v)*12.4).toFixed(1)+'k tokens'; });
     });
   }

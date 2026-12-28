@@ -145,12 +145,19 @@ function createForgeText(container, initial = {}) {
   }
   function onMove(e) { const r = word.getBoundingClientRect(); tx = e.clientX - r.left; hy = e.clientY - r.top; targetHot = 1; }
   function onLeave() { targetHot = 0; }
-  container.addEventListener('pointermove', onMove); container.addEventListener('pointerleave', onLeave);
+  let idleReset
+  function tap(event){
+    if(event.pointerType==='mouse')return
+    clearTimeout(idleReset);onMove(event);idleReset=setTimeout(onLeave,1350)
+  }
+  const leave=event=>{if(event.pointerType==='mouse')onLeave();else tap(event)}
+  container.addEventListener('pointerdown',tap)
+  container.addEventListener('pointermove', onMove); container.addEventListener('pointerleave', leave);
   rafId = requestAnimationFrame(tick);
   return {
     update(next) { Object.assign(opts, next); word.textContent = opts.text; },
     replay() { tx = 0; targetHot = 1; setTimeout(() => { targetHot = 0; }, 1200); },
-    destroy() { cancelAnimationFrame(rafId); container.removeEventListener('pointermove', onMove); container.removeEventListener('pointerleave', onLeave); },
+    destroy() { cancelAnimationFrame(rafId); container.removeEventListener('pointermove', onMove); container.removeEventListener('pointerleave',leave);container.removeEventListener('pointerdown',tap);clearTimeout(idleReset); },
   };
 }
 window.createForgeText = createForgeText;
