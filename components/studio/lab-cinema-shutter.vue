@@ -1,6 +1,11 @@
-<template><div ref="stage" style="height:clamp(380px,80vh,1080px)"></div></template>
+<template>
+  <div ref="stage" style="height:clamp(380px,80vh,1080px);min-width:0">
+    <div v-if="failed" role="alert">Unable to load CAD. <button type="button" @click="load">Retry</button></div>
+    <span v-else-if="!ready" role="status">Loading Cinema Shutter…</span>
+  </div>
+</template>
 <script setup>
-import {ref,onMounted,onBeforeUnmount} from 'vue'
+import { ref, onBeforeUnmount, onMounted, nextTick } from 'vue'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -45,15 +50,14 @@ function display(host,spec,cadMode,mode){
  $('strong').textContent=cadMode?spec.cad.title:spec.title
  if(spec.cad||spec.study){
  const bar=document.createElement('div');bar.className='modes';if(cadMode&&location.protocol==='file:')bar.classList.add('local')
- bar.innerHTML='<button>Studio</button><button>CAD</button><button>Source</button><dialog><form method="dialog"><button>Close</button></form><p><a target="_blank" rel="noopener noreferrer">Original model ↗</a></p><pre></pre></dialog>'
+ bar.innerHTML='<button>Studio</button><button>CAD</button><button>Source</button><dialog><form method="dialog"><button>Close</button></form><p><a target="_blank" rel="noopener noreferrer">Design reference ↗</a></p><pre></pre></dialog>'
  stage.before(bar)
  const [studio,cad,info]=bar.children;if(cadMode&&location.protocol==='file:'&&!location.pathname.includes('/cad/'))studio.remove()
  for(const [button,active] of [[studio,false],[cad,true]]){
  button.setAttribute('aria-pressed',String(active===cadMode))
  button.onclick=()=>{
  if(cadMode===active)return
- const path=active?'../../cad/'+spec.slug+'.html':'../components/studio/'+spec.slug+'-offline.html'
- location.replace(path+location.search)
+ mode(active)
  }
  }
  if(!spec.cad){info.remove();if(location.protocol==='file:'&&!location.pathname.includes('/components/studio/'))bar.remove()}else{bar.querySelector('a').href=spec.cad.url; if(window.self!==window.top)bar.querySelector('a').remove()
@@ -643,6 +647,61 @@ function machinery(){
  break}
  }
 }
+function originalView(){
+ const a=spec.cad,scale=5.35/a.span
+ const palette={graphite,dark,white,orange,gold,copper,silver,edge,blue,black,green,rubber,glass,fabric,
+ navy:material(0x0a243e,.64,.26,{clearcoat:.65}),red:material(0xa91414,.33,.29,{clearcoat:.73}),teal:material(0x066876,.58,.27,{clearcoat:.4}),optic:material(0x42b0bf,.64,.14,{transparent:true,opacity:.54,side:T.DoubleSide})}
+ const image=texture(512,1024,(c,w,h)=>{
+ const gradient=c.createLinearGradient(0,0,w,h)
+ ;['#050c24','#092969','#532eb9','#f37452','#141b43'].forEach((v,i)=>gradient.addColorStop(i/4,v))
+ c.fillStyle=gradient;c.fillRect(0,0,w,h)
+ for(let i=0;i<120;i++){c.beginPath();c.moveTo(-10,490+i*4);c.bezierCurveTo(133,980-i*5,388,100+i*4,530,424-i)
+ c.strokeStyle='rgba(220,230,255,'+(.11+.06*sin(i*.08))+')';c.lineWidth=2;c.stroke()}
+ })
+ palette.display=material(0xffffff,.19,.21,{map:image,clearcoat:.74})
+ const raw=inflateSync(Uint8Array.from(atob(a.data),c=>c.charCodeAt(0)))
+ const bytes=new DataView(raw.buffer,raw.byteOffset,raw.byteLength)
+ let ptr=0
+ const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),a.pitch)
+ for(const element of a.layers){
+ const o=layer(element.name,0,0,0,...element.move.map(k=>k*scale))
+ layers.at(-1).dir.applyQuaternion(q)
+ o.quaternion.copy(q)
+ for(const [finish,len] of element.items){
+ const pos=new Float32Array(len),uv=new Float32Array(len/3*2)
+ for(let j=0;j<len;j+=3){
+ const get=()=>{const x=bytes.getInt16(ptr,true);ptr+=2;return x*5.35/32000}
+ pos[j]=get();pos[j+2]=-get();pos[j+1]=get()
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.computeVertexNormals();geo.computeBoundingBox()
+ const {min,max}=geo.boundingBox,n=geo.attributes.normal
+ for(let j=0;j<len/3;j++){
+ const x=Math.abs(n.getX(j)),y=Math.abs(n.getY(j)),z=Math.abs(n.getZ(j))
+ const u=x>y&&x>z?2:0,v=y>x&&y>z?2:1
+ uv[2*j]=(pos[3*j+u]-min.getComponent(u))/Math.max(.001,max.getComponent(u)-min.getComponent(u))
+ const t=(pos[3*j+v]-min.getComponent(v))/Math.max(.001,max.getComponent(v)-min.getComponent(v))
+ uv[2*j+1]=v===2?1-t:t
+ }
+ geo.setAttribute('uv',new T.BufferAttribute(uv,2))
+ // Smooth adjacent facets of turned surfaces while retaining tool edges.
+ const buckets=new Map(),ns=n.array
+ for(let j=0;j<len;j+=3){
+ const key=pos[j]+','+pos[j+1]+','+pos[j+2]
+ let arr=buckets.get(key)
+ if(!arr)buckets.set(key,arr=[])
+ let avg=arr.find(r=>r.x*ns[j]+r.y*ns[j+1]+r.z*ns[j+2]>.96)
+ if(!avg){avg={x:ns[j],y:ns[j+1],z:ns[j+2],sum:new T.Vector3(),ids:[]};arr.push(avg)}
+ avg.ids.push(j/3);avg.sum.add(new T.Vector3().fromArray(ns,j))
+ }
+ for(const list of buckets.values())for(const r of list){r.sum.normalize();for(const id of r.ids)n.setXYZ(id,r.sum.x,r.sum.y,r.sum.z)}
+ o.add(new T.Mesh(geo,palette[finish]));geos.set('native'+geos.size,geo)
+ }
+ for(const [str,x,y,z,w,h] of element.labels)stamp(o,str,x*scale,z*scale,-y*scale,w*scale,h*scale)
+ }
+}
+
+
 function cadView(){
  const cad=spec.cad,key=spec.id??spec.kind
  const bytes=inflateSync(Uint8Array.from(atob(cad.data),c=>c.charCodeAt(0)))
@@ -744,7 +803,7 @@ function cadView(){
 
 
 const create={headphones,bud,laptop,phone,bricks}
-;if(cadMode)cadView();else (create[spec.kind]||machinery)()
+;if(cadMode){if(spec.cad.layers)originalView();else cadView()}else (create[spec.kind]||machinery)()
 // Collapse repeated hardware into one draw call per finish and layer.
 for(const entry of layers){
  const {g}=entry
@@ -768,7 +827,7 @@ for(const entry of layers){
  }
 }
 geos.forEach(o=>o.dispose());geos.clear()
-if(spec.kind==='phone'){
+if(!cadMode&&spec.kind==='phone'){
  for(const {g,origin} of layers){
    origin.y*=.44
    for(const o of g.children)o.geometry.scale(1,.44,1)
@@ -776,7 +835,7 @@ if(spec.kind==='phone'){
 }
 const defaults={headphones:[-.52,.38],bud:[-.64,.38],bricks:[.63,.49],laptop:[.58,.47],phone:[.67,.52]}
 const views={0:[.38,.76],1:[.32,.67],2:[.47,.21],5:[.36,.62],6:[.97,.37],8:[.94,.29],9:[.46,.57],12:[1.05,.19],16:[1.04,.34],17:[1.1,.16],19:[.31,.44]}
-const [defaultYaw,defaultPitch]=cadMode?({laptop:[.6,.39],headphones:[-.74,.22],bricks:[.54,.41],1:[.36,.8],2:[.58,.81],5:[.45,.74],10:[.55,.51],15:[.24,.82],19:[.52,.34]}[spec.id??spec.kind]):defaults[spec.kind]||views[spec.id]||[.59,.43]
+const [defaultYaw,defaultPitch]=cadMode?(spec.cad.view||({laptop:[.6,.39],headphones:[-.74,.22],bricks:[.54,.41],1:[.36,.8],2:[.58,.81],5:[.45,.74],10:[.55,.51],15:[.24,.82],19:[.52,.34]}[spec.id??spec.kind])):defaults[spec.kind]||views[spec.id]||[.59,.43]
 let yaw=defaultYaw,pitch=defaultPitch,zoom=1,amount=.8,target=.8,raf,dirty=true,visible=false,dead=false,renderer,env,ground
 const v=new T.Vector3(),bounds=new T.Box3()
 const corners=layers.map(({g})=>{
@@ -939,8 +998,23 @@ return ()=>{dead=true;cancelAnimationFrame(raf);resize.disconnect();observer.dis
 
 
 
-const stage=ref(null)
+const props = defineProps({ cadBase: { type: String, default: 'https://23f2004548.github.io/openui-kit/cad' } })
+const stage=ref(null),failed=ref(false),ready=ref(false)
+const controller=new AbortController()
 let cleanup
-onMounted(()=>{cleanup=mount(stage.value,{"kind":"machine","title":"Cinema Shutter","id":17,"slug":"lab-cinema-shutter","parts":[["board",106,7,1],["sensor",86,4,2],["iris",110,16,1],["ring",118,12,0],["glass",113,4,1]],"study":true})})
-onBeforeUnmount(()=>cleanup?.())
+async function load(){
+ failed.value=false
+ try {
+   const response=await fetch(props.cadBase+'/lab-cinema-shutter.json',{signal:controller.signal})
+   if(!response.ok)throw Error('CAD asset '+response.status)
+   const cad=await response.json()
+   ready.value=true
+   await nextTick()
+   if(!controller.signal.aborted)cleanup=mount(stage.value,{...{"kind":"machine","title":"Cinema Shutter","id":17,"slug":"lab-cinema-shutter","parts":[["board",106,7,1],["sensor",86,4,2],["iris",110,16,1],["ring",118,12,0],["glass",113,4,1]],"study":true},cad})
+ } catch(err){
+   if(!controller.signal.aborted){failed.value=true;ready.value=false;console.error(err)}
+ }
+}
+onMounted(load)
+onBeforeUnmount(()=>{controller.abort();cleanup?.()})
 </script>
