@@ -101,7 +101,7 @@ const cliTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'openui-ci-cli-'))
 const cliEnv = { ...process.env, OPENUI_REGISTRY_URL: 'http://127.0.0.1:1' }
 try {
   const rCat = spawnSync(process.execPath, [CLI, 'categories'], { cwd: cliTmp, encoding: 'utf8', env: cliEnv })
-  record('CLI', 'categories (local fallback)', rCat.status === 0 && rCat.stdout.includes('2242'))
+  record('CLI', 'categories (local fallback)', rCat.status === 0 && rCat.stdout.includes('1311'))
 
   const rBadHttp = spawnSync(process.execPath, [CLI, 'categories'], { cwd: cliTmp, encoding: 'utf8', env: { ...process.env, OPENUI_REGISTRY_URL: 'http://evil.example.com' } })
   record('CLI', 'rejects insecure http:// registry', rBadHttp.status !== 0 && /https/i.test(rBadHttp.stderr))
@@ -115,8 +115,8 @@ try {
   record('CLI', 'refuses overwrite without --force & allows with --force', rAdd1.status === 0 && rAdd2.status !== 0 && rAdd3.status === 0)
 
   const vueDir = path.join(cliTmp, 'vue')
-  const rVue = spawnSync(process.execPath, [CLI, 'add', 'velour-bolster', '--format', 'vue', '--dir', vueDir], { cwd: cliTmp, encoding: 'utf8', env: cliEnv })
-  const vueCode = fs.existsSync(path.join(vueDir, 'VelourBolster.vue')) ? fs.readFileSync(path.join(vueDir, 'VelourBolster.vue'), 'utf8') : ''
+  const rVue = spawnSync(process.execPath, [CLI, 'add', 'ai-code-block', '--format', 'vue', '--dir', vueDir], { cwd: cliTmp, encoding: 'utf8', env: cliEnv })
+  const vueCode = fs.existsSync(path.join(vueDir, 'AiCodeBlock.vue')) ? fs.readFileSync(path.join(vueDir, 'AiCodeBlock.vue'), 'utf8') : ''
   record('CLI', 'wrapped Vue SFC strips demo DOM lookups', rVue.status === 0 && vueCode.length > 0 && !vueCode.includes('getElementById("mount")') && !vueCode.includes("getElementById('controls')"))
 } finally {
   fs.rmSync(cliTmp, { recursive: true, force: true })

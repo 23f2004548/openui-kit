@@ -1,4 +1,4 @@
-/* OpenUI Kit — Explore Page (OriginKit-style sidebar + interactive hover cards + full-screen view) */
+/* OpenUI Kit — Explore Page (sidebar + interactive hover cards + full-screen view) */
 (() => {
   const DATA = window.OPENUI_CATALOG || { components: [] }
   const ALL = Array.isArray(DATA.components) ? DATA.components : []
@@ -28,7 +28,7 @@
 
   let pm = 'npm'
   let mode = 'all' // 'creative' | 'functional'
-  let quickFilter = 'all' // 'all' | 'handcrafted' | 'shaders' | 'originkit'
+  let quickFilter = 'all' // 'all' | 'handcrafted' | 'shaders'
   let activeCat = 'all'
   let query = ''
   const PER_PAGE = 12

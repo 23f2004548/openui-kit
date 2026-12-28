@@ -4,9 +4,9 @@
 [![Deploy Pages](https://github.com/23f2004548/openui-kit/actions/workflows/pages.yml/badge.svg)](https://github.com/23f2004548/openui-kit/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-Free, MIT-licensed open-source UI component platform containing **2,212+ unique clean-room components** with:
+Free, MIT-licensed open-source UI component platform containing **1,311 unique clean-room components** with:
 
-- **Self-contained Web Portal (`web/index.html`)** — Lightswind/OriginKit-style searchable catalog with live interactive iframe previews, package manager switcher, and MCP config generator.
+- **Self-contained Web Portal (`web/index.html`)** — Searchable catalog with live interactive iframe previews, package manager switcher, and MCP config generator.
 - **Full Documentation Site (`web/docs.html`)** — 13-page Lightswind / shadcn / Vue-inspired docs with `Ctrl+K` docs + component search, global PM tabs, API tables, and strict CSP.
 - **Zero-Dependency CLI (`packages/cli/bin/openui.mjs`)** — Supports **npm (`npx`)**, **pnpm (`pnpm dlx`)**, **yarn (`yarn dlx`)**, and **bun (`bunx`)**. Fetches from your GitHub Pages URL automatically (with local repo fallback!).
 - **Zero-Dependency stdio MCP Server (`packages/mcp/src/server.mjs`)** — Works with **Antigravity**, **Claude Desktop**, **Cursor**, **Windsurf**, **Cline**, **Zed**, and **VS Code Copilot**.
@@ -32,7 +32,7 @@ Pushing to `main` runs `.github/workflows/pages.yml` and publishes to:
 npm login
 npm publish --access public
 ```
-*(Because `"files"` excludes `components/`, the npm package stays tiny while fetching all 2,212 components live from GitHub Pages.)*
+*(Because `"files"` excludes `components/`, the npm package stays tiny while fetching all 1,311 components live from GitHub Pages.)*
 
 Friends can then run from anywhere:
 ```bash
