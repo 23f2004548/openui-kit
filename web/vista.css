@@ -101,3 +101,6 @@ html:has(.modal.is-open){overflow:hidden}
 }
 @media(max-width:359px){.intro div a{font-size:12px;padding-inline:9px}}
 @media(max-width:660px){#mcp-section .cmd-pill{margin-bottom:14px}#mcp-section .mcp-split>div:first-child{min-width:0}#mcp-section .btn-row .bento-link{color:var(--text)}}
+
+.sample iframe[src*="components/studio/"]{width:100%;height:100%;transform:none}
+@media(min-width:951px){#samples .sample:nth-child(10):last-child{grid-column:2}}

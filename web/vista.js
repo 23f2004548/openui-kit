@@ -1,6 +1,7 @@
 ;(() => {
   const button = document.querySelector('#motion')
   const groups = {
+    'New releases': [["prism-lens","Prism Lens"],["drift-desktop","Drift Desktop"],["pulse-island","Pulse Island"],["tidal-glass","Tidal Glass"],["silk-field","Silk Field"],["lumen-stage","Lumen Stage"],["atlas-infinite","Atlas Infinite"],["halo-configurator","Halo Configurator"],["folio-turn","Folio Turn"],["spring-board","Spring Board"]],
     'Website UI': [
       ['functional-magnetic-dock','Magnetic dock'],
       ['liquid-glass-control-center','Glass control center'],

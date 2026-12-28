@@ -263,7 +263,7 @@
     else if (p && pageMeta.some((m) => m.id === p)) showPage(p, false, a || '')
   })
 
-  // 7. Quick Search Modal (Docs + all 2,212 Components, Arrow keys + Enter + focus return)
+  // 7. Quick Search Modal (Docs + all 2,222 Components, Arrow keys + Enter + focus return)
   function openSearch() {
     lastSearchFocus = document.activeElement
     searchModal.classList.add('is-open')
