@@ -4,6 +4,12 @@ const ALL = Array.isArray(DATA.components) ? DATA.components : []
 const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
 const SAFE_PATH_RE = /^components\/[a-zA-Z0-9/_-]+\.html$/
 const ASSET_BASE = (location.protocol === 'file:' || location.pathname.includes('/web/')) ? '../' : './'
+function previewUrl(item, online = false) {
+  if (item.category === 'Exploded Views' && /^lab-[a-z0-9-]+$/.test(item.slug)) {
+    return './cad/' + item.slug + '.html'
+  }
+  return ASSET_BASE + (online ? item.onlinePath : item.offlinePath)
+}
 
 let pm = 'npm', activeItem = null, modalMode = 'offline'
 try {
@@ -298,7 +304,7 @@ function selectFeat(slug) {
   const item = ALL.find((c) => c.slug === slug)
   if (!item || !SAFE_PATH_RE.test(item.offlinePath)) return
   activeFeatSlug = slug
-  if (featIframe) featIframe.src = ASSET_BASE + item.offlinePath + '?embed=1&photos=1'
+  if (featIframe) featIframe.src = previewUrl(item) + '?embed=1&photos=1'
   if (featTitle) featTitle.textContent = item.title
   if (featDesc) featDesc.textContent = item.description
   if (featNav) featNav.querySelectorAll('.feat-item').forEach((b) => b.classList.toggle('is-act', b.dataset.slug === slug))
@@ -323,7 +329,7 @@ if (accList) {
         <span>${i === 0 ? '−' : '+'}</span>
       </button>
       <div class="acc-body">
-        <iframe class="acc-frame" data-src="${escHtml(ASSET_BASE + c.offlinePath + '?embed=1&photos=1')}" ${i === 0 ? `src="${escHtml(ASSET_BASE + c.offlinePath + '?embed=1&photos=1')}"` : ''} title="${escHtml(c.title)} block preview" sandbox="allow-scripts" loading="lazy"></iframe>
+        <iframe class="acc-frame" data-src="${escHtml(previewUrl(c) + '?embed=1&photos=1')}" ${i === 0 ? `src="${escHtml(previewUrl(c) + '?embed=1&photos=1')}"` : ''} title="${escHtml(c.title)} block preview" sandbox="allow-scripts" loading="lazy"></iframe>
       </div>
     </div>
   `).join('')
@@ -354,8 +360,8 @@ const mModeOn = document.getElementById('m-mode-on')
 
 function applyModalFrame() {
   if (!activeItem) return
-  const offUrl = ASSET_BASE + activeItem.offlinePath + '?photos=1'
-  const onUrl = ASSET_BASE + activeItem.onlinePath + '?photos=1'
+  const offUrl = previewUrl(activeItem) + '?photos=1'
+  const onUrl = previewUrl(activeItem, true) + '?photos=1'
   mOffline.href = offUrl; mOnline.href = onUrl
   const frame = mFrame.cloneNode(false)
   frame.title = activeItem.title

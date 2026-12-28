@@ -69,7 +69,7 @@
     frame.title = title
     frame.loading = 'lazy'
     frame.sandbox = 'allow-scripts'
-    frame.src = ASSET_BASE + item.offlinePath + '?embed=1&photos=1'
+    frame.src = previewUrl(item) + '?embed=1&photos=1'
     stage.append(frame)
     const link = document.createElement('a')
     link.href = './explore.html#' + slug

@@ -4,6 +4,12 @@
   const ALL = Array.isArray(DATA.components) ? DATA.components : []
   const SAFE_PATH_RE = /^components\/[a-zA-Z0-9/_-]+\.html$/
   const ASSET_BASE = (location.protocol === 'file:' || location.pathname.includes('/web/')) ? '../' : './'
+  function previewUrl(item, online = false) {
+    if (item.category === 'Exploded Views' && /^lab-[a-z0-9-]+$/.test(item.slug)) {
+      return './cad/' + item.slug + '.html'
+    }
+    return ASSET_BASE + (online ? item.onlinePath : item.offlinePath)
+  }
   const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
 
   const FUNCTIONAL_CATS = new Set([
@@ -188,7 +194,7 @@
     const pageSlice = list.slice(startIdx, endIdx)
 
     gridEl.innerHTML = pageSlice.map((c, idx) => {
-      const url = ASSET_BASE + c.offlinePath + '?embed=1&photos=1'
+      const url = previewUrl(c) + '?embed=1&photos=1'
       return `
         <article class="ecard" data-slug="${esc(c.slug)}">
           <div class="ecard__media ecard__media--v${idx % 5}" data-preview="${esc(url)}">
@@ -265,8 +271,8 @@
 
   // Full-Screen Component Page
   function applyFsFrame(item) {
-    const offUrl = ASSET_BASE + item.offlinePath + '?photos=1'
-    const onUrl = ASSET_BASE + item.onlinePath + '?photos=1'
+    const offUrl = previewUrl(item) + '?photos=1'
+    const onUrl = previewUrl(item, true) + '?photos=1'
     const fresh = fsFrame.cloneNode(false)
     fresh.title = item.title
     fresh.src = (fsMode === 'online' ? onUrl : offUrl) + '&embed=1'
