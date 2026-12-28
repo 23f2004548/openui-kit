@@ -2,10 +2,10 @@
   "name": "openui-kit",
   "version": "1.0.0",
   "license": "MIT",
-  "generatedAt": "2026-12-28T13:39:26.520Z",
-  "totalComponents": 1431,
+  "generatedAt": "2026-12-28T15:18:59.865Z",
+  "totalComponents": 1436,
   "sources": {
-    "studio": 150,
+    "studio": 155,
     "handcrafted": 1,
     "lightswind-10": 10,
     "lightswind-20": 20,
@@ -14,7 +14,7 @@
     "lightswind-1000": 1000
   },
   "categories": {
-    "Exploded Views": 20,
+    "Exploded Views": 25,
     "Parallax": 20,
     "Scroll Effects": 20,
     "GSAP Motion": 20,
@@ -54,11 +54,61 @@
   },
   "components": [
     {
-      "slug": "lab-chrono-reserve",
-      "title": "Chrono Reserve",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "slug": "lab-headphones-cutaway",
+      "title": "Studio Headphones",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the studio headphones.",
+      "offlinePath": "components/studio/lab-headphones-cutaway-offline.html",
+      "onlinePath": "components/studio/lab-headphones-cutaway.html",
+      "vuePath": "components/studio/lab-headphones-cutaway.vue"
+    },
+    {
+      "slug": "lab-bud-cutaway",
+      "title": "Wireless Earbud",
+      "category": "Exploded Views",
+      "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the wireless earbud.",
+      "offlinePath": "components/studio/lab-bud-cutaway-offline.html",
+      "onlinePath": "components/studio/lab-bud-cutaway.html",
+      "vuePath": "components/studio/lab-bud-cutaway.vue"
+    },
+    {
+      "slug": "lab-laptop-cutaway",
+      "title": "Ultrabook",
+      "category": "Exploded Views",
+      "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the ultrabook.",
+      "offlinePath": "components/studio/lab-laptop-cutaway-offline.html",
+      "onlinePath": "components/studio/lab-laptop-cutaway.html",
+      "vuePath": "components/studio/lab-laptop-cutaway.vue"
+    },
+    {
+      "slug": "lab-phone-cutaway",
+      "title": "Camera Phone",
+      "category": "Exploded Views",
+      "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the camera phone.",
+      "offlinePath": "components/studio/lab-phone-cutaway-offline.html",
+      "onlinePath": "components/studio/lab-phone-cutaway.html",
+      "vuePath": "components/studio/lab-phone-cutaway.vue"
+    },
+    {
+      "slug": "lab-bricks-cutaway",
+      "title": "Interlocking Bricks",
+      "category": "Exploded Views",
+      "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the interlocking bricks.",
+      "offlinePath": "components/studio/lab-bricks-cutaway-offline.html",
+      "onlinePath": "components/studio/lab-bricks-cutaway.html",
+      "vuePath": "components/studio/lab-bricks-cutaway.vue"
+    },
+    {
+      "slug": "lab-chrono-reserve",
+      "title": "Chrono Reserve",
+      "category": "Exploded Views",
+      "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the chrono reserve.",
       "offlinePath": "components/studio/lab-chrono-reserve-offline.html",
       "onlinePath": "components/studio/lab-chrono-reserve.html",
       "vuePath": "components/studio/lab-chrono-reserve.vue"
@@ -116,9 +166,9 @@
     {
       "slug": "lab-neon-keypad",
       "title": "Neon Keypad",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the neon keypad.",
       "offlinePath": "components/studio/lab-neon-keypad-offline.html",
       "onlinePath": "components/studio/lab-neon-keypad.html",
       "vuePath": "components/studio/lab-neon-keypad.vue"
@@ -176,9 +226,9 @@
     {
       "slug": "lab-field-microphone",
       "title": "Field Microphone",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the field microphone.",
       "offlinePath": "components/studio/lab-field-microphone-offline.html",
       "onlinePath": "components/studio/lab-field-microphone.html",
       "vuePath": "components/studio/lab-field-microphone.vue"
@@ -236,9 +286,9 @@
     {
       "slug": "lab-ion-thruster",
       "title": "Ion Thruster",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the ion thruster.",
       "offlinePath": "components/studio/lab-ion-thruster-offline.html",
       "onlinePath": "components/studio/lab-ion-thruster.html",
       "vuePath": "components/studio/lab-ion-thruster.vue"
@@ -296,9 +346,9 @@
     {
       "slug": "lab-quartz-sensor",
       "title": "Quartz Sensor",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the quartz sensor.",
       "offlinePath": "components/studio/lab-quartz-sensor-offline.html",
       "onlinePath": "components/studio/lab-quartz-sensor.html",
       "vuePath": "components/studio/lab-quartz-sensor.vue"
@@ -356,9 +406,9 @@
     {
       "slug": "lab-studio-turntable",
       "title": "Studio Turntable",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the studio turntable.",
       "offlinePath": "components/studio/lab-studio-turntable-offline.html",
       "onlinePath": "components/studio/lab-studio-turntable.html",
       "vuePath": "components/studio/lab-studio-turntable.vue"
@@ -416,9 +466,9 @@
     {
       "slug": "lab-axial-motor",
       "title": "Axial Motor",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the axial motor.",
       "offlinePath": "components/studio/lab-axial-motor-offline.html",
       "onlinePath": "components/studio/lab-axial-motor.html",
       "vuePath": "components/studio/lab-axial-motor.vue"
@@ -476,9 +526,9 @@
     {
       "slug": "lab-fold-phone",
       "title": "Fold Phone",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the fold phone.",
       "offlinePath": "components/studio/lab-fold-phone-offline.html",
       "onlinePath": "components/studio/lab-fold-phone.html",
       "vuePath": "components/studio/lab-fold-phone.vue"
@@ -536,9 +586,9 @@
     {
       "slug": "lab-orbital-safe",
       "title": "Orbital Safe",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the orbital safe.",
       "offlinePath": "components/studio/lab-orbital-safe-offline.html",
       "onlinePath": "components/studio/lab-orbital-safe.html",
       "vuePath": "components/studio/lab-orbital-safe.vue"
@@ -596,9 +646,9 @@
     {
       "slug": "lab-arcade-stick",
       "title": "Arcade Stick",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the arcade stick.",
       "offlinePath": "components/studio/lab-arcade-stick-offline.html",
       "onlinePath": "components/studio/lab-arcade-stick.html",
       "vuePath": "components/studio/lab-arcade-stick.vue"
@@ -656,9 +706,9 @@
     {
       "slug": "lab-coffee-mill",
       "title": "Coffee Mill",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the coffee mill.",
       "offlinePath": "components/studio/lab-coffee-mill-offline.html",
       "onlinePath": "components/studio/lab-coffee-mill.html",
       "vuePath": "components/studio/lab-coffee-mill.vue"
@@ -716,9 +766,9 @@
     {
       "slug": "lab-reactor-tile",
       "title": "Reactor Tile",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the reactor tile.",
       "offlinePath": "components/studio/lab-reactor-tile-offline.html",
       "onlinePath": "components/studio/lab-reactor-tile.html",
       "vuePath": "components/studio/lab-reactor-tile.vue"
@@ -776,9 +826,9 @@
     {
       "slug": "lab-sonic-driver",
       "title": "Sonic Driver",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the sonic driver.",
       "offlinePath": "components/studio/lab-sonic-driver-offline.html",
       "onlinePath": "components/studio/lab-sonic-driver.html",
       "vuePath": "components/studio/lab-sonic-driver.vue"
@@ -836,9 +886,9 @@
     {
       "slug": "lab-mirror-cube",
       "title": "Mirror Cube",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the mirror cube.",
       "offlinePath": "components/studio/lab-mirror-cube-offline.html",
       "onlinePath": "components/studio/lab-mirror-cube.html",
       "vuePath": "components/studio/lab-mirror-cube.vue"
@@ -896,9 +946,9 @@
     {
       "slug": "lab-cyclone-filter",
       "title": "Cyclone Filter",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the cyclone filter.",
       "offlinePath": "components/studio/lab-cyclone-filter-offline.html",
       "onlinePath": "components/studio/lab-cyclone-filter.html",
       "vuePath": "components/studio/lab-cyclone-filter.vue"
@@ -956,9 +1006,9 @@
     {
       "slug": "lab-portable-console",
       "title": "Portable Console",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the portable console.",
       "offlinePath": "components/studio/lab-portable-console-offline.html",
       "onlinePath": "components/studio/lab-portable-console.html",
       "vuePath": "components/studio/lab-portable-console.vue"
@@ -1016,9 +1066,9 @@
     {
       "slug": "lab-helix-pump",
       "title": "Helix Pump",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the helix pump.",
       "offlinePath": "components/studio/lab-helix-pump-offline.html",
       "onlinePath": "components/studio/lab-helix-pump.html",
       "vuePath": "components/studio/lab-helix-pump.vue"
@@ -1076,9 +1126,9 @@
     {
       "slug": "lab-cinema-shutter",
       "title": "Cinema Shutter",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the cinema shutter.",
       "offlinePath": "components/studio/lab-cinema-shutter-offline.html",
       "onlinePath": "components/studio/lab-cinema-shutter.html",
       "vuePath": "components/studio/lab-cinema-shutter.vue"
@@ -1136,9 +1186,9 @@
     {
       "slug": "lab-battery-tower",
       "title": "Battery Tower",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the battery tower.",
       "offlinePath": "components/studio/lab-battery-tower-offline.html",
       "onlinePath": "components/studio/lab-battery-tower.html",
       "vuePath": "components/studio/lab-battery-tower.vue"
@@ -1196,9 +1246,9 @@
     {
       "slug": "lab-satellite-relay",
       "title": "Satellite Relay",
-      "description": "Drag up to separate parts. Drag sideways to rotate.",
       "category": "Exploded Views",
       "source": "studio",
+      "description": "3D product study. Orbit, separate, isolate and export a 4K view of the satellite relay.",
       "offlinePath": "components/studio/lab-satellite-relay-offline.html",
       "onlinePath": "components/studio/lab-satellite-relay.html",
       "vuePath": "components/studio/lab-satellite-relay.vue"

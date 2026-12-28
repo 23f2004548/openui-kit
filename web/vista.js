@@ -1,7 +1,7 @@
 ;(() => {
   const button = document.querySelector('#motion')
   const groups = {
-    'Cutaways': [["lab-chrono-reserve","Chrono Reserve"],["lab-neon-keypad","Neon Keypad"],["lab-field-microphone","Field Microphone"],["lab-ion-thruster","Ion Thruster"],["lab-quartz-sensor","Quartz Sensor"]],
+    'Cutaways': [["lab-headphones-cutaway","Studio Headphones"],["lab-bud-cutaway","Wireless Earbud"],["lab-laptop-cutaway","Ultrabook"],["lab-phone-cutaway","Camera Phone"],["lab-bricks-cutaway","Interlocking Bricks"],["lab-chrono-reserve","Chrono Reserve"]],
     'Parallax': [["lab-lantern-straits","Lantern Straits"],["lab-jelly-garden","Jelly Garden"],["lab-desert-express","Desert Express"],["lab-paper-observatory","Paper Observatory"],["lab-bamboo-passage","Bamboo Passage"]],
     'Scroll': [["lab-concertina","Concertina"],["lab-aperture-story","Aperture Story"],["lab-split-shutter","Split Shutter"],["lab-chromatic-spool","Chromatic Spool"],["lab-calendar-flip","Calendar Flip"]],
     'GSAP': [["lab-comet-burst","Comet Burst"],["lab-elastic-wordmark","Elastic Wordmark"],["lab-cascading-gates","Cascading Gates"],["lab-ticket-pop","Ticket Pop"],["lab-meteor-check","Meteor Check"]],
@@ -54,7 +54,7 @@
       if(all){
         const collection = items[0][0].startsWith('lab-')
         all.href = './explore.html'+(collection?'?cat='+encodeURIComponent(category):'')
-        all.textContent = collection?'All 20 ↗':'View all ↗'
+        all.textContent = collection?'All '+ALL.filter(c=>c.category===category).length+' ↗':'View all ↗'
       }
     }
     filters.append(choice)
