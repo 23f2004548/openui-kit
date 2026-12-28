@@ -2,12 +2,12 @@
 (() => {
   const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
   const MCP_CMDS = {
-    npm: { command: 'npx', args: ['-y', '--package=@23f2004548/openui-kit', 'openui-mcp'] },
-    pnpm: { command: 'pnpm', args: ['dlx', '--package=@23f2004548/openui-kit', 'openui-mcp'] },
-    yarn: { command: 'yarn', args: ['dlx', '-p', '@23f2004548/openui-kit', 'openui-mcp'] },
-    bun: { command: 'bunx', args: ['-p', '@23f2004548/openui-kit', 'openui-mcp'] },
+    npm: { command: 'npx', args: ['-y', '--package=@datasatyam/openui-kit', 'openui-mcp'] },
+    pnpm: { command: 'pnpm', args: ['dlx', '--package=@datasatyam/openui-kit', 'openui-mcp'] },
+    yarn: { command: 'yarn', args: ['dlx', '-p', '@datasatyam/openui-kit', 'openui-mcp'] },
+    bun: { command: 'bunx', args: ['-p', '@datasatyam/openui-kit', 'openui-mcp'] },
   }
-  const PKG = '@23f2004548/openui-kit'
+  const PKG = '@datasatyam/openui-kit'
   const PM_STORAGE_KEY = 'openui-pm'
   const SAFE_PATH_RE = /^components\/[a-zA-Z0-9/_-]+\.html$/
   const CATALOG = Array.isArray(window.OPENUI_CATALOG?.components) ? window.OPENUI_CATALOG.components : []

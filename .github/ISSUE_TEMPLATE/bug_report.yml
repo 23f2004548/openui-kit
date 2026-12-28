@@ -9,7 +9,7 @@ body:
       options:
         - Web Portal
         - Documentation
-        - CLI (@23f2004548/openui-kit)
+        - CLI (@datasatyam/openui-kit)
         - MCP Server (openui-mcp)
         - Component HTML / Vue SFC
     validations:

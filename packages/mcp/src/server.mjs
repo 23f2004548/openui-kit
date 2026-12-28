@@ -160,7 +160,7 @@ async function handleToolCall(name, args = {}) {
     const item = items.find((c) => c.slug === args.slug)
     if (!item) return { isError: true, ...textResult(`Component not found: ${args.slug}`) }
     const fmt = args.format || 'meta'
-    const pkg = '@23f2004548/openui-kit'
+    const pkg = '@datasatyam/openui-kit'
     const payload = { ...item, install: { npm: `npx ${pkg} add ${item.slug}`, pnpm: `pnpm dlx ${pkg} add ${item.slug}`, yarn: `yarn dlx ${pkg} add ${item.slug}`, bun: `bunx ${pkg} add ${item.slug}` } }
     if (fmt === 'offline') payload.code = await readAsset(item.offlinePath)
     else if (fmt === 'online') payload.code = await readAsset(item.onlinePath)

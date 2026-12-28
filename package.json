@@ -1,7 +1,7 @@
 {
-  "name": "@23f2004548/openui-kit",
+  "name": "@datasatyam/openui-kit",
   "version": "1.0.0",
-  "description": "Free, open-source UI component library (2,242+ components) with zero-dependency CLI (npm/pnpm/yarn/bun) and stdio MCP server for AI agents.",
+  "description": "OpenUI Kit CLI and MCP server for discovering and installing 1,436 UI components from the OpenUI Kit catalog.",
   "license": "MIT",
   "type": "module",
   "publishConfig": {
@@ -15,13 +15,13 @@
     "LICENSE"
   ],
   "bin": {
-    "openui": "./packages/cli/bin/openui.mjs",
-    "openui-kit": "./packages/cli/bin/openui.mjs",
-    "openui-mcp": "./packages/mcp/src/server.mjs"
+    "openui": "packages/cli/bin/openui.mjs",
+    "openui-kit": "packages/cli/bin/openui.mjs",
+    "openui-mcp": "packages/mcp/src/server.mjs"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/23f2004548/openui-kit.git"
+    "url": "git+https://github.com/23f2004548/openui-kit.git"
   },
   "homepage": "https://23f2004548.github.io/openui-kit/",
   "bugs": {

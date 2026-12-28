@@ -213,10 +213,10 @@ function printHelp() {
 OpenUI Kit CLI (zero dependencies · npm / pnpm / yarn / bun compatible)
 
 Usage:
-  npx @23f2004548/openui-kit <command>
-  pnpm dlx @23f2004548/openui-kit <command>
-  yarn dlx @23f2004548/openui-kit <command>
-  bunx @23f2004548/openui-kit <command>
+  npx @datasatyam/openui-kit <command>
+  pnpm dlx @datasatyam/openui-kit <command>
+  yarn dlx @datasatyam/openui-kit <command>
+  bunx @datasatyam/openui-kit <command>
 
 Environment / Config:
   OPENUI_REGISTRY_URL   Remote base URL (default: https://23f2004548.github.io/openui-kit)
@@ -289,7 +289,7 @@ async function main() {
     const slug = pos[0]
     const item = items.find((c) => c.slug === slug)
     if (!item) { console.error(`Component not found: ${slug}`); process.exit(1) }
-    const pkg = '@23f2004548/openui-kit'
+    const pkg = '@datasatyam/openui-kit'
     console.log(`\n${item.title} (${item.slug})`)
     console.log(`Category:    ${item.category}`)
     console.log(`Collection:  ${item.source}`)

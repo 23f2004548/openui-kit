@@ -2,53 +2,53 @@
 
 [![CI](https://github.com/23f2004548/openui-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/23f2004548/openui-kit/actions/workflows/ci.yml)
 [![Deploy Pages](https://github.com/23f2004548/openui-kit/actions/workflows/pages.yml/badge.svg)](https://github.com/23f2004548/openui-kit/actions/workflows/pages.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/23f2004548/openui-kit/blob/main/LICENSE)
 
-Free, MIT-licensed open-source UI component platform containing **1,311 unique clean-room components** with:
+OpenUI Kit provides a CLI and MCP server for a catalog of 1,436 components.
 
 - **Self-contained Web Portal (`web/index.html`)** — Searchable catalog with live interactive iframe previews, package manager switcher, and MCP config generator.
 - **Full Documentation Site (`web/docs.html`)** — 13-page Lightswind / shadcn / Vue-inspired docs with `Ctrl+K` docs + component search, global PM tabs, API tables, and strict CSP.
 - **Zero-Dependency CLI (`packages/cli/bin/openui.mjs`)** — Supports **npm (`npx`)**, **pnpm (`pnpm dlx`)**, **yarn (`yarn dlx`)**, and **bun (`bunx`)**. Fetches from your GitHub Pages URL automatically (with local repo fallback!).
 - **Zero-Dependency stdio MCP Server (`packages/mcp/src/server.mjs`)** — Works with **Antigravity**, **Claude Desktop**, **Cursor**, **Windsurf**, **Cline**, **Zed**, and **VS Code Copilot**.
-- **Auto GitHub Pages Workflow (`.github/workflows/pages.yml`)** — Pushing to `main` automatically publishes the website, docs, `registry/index.json`, and all 4,400+ HTML files free on GitHub Pages.
+- **Auto GitHub Pages Workflow (`.github/workflows/pages.yml`)** — Pushing to `main` automatically publishes the website, docs, `registry/index.json`, and the component previews free on GitHub Pages.
 
 **Live Portal:** https://23f2004548.github.io/openui-kit/  
 **Live Docs:** https://23f2004548.github.io/openui-kit/docs.html
 
 ## Quick Start
 
-### 1. Local development
-Serve locally (bound to `127.0.0.1` only):
+The package includes the CLI, the MCP server and a catalog snapshot. It downloads selected component files from the [live registry](https://23f2004548.github.io/openui-kit/registry/index.json).
+
+Use Node.js 18 or newer. From your project directory, run the following commands.
+
 ```bash
-npm run web
+npx @datasatyam/openui-kit init --framework vue
+npx @datasatyam/openui-kit add ai-fluid-blob --format vue
 ```
 
-### 2. GitHub Pages (auto-deploys website + remote registry)
-Pushing to `main` runs `.github/workflows/pages.yml` and publishes to:
-`https://23f2004548.github.io/openui-kit/`
+### MCP server
 
-### 3. Publish CLI + MCP to npm (~92 kB gzipped!)
 ```bash
-npm login
-npm publish --access public
-```
-*(Because `"files"` excludes `components/`, the npm package stays tiny while fetching all 1,311 components live from GitHub Pages.)*
-
-Friends can then run from anywhere:
-```bash
-npx @23f2004548/openui-kit init --framework vue --registry https://23f2004548.github.io/openui-kit
-npx @23f2004548/openui-kit add ai-fluid-blob --format vue
-pnpm dlx @23f2004548/openui-kit add ai-fluid-blob
-yarn dlx @23f2004548/openui-kit add ai-fluid-blob
-bunx @23f2004548/openui-kit add ai-fluid-blob
+npm install --save-dev @datasatyam/openui-kit
+npx openui-mcp
 ```
 
-## Community & Security
+### GitHub Packages
 
-- [Contributing Guide](./CONTRIBUTING.md)
-- [Code of Conduct](./CODE_OF_CONDUCT.md)
-- [Security Policy](./SECURITY.md)
-- [Changelog](./CHANGELOG.md)
+The GitHub Packages build uses the repository owner's scope. Authenticate with GitHub Packages before installing it.
+
+```bash
+npm install @23f2004548/openui-kit --registry=https://npm.pkg.github.com
+```
+
+## Community and security
+
+- [Contributing guide](https://github.com/23f2004548/openui-kit/blob/main/CONTRIBUTING.md)
+- [Security policy](https://github.com/23f2004548/openui-kit/blob/main/SECURITY.md)
+- [Changelog](https://github.com/23f2004548/openui-kit/blob/main/CHANGELOG.md)
 
 ## License
+
 MIT © 2026 OpenUI Kit Contributors
+
+Third-party CAD studies have [individual licenses and source notes](https://github.com/23f2004548/openui-kit/tree/main/cad-source). Their geometry is not bundled in the npm package.

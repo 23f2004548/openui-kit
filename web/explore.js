@@ -78,7 +78,7 @@
   const fsOpen = document.getElementById('fs-open')
 
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-  const cmdFor = (slug, extra = '') => `${PM_PREFIX[pm]} @23f2004548/openui-kit add ${slug}${extra ? ' ' + extra : ''}`
+  const cmdFor = (slug, extra = '') => `${PM_PREFIX[pm]} @datasatyam/openui-kit add ${slug}${extra ? ' ' + extra : ''}`
   const isFunctional = (c) => FUNCTIONAL_CATS.has(c.category)
 
   function matchesQuick(c) {

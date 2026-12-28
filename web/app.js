@@ -19,7 +19,7 @@ try {
   if (savedTheme === 'light') document.documentElement.dataset.theme = 'light'
 } catch {}
 
-const cmdFor = (slug, extra = '') => `${PM_PREFIX[pm]} @23f2004548/openui-kit add ${slug}${extra ? ' ' + extra : ''}`
+const cmdFor = (slug, extra = '') => `${PM_PREFIX[pm]} @datasatyam/openui-kit add ${slug}${extra ? ' ' + extra : ''}`
 const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 // Clipboard helper
