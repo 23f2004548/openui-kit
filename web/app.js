@@ -66,8 +66,8 @@ const CAROUSEL_ITEMS = [
   { slug: 'core-aurora-amber', art: 'aurora', photo: 'nordic-aurora', label: 'GLSL Shader' },
   { slug: '3d-holographic-deck', art: 'deck', photo: 'prism-studio', label: 'Holo Deck' },
   { slug: 'ai-code-block', art: 'code', photo: 'code', label: 'AI Code' },
-  { slug: 'snake-grid', art: 'snake', photo: 'arcade', label: 'Canvas Game' },
-  { slug: 'neon-border', art: 'neon', photo: 'neon', label: 'Glow Border' },
+  { slug: 'arc-court', art: 'snake', photo: 'arcade', label: 'Arc Court' },
+  { slug: 'prism-lens', art: 'neon', photo: 'prism-studio', label: 'Prism Lens' },
 ].filter((x) => ALL.some((c) => c.slug === x.slug))
 let c3dIdx = 0
 const c3dTrack = document.getElementById('c3d-track')
@@ -286,7 +286,7 @@ document.querySelectorAll('#b-reacts .react-btn').forEach((btn) => {
 })()
 
 // 4. Featured Components Sticky Showcase
-const FEAT_SLUGS = ['ai-fluid-blob', '3d-cards-carousel', '3d-holographic-deck', 'ai-code-block', 'core-aurora-amber', 'snake-grid', 'neon-border', 'tubelight-navbar']
+const FEAT_SLUGS = ['ai-fluid-blob', '3d-cards-carousel', '3d-holographic-deck', 'ai-code-block', 'core-aurora-amber', 'arc-court', 'prism-lens', 'tubelight-navbar']
 const featNav = document.getElementById('feat-nav')
 const featIframe = document.getElementById('feat-iframe')
 const featTitle = document.getElementById('feat-title')

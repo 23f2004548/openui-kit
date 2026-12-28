@@ -7,19 +7,19 @@
     'Everyday': [["meridian-meet","Meridian Meet"],["matinee-seats","Matinee Seats"],["supper-split","Supper Split"],["habit-weave","Habit Weave"],["ribbon-budget","Ribbon Budget"]],
     'Studio': [["prism-lens","Prism Lens"],["drift-desktop","Drift Desktop"],["pulse-island","Pulse Island"],["tidal-glass","Tidal Glass"],["silk-field","Silk Field"],["lumen-stage","Lumen Stage"],["atlas-infinite","Atlas Infinite"],["halo-configurator","Halo Configurator"],["folio-turn","Folio Turn"],["spring-board","Spring Board"]],
     'Website UI': [
-      ['functional-magnetic-dock','Magnetic dock'],
+      ['drift-desktop','Drift desktop'],
       ['liquid-glass-control-center','Glass control center'],
-      ['functional-app-icon-paddle-wheel','App icon wheel']
+      ['pulse-island','Pulse island']
     ],
     Photos: [
-      ['functional-glass-carousel','Glass carousel'],
-      ['functional-photo-card-globe','Photo globe'],
-      ['functional-photo-stack-lightbox','Photo stack']
+      ['spatial-gallery','Spatial gallery'],
+      ['atlas-infinite','Atlas infinite'],
+      ['3d-cards-carousel','3D cards carousel']
     ],
     Typography: [
-      ['functional-bloom-wave-text','Bloom wave'],
-      ['gradient-text','Gradient text'],
-      ['typewriter','Typewriter']
+      ['coil-type','Coil type'],
+      ['forge-text','Forge text'],
+      ['halo-gallery','Halo gallery']
     ],
     '3D': [
       ['3d-badge-lanyard','Event badge'],
@@ -69,32 +69,34 @@
   // Hero Parallax: six real links per track, wrapped at the edges.
   const stage = document.querySelector('.vista')
   const picks = [
-  [
-    "3d-badge-lanyard",
-    "ai-fluid-blob",
-    "functional-glass-carousel",
-    "3d-isometric-stack",
-    "aurora-shader",
-    "3d-vinyl-player"
-  ],
-  [
-    "functional-magnetic-dock",
-    "3d-prism-cube",
-    "functional-photo-stack-lightbox",
-    "plasma-globe",
-    "liquid-glass-control-center",
-    "functional-photo-card-globe"
+    [
+      { slug: '3d-badge-lanyard' },
+      { slug: 'ai-fluid-blob' },
+      { slug: '3d-cards-carousel', img: ASSET_BASE + 'components/photos/prism-studio.jpg' },
+      { slug: '3d-isometric-stack' },
+      { slug: 'aurora-shader' },
+      { slug: '3d-vinyl-player' }
+    ],
+    [
+      { slug: 'pulse-island', img: ASSET_BASE + 'components/photos/cobalt-wave.jpg' },
+      { slug: '3d-prism-cube' },
+      { slug: 'spatial-gallery', img: ASSET_BASE + 'components/photos/nordic-aurora.jpg' },
+      { slug: 'plasma-globe' },
+      { slug: 'liquid-glass-control-center' },
+      { slug: 'planet-system', img: ASSET_BASE + 'components/photos/nebula.jpg' }
+    ]
   ]
-]
   const rows = Array.from(stage.querySelectorAll('.hp-row'), (row,i) => {
-    for (const slug of picks[i]){
+    for (const pick of picks[i]){
+      const slug = pick.slug
       const item = ALL.find(c => c.slug === slug)
+      if (!item) continue
       const link = document.createElement('a')
       link.href = './explore.html#'+slug
       link.title = item.title
       const img = new Image()
       img.alt = item.title
-      img.src = './previews/'+slug+'.webp'
+      img.src = pick.img || ('./previews/'+slug+'.webp')
       link.append(img)
       row.append(link)
     }
