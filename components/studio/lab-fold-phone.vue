@@ -175,6 +175,9 @@ function headphones(){
  let coil=cup('Voice coil',2.02,2.05)
  repeat(9,i=>ring(coil,copper,0,-.095+i*.023,0,.64,.015));pipe(coil,dark,0,0,0,.59,.48,.2)
  let shell=cup('Aluminium cup',2.22,3.18)
+ pipe(shell,silver,0,-.245,0,1.252,1.145,.65)
+ ring(shell,graphite,0,-.52,0,1.248,.017)
+ disk(shell,dark,0,-.56,0,1.16,.035)
  ball(shell,silver,0,.1,0,1.27,.42,1.27)
  ring(shell,edge,0,0,0,1.237,.027);disk(shell,graphite,0,-.036,0,1.221,.04)
  disk(shell,dark,0,.52,0,.57,.025);ring(shell,edge,0,.54,0,.545,.018)
@@ -186,14 +189,16 @@ function bud(){
  function L(name,x,d){const g=layer(name,x,.45,0,d,0,0);g.rotation.z=-pi/2;return g}
  let p=L('Silicone tip',-1.29,-2.4)
  pipe(p,white,0,0,0,.54,.32,.45);ring(p,white,0,-.23,0,.48,.18)
- let g=L('Acoustic mesh',-.96,-1.7);g.rotation.z+=pi;grille(g,.43)
- g=L('Nozzle',-.54,-1.22);disk(g,white,0,0,0,.96,.63,.45);ring(g,silver,0,.3,0,.95,.035)
+ let g=L('Acoustic mesh',-.88,-1.7);g.rotation.z+=pi;grille(g,.43)
+ g=L('Nozzle',-.54,-1.22);disk(g,white,0,0,0,.96,.69,.45);ring(g,silver,0,.3,0,.95,.035)
  g=L('Speaker',-.11,-.36);g.rotation.z+=pi;driver(g,.84)
  g=L('Coil',.09,.25);repeat(9,i=>ring(g,copper,0,i*.018,0,.5,.012))
  g=L('Control circuit',.32,.93);g.rotation.z+=pi;pcb(g,1,1)
  g=L('Button cell',.58,1.61);disk(g,silver,0,0,0,.67,.3);ring(g,edge,0,.15,0,.625,.03);disk(g,dark,0,.17,0,.56,.028)
  g=L('Outer body',.78,2.72)
- ball(g,white,0,.18,0,1.04,.66,.92);ball(g,black,.14,.82,0,.34,.035,.14)
+ pipe(g,white,0,-.55,0,.966,.891,.936)
+ disk(g,white,0,-.066,0,.97,.065)
+ ball(g,white,0,.18,0,1.04,.66,1.04);ball(g,black,.14,.82,0,.34,.035,.14)
  for(let j=-3;j<=3;j++)disk(g,dark,1.34,.66,j*.036,.012,.01)
  ring(g,graphite,0,-.019,0,.962,.014)
  box(g,white,1.47,.32,0,2.32,.64,.65,.31);box(g,silver,2.59,.32,0,.13,.56,.57,.06)
@@ -202,6 +207,8 @@ function bud(){
 function laptop(){
  let g=layer('Lower shell',0,0,0,0,-2.06,0)
  box(g,silver,0,0,0,5.5,.17,3.54,.08)
+ box(g,silver,0,.18,0,5.49,.29,3.53,.035)
+ box(g,graphite,0,.292,0,5.496,.022,3.536,.01)
  for(let s of [-1,1])for(let t of [-1,1])disk(g,rubber,2.32*s,-.1,1.45*t,.14,.04)
  g=layer('Battery bank',0,.18,0,0,-.94,0)
  for(let x of [-1.64,0,1.64])cell(g,x,.68,1.59,1.85)
@@ -229,7 +236,7 @@ function phone(){
  shape.moveTo(-x+r,-z);shape.lineTo(x-r,-z);shape.quadraticCurveTo(x,-z,x,-z+r);shape.lineTo(x,z-r);shape.quadraticCurveTo(x,z,x-r,z);shape.lineTo(-x+r,z);shape.quadraticCurveTo(-x,z,-x,z-r);shape.lineTo(-x,-z+r);shape.quadraticCurveTo(-x,-z,-x+r,-z)
  const o=mesh(g,'slab'+[w,h,d,r],()=>new T.ExtrudeGeometry(shape,{depth:h,bevelSize:.018,bevelThickness:.018,bevelSegments:3}),m,0,-h/2,0);o.rotation.x=-pi/2}
  slab(g,graphite,2.74,.132,5.54,.4)
- g=layer('Titanium frame',0,.13,0,0,-1,0);slab(g,silver,2.76,.12,5.56,.39)
+ g=layer('Titanium frame',0,.36,0,0,-1.19,0);slab(g,silver,2.76,.56,5.56,.39)
  for(let s of [-1,1])box(g,dark,s*1.39,0,-.76,.044,.084,.69,.02)
  box(g,black,0,0,2.798,.48,.066,.018,.009)
  repeat(12,i=>disk(g,black,(i<6?-.97:.41)+(i%6)*.106,0,2.8,.025,.021,undefined,12).rotation.x=pi/2)
@@ -237,7 +244,8 @@ function phone(){
  g=layer('Wireless charging',0,.44,.55,0,.1,0);disk(g,black,0,0,0,1.06,.05)
  repeat(18,i=>ring(g,copper,0,.036,0,.52+i*.026,.009))
  g=layer('Mainboard',0,.3,-1.8,-.4,.11,0);pcb(g,2.3,1.23)
- g=layer('Camera array',0,.47,-1.86,-2.45,1.42,-.42)
+ g=layer('Camera array',0,-.138,-1.86,-2.45,-1.98,-.42);g.rotation.x=pi
+ box(g,graphite,0,.013,0,2.42,.15,.92,.074)
  for(let x of [-.77,0,.77]){disk(g,black,x,0,0,.354,.21);ring(g,edge,x,.111,0,.318,.019);disk(g,blue,x,.129,0,.24,.06);ring(g,graphite,x,.154,0,.199,.025)
  disk(g,black,x,.17,0,.135,.01);ring(g,blue,x,.172,0,.115,.012)
  ball(g,glass,x,.173,0,.194,.067,.194);ball(g,edge,x-.045,.232,.051,.014)}
@@ -269,9 +277,44 @@ function machinery(){
  const dims=spec.id===7?[1.38,2.44]:[2,1.42]
  spec.parts.forEach(([type,size,depth,finish],i)=>{
  const r=size/85,h=depth/78,m=[silver,graphite,dark,edge,accent][finish]
- const g=layer(type[0].toUpperCase()+type.slice(1),0,y+h/2,0,0,i*.69,0)
- y+=h+.055
- if(type==='grille')grille(g,r)
+ let g=layer(type[0].toUpperCase()+type.slice(1),0,y+h/2,0,0,i*.69,0)
+ y+=h
+ // Each section carries its own enclosure lip so the seams close at zero travel.
+ const rect=[1,4,5,7,9,11,13,15,17,18,19].includes(spec.id)
+ const base=Math.max(...spec.parts.map(a=>a[1]))/85
+ const last=i===spec.parts.length-1
+ const finishWall=i===0||last?graphite:silver
+ const cap=(spec.id===5&&i===3)||last&&['glass','crystal','fan','grille','ring','core','dial','valve','screen','keys','plate'].includes(type)
+ if(spec.id===5&&last){ /* label rests on vinyl */ }else if(rect && (spec.id!==19||i<2)){
+   const w=base*dims[0]+.09,d=base*([5,17,19].includes(spec.id)?2:dims[1])+.09
+   const top=cap?-h/2+.01:h/2
+   box(g,finishWall,0,(top-h/2)/2,0,w,top+h/2+.006,d,Math.min(.018,h/4))
+   box(g,dark,0,-h/2,0,w-.008,.016,d-.008,.007)
+   if(!i)for(const x of [-1,1])for(const z of [-1,1])disk(g,rubber,x*w*.42,-h/2-.02,z*d*.39,.083,.05)
+ }else{
+   const radius=spec.id===17?base*1.24:base+.049
+   const top=cap?-h/2+.009:h/2
+   disk(g,finishWall,0,(top-h/2)/2,0,radius,top+h/2+.006)
+   ring(g,dark,0,-h/2,0,radius-.006,.012)
+   if(last&&['glass','ring','grille','fan'].includes(type)){
+     pipe(g,graphite,0,0,0,radius,r*.94,h)
+     ring(g,edge,0,h/2,0,radius-.028,.018)
+   }
+ }
+ const housing=g
+ const inner=group(housing)
+ g=inner
+ if(!last && ['board','chip','cell','gear','coil','iris','fan','sensor','grille','ring','case','valve','core','keys'].includes(type)){
+   // Seat the component on the carrier in the open view.
+   inner.position.y=h/2+(['board','chip','cell','grille'].includes(type)?.065:h/2)
+   layers[i].inner=inner
+ }
+ if(spec.id===9&&last){
+   disk(g,rubber,-.56,0,0,.38,h)
+   disk(g,edge,-.56,.36,0,.085,.66)
+   ball(g,orange,-.56,.8,0,.32)
+   repeat(6,j=>disk(g,j%3?graphite:orange,.22+j%3*.39,.12,Math.floor(j/3)*.43-.21,.164,.14))
+ }else if(type==='grille')grille(g,r)
  else if(type==='gear'){
  pipe(g,m,0,0,0,r*.89,r*.42,h)
  repeat(28,(i,a)=>{box(g,m,r*.92*cos(a),0,r*.92*sin(a),r*.19,h,r*.119,.014).rotation.y=-a})
@@ -304,6 +347,7 @@ function machinery(){
  else if(type==='cell'){repeat(3,j=>cell(g,(j-1)*r*dims[0]/3,0,r*dims[0]/3-.042,r*dims[1]))}
  else if(['plate','panel','screen','sensor'].includes(type)){
  box(g,m,0,0,0,r*dims[0],h,r*dims[1],.03)
+ if(spec.id===15&&last)for(let side of [-1,1])repeat(4,(j,a)=>disk(g,side===1&&j===0?orange:dark,side*1.33+.195*cos(a),0,.195*sin(a),.108,.1))
  if(type==='screen'||type==='sensor')screen(g,r*dims[0]*.92,r*dims[1]*.9,h/2+.012)
  else for(let a of [-1,1])for(let b of [-1,1])disk(g,black,a*r*dims[0]*.44,h/2,b*r*dims[1]*.42,.048,.023,.048,6)
  }else if(type==='nozzle'){disk(g,dark,0,0,0,r*.6,h,r);ring(g,copper,0,-h/2,0,r,.033)}
@@ -314,25 +358,36 @@ function machinery(){
 const create={headphones,bud,laptop,phone,bricks}
 ;(create[spec.kind]||machinery)()
 // Collapse repeated hardware into one draw call per finish and layer.
-for(const {g} of layers){
+for(const entry of layers){
+ const {g}=entry
  g.updateWorldMatrix(true,true)
  const inv=g.matrixWorld.clone().invert(),sets=new Map()
  g.traverse(o=>{if(o.isMesh){
- let list=sets.get(o.material)
- if(!list)sets.set(o.material,list=[])
+ let parent=o
+ while(parent!==g&&parent!==entry.inner)parent=parent.parent
+ const key=o.material.uuid+(parent===entry.inner?'inside':'')
+ let list=sets.get(key)
+ if(!list)sets.set(key,list=[]);list.mat=o.material;list.internal=parent===entry.inner
  let geo=o.geometry.clone()
  geo.applyMatrix4(inv.clone().multiply(o.matrixWorld))
  if(geo.index)geo=geo.toNonIndexed()
  list.push(geo)
  }})
  g.clear()
- for(const [m,list] of sets){
+ for(const list of sets.values()){
+ const m=list.mat
  const combined=mergeGeometries(list)
- const o=new T.Mesh(combined,m);o.castShadow=m!==glass;o.receiveShadow=true;g.add(o)
+ const o=new T.Mesh(combined,m);o.castShadow=m!==glass;o.receiveShadow=true;o.userData.internal=list.internal;g.add(o)
  list.forEach(v=>v.dispose())
  }
 }
 geos.forEach(o=>o.dispose());geos.clear()
+if(spec.kind==='phone'){
+ for(const {g,origin} of layers){
+   origin.y*=.44
+   for(const o of g.children)o.geometry.scale(1,.44,1)
+ }
+}
 const defaults={headphones:[-.52,.38],bud:[-.64,.38],bricks:[.63,.49],laptop:[.58,.47],phone:[.67,.52]}
 const [defaultYaw,defaultPitch]=defaults[spec.kind]||[.59,.43]
 let yaw=defaultYaw,pitch=defaultPitch,zoom=1,amount=.8,target=.8,raf,dirty=true,visible=false,dead=false,renderer,env,ground
@@ -388,7 +443,11 @@ function render(w,h){
  const rot=cam.quaternion.clone().invert()
  bounds.makeEmpty();let low=Infinity
  layers.forEach(({g,origin,dir},i)=>{
- g.visible=id===-1||id===i;if(!g.visible)return
+ const closed=id===-1&&amount===0
+ const buried={laptop:[1,2],phone:[2,3,4],bud:[3,4,5,6],headphones:[3,4]}
+ g.visible=id===i||(id===-1&&!(closed&&buried[spec.kind]?.includes(i)))
+ for(const mesh of g.children)mesh.visible=id!==-1||amount>.01||!mesh.userData.internal;
+ if(!g.visible)return
  g.position.copy(origin).addScaledVector(dir,amount)
  for(const pt of corners[i]){v.copy(pt).applyQuaternion(g.quaternion).add(g.position);low=Math.min(low,v.y);bounds.expandByPoint(v.applyQuaternion(rot))}
  })
