@@ -71,12 +71,22 @@ html:has(.modal.is-open){overflow:hidden}
 .sample-filters button[aria-pressed=true]{background:#ffcbac;color:#281723;border-color:transparent}
 @media(max-width:660px){.sample-filters button{font-size:12px;padding:10px 9px}.spot>div:first-child a{font-size:13px}}
 
-.vista{background:#100e19;perspective:1200px}
-.hp-stage{position:absolute;z-index:-2;display:grid;gap:14px;width:100%;height:100%;align-content:center;pointer-events:none}
-.hp-row{display:flex;gap:14px}
-.hp-row img{width:clamp(200px,20vw,470px);height:60vh;min-height:420px;object-fit:cover;border-radius:22px}
-.vista:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#0c081af5 0%,#100b20b8 44%,#0f081940 90%),linear-gradient(#08061688,transparent 25%,transparent 70%,#080616aa);z-index:-1}
-.intro{padding:20px 14px 0}
+
+.vista{height:auto;min-height:90svh;padding:86px 0 76px;gap:22px;background:radial-gradient(ellipse at center,#281933,#0a0911 74%)}
+.hp-row{position:relative;width:100%;height:clamp(105px,17svh,190px);overflow:clip;transform:rotate(-1.5deg)}
+.hp-row a{position:absolute;inset:4px auto 4px 0;width:max(21vw,clamp(145px,25svh,275px));border:1px solid #ffffff30;border-radius:16px;overflow:hidden;background:#090911}
+.hp-row img{display:block;width:100%;height:100%;object-fit:cover;transition:scale .25s}
+.hp-row a:is(:hover,:focus-visible){border-color:#ffcbac;outline:2px solid #ffcbac}
+.hp-row a:is(:hover,:focus-visible) img{scale:1.07}
+.hp-row a:after{content:'↗';position:absolute;right:6px;top:6px;background:#080818aa;color:white;border-radius:50%;width:23px;line-height:23px;font-size:14px}
+.intro{padding:0 14px}
+.intro h1{font-size:clamp(60px,6vw,92px);margin:14px 0 8px}
+.intro p{margin-bottom:18px}
+@media(max-width:660px){
+.vista{gap:15px;padding:78px 0 68px}
+.hp-row{height:clamp(105px,15svh,143px)}
+.hp-row a{width:clamp(146px,44vw,205px)}
+}
 .intro em{display:inline-block;padding:0 .14em .12em 0;margin-right:-.1em;background:linear-gradient(110deg,#ffda90,#ff8fb9 45%,#bba1ff 75%,#86efff);background-clip:text;color:transparent;font-weight:bold}
 .spark{position:fixed;pointer-events:none;z-index:1000;width:14px;height:14px;background:#ffcf99;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 @media(max-width:660px){

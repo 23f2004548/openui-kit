@@ -60,47 +60,95 @@
     samples.append(card)
   }
 
-  // Hero Parallax, with local photo tiles and a scroll offset.
-  const stage = document.querySelector('.hp-stage')
-  const photos = ['neon','alpine-dawn','cobalt-wave','desert-dune','prism-studio','night','nordic-aurora','sunset-lagoon','mist-forest','nebula','arcade','obsidian-arch']
-  const rows = [0,1].map(ri => {
-    const row = document.createElement('div')
-    row.className = 'hp-row'
-    for(let i=0;i<8;i++){
+
+  // Hero Parallax: six real links per track, wrapped at the edges.
+  const stage = document.querySelector('.vista')
+  const picks = [
+  [
+    "3d-badge-lanyard",
+    "ai-fluid-blob",
+    "functional-glass-carousel",
+    "3d-isometric-stack",
+    "aurora-shader",
+    "3d-vinyl-player"
+  ],
+  [
+    "functional-magnetic-dock",
+    "3d-prism-cube",
+    "functional-photo-stack-lightbox",
+    "plasma-globe",
+    "liquid-glass-control-center",
+    "functional-photo-card-globe"
+  ]
+]
+  const rows = Array.from(stage.querySelectorAll('.hp-row'), (row,i) => {
+    for (const slug of picks[i]){
+      const item = ALL.find(c => c.slug === slug)
+      const link = document.createElement('a')
+      link.href = './explore.html#'+slug
+      link.title = item.title
       const img = new Image()
-      img.alt = ''
-      img.src = ASSET_BASE+'components/photos/'+photos[(i+ri*6)%photos.length]+'.jpg'
-      row.append(img)
+      img.alt = item.title
+      img.src = './previews/'+slug+'.webp'
+      link.append(img)
+      row.append(link)
     }
-    stage.append(row)
     return row
   })
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  let paused = reduced.matches, visible = true, time = 0, last = 0, raf
+  let paused = reduced.matches, visible = true, distance = 0, last = 0, raf
+  let width, stride, focused = null, held = false
+  function draw(){
+    const span = 6*stride
+    rows.forEach((row,i)=>{
+      const offset = (i ? 1 : -1)*(distance + (paused ? 0 : scrollY*.22))
+      Array.from(row.children).forEach((link,j)=>{
+        const x = (j*stride+offset+stride)%span
+        link.style.transform = 'translateX('+((x+span)%span-stride)+'px)'
+      })
+    })
+  }
   function tick(ts){
-    if(last) time += Math.min(ts-last,50)*.00045
+    if(last) distance += Math.min(ts-last,50)*.024
     last = ts
-    const p = .5 + .32*Math.sin(time) + .18*Math.min(1,scrollY/stage.clientHeight)
-    stage.style.transform = 'rotateX('+16*(1-p*.7)+'deg) rotateZ('+(-8*(1-p*.7))+'deg)'
-    rows[0].style.transform = 'translateX('+(-40-p*220)+'px)'
-    rows[1].style.transform = 'translateX('+(-260+p*220)+'px)'
-    if(visible && !paused) raf=requestAnimationFrame(tick)
+    draw()
+    raf=requestAnimationFrame(tick)
   }
   function sync(){
     cancelAnimationFrame(raf)
     last=0
     button.textContent=paused?'▶  Play motion':'Ⅱ  Pause motion'
-    tick(performance.now())
+    if(visible && !paused && !held && !focused) raf=requestAnimationFrame(tick)
+  }
+  function measure(){
+    width = rows[0].clientWidth
+    stride = rows[0].firstElementChild.offsetWidth+12
+    draw()
+  }
+  measure()
+  new ResizeObserver(measure).observe(stage)
+  for(const [i,row] of rows.entries()){
+    row.onpointerenter=e=>{if(e.pointerType==='mouse'){held=true;sync()}}
+    row.onpointerleave=()=>{held=false;sync()}
+    row.onfocusin=e=>{
+      focused=e.target
+      sync()
+      if(!focused.matches(':focus-visible'))return
+      const j=Array.from(row.children).indexOf(focused)
+      distance=(i?1:-1)*((width-stride)/2-j*stride)-(paused?0:scrollY*.22)
+      draw()
+    }
+    row.onfocusout=()=>{focused=null;sync()}
   }
   button.onclick=()=>{paused=!paused;sync()}
   reduced.onchange=()=>{paused=reduced.matches;sync()}
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(stage.parentElement)
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(stage)
   sync()
   // Sparkle Cursor and Gradient Text tilt, fine pointers only.
   const word=document.querySelector('.intro em')
   const fine=matchMedia('(hover:hover) and (pointer:fine)')
   let previous=0
-  stage.parentElement.onpointermove=e=>{
+  stage.onpointermove=e=>{
     if(paused || !fine.matches || e.timeStamp-previous<45)return
     previous=e.timeStamp
     word.style.transform='perspective(500px) rotateY('+((e.clientX/innerWidth-.5)*28)+'deg)'
@@ -111,6 +159,6 @@
     document.body.append(spark)
     spark.animate([{transform:'scale(1)'},{transform:'translateY(24px) rotate(100deg) scale(0)',opacity:0}],450).onfinish=()=>spark.remove()
   }
-  stage.parentElement.onpointerleave=()=>word.style.transform=''
+  stage.onpointerleave=()=>word.style.transform=''
   filters.firstElementChild.click()
 })()
