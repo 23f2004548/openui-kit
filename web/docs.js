@@ -1,11 +1,11 @@
 /* OpenUI Kit Docs — zero inline scripts, zero inline styles, strict CSP compatible */
 (() => {
-  const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
+  const PM_PREFIX = window.OpenInstall.runners
   const MCP_CMDS = {
     npm: { command: 'npx', args: ['-y', '--package=@datasatyam/openui-kit', 'openui-mcp'] },
-    pnpm: { command: 'pnpm', args: ['dlx', '--package=@datasatyam/openui-kit', 'openui-mcp'] },
+    pnpm: { command: 'pnpm', args: ['--package=@datasatyam/openui-kit', 'dlx', 'openui-mcp'] },
     yarn: { command: 'yarn', args: ['dlx', '-p', '@datasatyam/openui-kit', 'openui-mcp'] },
-    bun: { command: 'bunx', args: ['-p', '@datasatyam/openui-kit', 'openui-mcp'] },
+    bun: { command: 'bunx', args: ['--package', '@datasatyam/openui-kit', 'openui-mcp'] },
   }
   const PKG = '@datasatyam/openui-kit'
   const PM_STORAGE_KEY = 'openui-pm'
@@ -21,7 +21,7 @@
 
   try {
     const saved = localStorage.getItem(PM_STORAGE_KEY)
-    if (saved && PM_PREFIX[saved]) activePm = saved
+    if (saved && Object.hasOwn(PM_PREFIX,saved)) activePm = saved
   } catch {}
 
   const pages = Array.from(document.querySelectorAll('.doc-page'))
@@ -59,14 +59,14 @@
 
   // 1. Global package manager sync + localStorage persistence
   function applyPm(pm) {
-    if (!PM_PREFIX[pm]) return
+    if (!Object.hasOwn(PM_PREFIX,pm)) return
     activePm = pm
     try { localStorage.setItem(PM_STORAGE_KEY, pm) } catch {}
     pmPills.forEach((b) => b.classList.toggle('is-act', b.dataset.pm === pm))
     codeTabs.forEach((b) => b.classList.toggle('is-act', b.dataset.pm === pm))
     document.querySelectorAll('[data-pm-cmd]').forEach((el) => {
       el.textContent = el.dataset.pmCmd
-        .replaceAll('{RUN}', PM_PREFIX[pm])
+        .replaceAll('{RUN} {PKG}', PM_PREFIX[pm])
         .replaceAll('{PKG}', PKG)
         .replaceAll('{PM}', pm)
     })
@@ -102,25 +102,7 @@
   })
 
   // 3. Copy helper + copy buttons
-  async function writeClipboard(text) {
-    try {
-      await navigator.clipboard.writeText(text)
-      return true
-    } catch {
-      try {
-        const ta = document.createElement('textarea')
-        ta.value = text
-        ta.className = 'sr-copy'
-        document.body.appendChild(ta)
-        ta.select()
-        const ok = document.execCommand('copy')
-        ta.remove()
-        return ok
-      } catch {
-        return false
-      }
-    }
-  }
+  const writeClipboard = OpenInstall.write
 
   document.querySelectorAll('.copy-btn').forEach((btn) => {
     const orig = btn.textContent
@@ -128,9 +110,7 @@
       const wrap = btn.closest('.code-wrap')
       const code = wrap ? wrap.querySelector('code') : null
       if (!code) return
-      const ok = await writeClipboard(code.textContent)
-      btn.textContent = ok ? 'Copied!' : 'Failed'
-      setTimeout(() => { btn.textContent = orig }, 1400)
+      await OpenInstall.copy(code.textContent,btn,orig)
     })
   })
 

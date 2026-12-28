@@ -10,7 +10,7 @@
     }
     return ASSET_BASE + (online ? item.onlinePath : item.offlinePath)
   }
-  const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
+  const PM_PREFIX = window.OpenInstall.runners
 
   const FUNCTIONAL_CATS = new Set([
     'Web Widgets', 'Instruments',
@@ -47,7 +47,7 @@
 
   try {
     const savedPm = localStorage.getItem('openui-pm')
-    if (savedPm && PM_PREFIX[savedPm]) pm = savedPm
+    if (savedPm && Object.hasOwn(PM_PREFIX,savedPm)) pm = savedPm
     const savedTheme = localStorage.getItem('openui-theme')
     if (savedTheme === 'light') document.documentElement.dataset.theme = 'light'
   } catch {}
@@ -78,7 +78,14 @@
   const fsOpen = document.getElementById('fs-open')
 
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-  const cmdFor = (slug, extra = '') => `${PM_PREFIX[pm]} @datasatyam/openui-kit add ${slug}${extra ? ' ' + extra : ''}`
+  const cmdFor = (slug, format = fsMode) => OpenInstall.command(pm,slug,format)
+const manager = document.querySelector('.install-select')
+manager.value = pm
+manager.onchange = () => {
+  pm = manager.value
+  try { localStorage.setItem('openui-pm',pm) } catch {}
+  if (activeSlug) document.getElementById('fs-command').textContent = cmdFor(activeSlug)
+}
   const isFunctional = (c) => FUNCTIONAL_CATS.has(c.category)
 
   function matchesQuick(c) {
@@ -271,6 +278,7 @@
 
   // Full-Screen Component Page
   function applyFsFrame(item) {
+    document.getElementById('fs-command').textContent = cmdFor(activeSlug)
     const offUrl = previewUrl(item) + '?photos=1'
     const onUrl = previewUrl(item, true) + '?photos=1'
     const fresh = fsFrame.cloneNode(false)
@@ -327,19 +335,7 @@
     if (next) openFullScreen(next.slug)
   }
 
-  async function copyText(text, btn, label) {
-    try { await navigator.clipboard.writeText(text) }
-    catch {
-      try {
-        const ta = document.createElement('textarea')
-        ta.value = text; ta.className = 'sr-copy'; document.body.appendChild(ta)
-        ta.select(); document.execCommand('copy'); ta.remove()
-      } catch { btn.textContent = 'Failed'; setTimeout(() => { btn.classList.remove('copied'); btn.textContent = label }, 1200); return }
-    }
-    btn.classList.add('copied')
-    btn.textContent = 'Copied'
-    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = label }, 1200)
-  }
+  const copyText = OpenInstall.copy
 
   function setSidebarOpen(open) {
     open = open && small.matches
@@ -381,11 +377,12 @@
   fsNext.onclick = () => stepFullScreen(1)
   fsModeOff.onclick = () => { const it = ALL.find((c) => c.slug === activeSlug); if (it) { fsMode = 'offline'; applyFsFrame(it) } }
   fsModeOn.onclick = () => { const it = ALL.find((c) => c.slug === activeSlug); if (it) { fsMode = 'online'; applyFsFrame(it) } }
-  fsCopyCli.onclick = () => activeSlug && copyText(cmdFor(activeSlug), fsCopyCli, 'Copy CLI')
-  fsCopyVue.onclick = () => activeSlug && copyText(cmdFor(activeSlug, '--format vue'), fsCopyVue, 'Copy Vue')
+  fsCopyCli.onclick = () => activeSlug && copyText(cmdFor(activeSlug), fsCopyCli, 'Copy HTML')
+  fsCopyVue.onclick = () => activeSlug && copyText(cmdFor(activeSlug, 'vue'), fsCopyVue, 'Copy Vue')
 
   window.addEventListener('keydown', (e) => {
     if (fsPage.classList.contains('is-open')) {
+      if (e.target === manager && e.key.startsWith('Arrow')) return
       if (e.key === 'Escape') closeFullScreen()
       else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stepFullScreen(1) }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stepFullScreen(-1) }

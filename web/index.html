@@ -8,7 +8,7 @@
     <meta name="description" content="OpenUI Kit — Free, MIT-licensed open-source library of 1,436+ UI components, zero-dependency CLI (npm/pnpm/yarn/bun), and stdio MCP server for AI agents." />
     <title>OpenUI Kit — Stunning UI components for modern developers</title>
     <link rel="stylesheet" href="./portal.css?v=9" />
-    <link rel="stylesheet" href="./vista.css?v=1436" /><link rel="stylesheet" href="./copy.css" /></head>
+    <link rel="stylesheet" href="./vista.css?v=1436" /><link rel="stylesheet" href="./copy.css" /><link rel="stylesheet" href="./install.css?v=1" /></head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
 
@@ -46,6 +46,7 @@
         <a class="scene-link" href="#showcase">↓ &nbsp; Live showcase</a>
         <button type="button" id="motion">Ⅱ &nbsp; Pause motion</button>
       </section>
+      <section class="wrap pkg-strip" aria-label="Install OpenUI Kit"><div class="pkg-links"><a href="https://www.npmjs.com/package/@datasatyam/openui-kit" target="_blank" rel="noopener noreferrer">npm ↗</a><a href="https://github.com/23f2004548/openui-kit/pkgs/npm/openui-kit" target="_blank" rel="noopener noreferrer">GitHub Packages ↗</a></div><div class="pkg-line"><code>npm install @datasatyam/openui-kit</code><button type="button" data-package-copy>Copy</button></div></section>
       <section class="spot wrap" id="showcase">
         <div><h2>Live showcase</h2><a href="./explore.html">View all ↗</a></div>
         <div id="samples"></div>
@@ -297,9 +298,9 @@
         <iframe id="m-frame" class="modal__frame" title="Component live preview" sandbox="allow-scripts"></iframe>
         <div class="modal__foot">
           <div class="modal__cmd-row">
-            <code id="m-cmd" class="modal__cmd"></code>
-            <button type="button" class="pill-btn" id="m-copy">Copy CLI</button>
-            <button type="button" class="pill-btn" id="m-copy-vue">Vue CLI</button>
+            <select class="install-select" aria-label="Package manager"><option>npm</option><option>pnpm</option><option>yarn</option><option>bun</option></select><code id="m-cmd" class="modal__cmd"></code>
+            <button type="button" class="pill-btn" id="m-copy">Copy HTML</button>
+            <button type="button" class="pill-btn" id="m-copy-vue">Copy Vue</button>
           </div>
           <div class="modal__links">
             <a id="m-online" target="_blank" rel="noopener noreferrer" class="pill-btn">Open Vue CDN</a>
@@ -309,7 +310,8 @@
       </div>
     </div>
 
+    <script src="./install.js?v=1"></script>
     <script src="./catalog.js?v=1436"></script>
-    <script src="./app.js?v=1438"></script>
+    <script src="./app.js?v=1440"></script>
     <script src="./vista.js?v=1438"></script></body>
 </html>

@@ -8,7 +8,7 @@
     <meta name="description" content="Explore all 1,436 OpenUI Kit components with a sidebar browser, Creative & Functional filter tabs, interactive hover previews, and full-screen component pages." />
     <title>Explore Components — OpenUI Kit</title>
     <link rel="stylesheet" href="./explore.css?v=1436" />
-  <link rel="stylesheet" href="./copy.css" /></head>
+  <link rel="stylesheet" href="./copy.css" /><link rel="stylesheet" href="./install.css?v=1" /></head>
   <body>
     <a href="#explore-main" class="skip-link">Skip to components</a>
 
@@ -83,6 +83,7 @@
           </a>
         </div>
 
+        <div class="pkg-links"><a href="https://www.npmjs.com/package/@datasatyam/openui-kit" target="_blank" rel="noopener noreferrer">npm ↗</a><a href="https://github.com/23f2004548/openui-kit/pkgs/npm/openui-kit" target="_blank" rel="noopener noreferrer">GitHub Packages ↗</a></div>
         <section tabindex="-1" id="cards-grid" class="cards-grid" aria-label="Interactive component cards"></section>
         <nav id="pagination" class="pagination hidden" aria-label="Component pages"></nav>
       </main>
@@ -105,15 +106,17 @@
             <button id="fs-mode-off" type="button" class="fs-mt is-act">Offline</button>
             <button id="fs-mode-on" type="button" class="fs-mt">Vue 3 CDN</button>
           </div>
-          <button id="fs-copy-cli" type="button" class="fs-btn">Copy CLI</button>
-          <button id="fs-copy-vue" type="button" class="fs-btn">Vue CLI</button>
+          <button id="fs-copy-cli" type="button" class="fs-btn">Copy HTML</button>
+          <button id="fs-copy-vue" type="button" class="fs-btn">Copy Vue</button>
           <a id="fs-open" target="_blank" rel="noopener noreferrer" class="fs-btn fs-btn--pri">Standalone ↗</a>
         </div>
       </div>
+      <div class="install-preview"><select class="install-select" aria-label="Package manager"><option>npm</option><option>pnpm</option><option>yarn</option><option>bun</option></select><code tabindex="0" id="fs-command"></code></div>
       <iframe id="fs-frame" class="fs-frame" title="Full-screen component preview" sandbox="allow-scripts"></iframe>
     </div>
 
+    <script src="./install.js?v=1"></script>
     <script src="./catalog.js?v=1437"></script>
-    <script src="./explore.js?v=1438"></script>
+    <script src="./explore.js?v=1440"></script>
   </body>
 </html>

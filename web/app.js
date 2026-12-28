@@ -1,7 +1,7 @@
 /* OpenUI Kit — Landing Page Interactivity (zero inline scripts, zero inline styles, strict CSP) */
 const DATA = window.OPENUI_CATALOG || { totalComponents: 0, components: [], sources: {}, categories: {} }
 const ALL = Array.isArray(DATA.components) ? DATA.components : []
-const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
+const PM_PREFIX = window.OpenInstall.runners
 const SAFE_PATH_RE = /^components\/[a-zA-Z0-9/_-]+\.html$/
 const ASSET_BASE = (location.protocol === 'file:' || location.pathname.includes('/web/')) ? '../' : './'
 function previewUrl(item, online = false) {
@@ -14,37 +14,23 @@ function previewUrl(item, online = false) {
 let pm = 'npm', activeItem = null, modalMode = 'offline'
 try {
   const savedPm = localStorage.getItem('openui-pm')
-  if (savedPm && PM_PREFIX[savedPm]) pm = savedPm
+  if (savedPm && Object.hasOwn(PM_PREFIX,savedPm)) pm = savedPm
   const savedTheme = localStorage.getItem('openui-theme')
   if (savedTheme === 'light') document.documentElement.dataset.theme = 'light'
 } catch {}
 
-const cmdFor = (slug, extra = '') => `${PM_PREFIX[pm]} @datasatyam/openui-kit add ${slug}${extra ? ' ' + extra : ''}`
+const cmdFor = (slug, format = modalMode) => OpenInstall.command(pm,slug,format)
+const manager = document.querySelector('.install-select')
+manager.value = pm
+manager.onchange = () => {
+  pm = manager.value
+  try { localStorage.setItem('openui-pm',pm) } catch {}
+  if (activeItem?.slug) document.getElementById('m-cmd').textContent = cmdFor(activeItem?.slug)
+}
 const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 // Clipboard helper
-async function copyText(text, btn, label) {
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch {
-    try {
-      const ta = document.createElement('textarea')
-      ta.value = text
-      ta.className = 'sr-copy'
-      document.body.appendChild(ta)
-      ta.select()
-      document.execCommand('copy')
-      ta.remove()
-    } catch {
-      btn.textContent = 'Failed'
-      setTimeout(() => { btn.classList.remove('copied'); btn.textContent = label }, 1300)
-      return
-    }
-  }
-  btn.classList.add('copied')
-    btn.textContent = 'Copied'
-  setTimeout(() => { btn.classList.remove('copied'); btn.textContent = label }, 1300)
-}
+const copyText = OpenInstall.copy
 
 // Theme toggle
 const themeBtn = document.getElementById('theme-toggle')
@@ -360,7 +346,8 @@ const mModeOn = document.getElementById('m-mode-on')
 
 function applyModalFrame() {
   if (!activeItem) return
-  const offUrl = previewUrl(activeItem) + '?photos=1'
+  document.getElementById('m-cmd').textContent = cmdFor(activeItem?.slug)
+    const offUrl = previewUrl(activeItem) + '?photos=1'
   const onUrl = previewUrl(activeItem, true) + '?photos=1'
   mOffline.href = offUrl; mOnline.href = onUrl
   const frame = mFrame.cloneNode(false)
@@ -407,5 +394,5 @@ mModeOn.onclick = () => { modalMode = 'online'; applyModalFrame() }
 document.getElementById('m-close').onclick = closeModal
 modal.onclick = (e) => { if (e.target === modal) closeModal() }
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal() })
-document.getElementById('m-copy').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug), e.currentTarget, 'Copy CLI')
-document.getElementById('m-copy-vue').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug, '--format vue'), e.currentTarget, 'Vue CLI')
+document.getElementById('m-copy').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug), e.currentTarget, 'Copy HTML')
+document.getElementById('m-copy-vue').onclick = (e) => activeItem && copyText(cmdFor(activeItem.slug, 'vue'), e.currentTarget, 'Copy Vue')
