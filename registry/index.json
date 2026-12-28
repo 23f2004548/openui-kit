@@ -2,10 +2,10 @@
   "name": "openui-kit",
   "version": "1.0.0",
   "license": "MIT",
-  "generatedAt": "2026-12-28T13:27:20.268Z",
-  "totalComponents": 1311,
+  "generatedAt": "2026-12-28T13:39:26.520Z",
+  "totalComponents": 1431,
   "sources": {
-    "studio": 30,
+    "studio": 150,
     "handcrafted": 1,
     "lightswind-10": 10,
     "lightswind-20": 20,
@@ -14,6 +14,12 @@
     "lightswind-1000": 1000
   },
   "categories": {
+    "Exploded Views": 20,
+    "Parallax": 20,
+    "Scroll Effects": 20,
+    "GSAP Motion": 20,
+    "Web Widgets": 20,
+    "Instruments": 20,
     "Animations": 2,
     "Navigation": 3,
     "Interactive Elements": 5,
@@ -47,6 +53,1206 @@
     "Buttons & Actions": 100
   },
   "components": [
+    {
+      "slug": "lab-chrono-reserve",
+      "title": "Chrono Reserve",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-chrono-reserve-offline.html",
+      "onlinePath": "components/studio/lab-chrono-reserve.html",
+      "vuePath": "components/studio/lab-chrono-reserve.vue"
+    },
+    {
+      "slug": "lab-lantern-straits",
+      "title": "Lantern Straits",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-lantern-straits-offline.html",
+      "onlinePath": "components/studio/lab-lantern-straits.html",
+      "vuePath": "components/studio/lab-lantern-straits.vue"
+    },
+    {
+      "slug": "lab-concertina",
+      "title": "Concertina",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-concertina-offline.html",
+      "onlinePath": "components/studio/lab-concertina.html",
+      "vuePath": "components/studio/lab-concertina.vue"
+    },
+    {
+      "slug": "lab-comet-burst",
+      "title": "Comet Burst",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-comet-burst-offline.html",
+      "onlinePath": "components/studio/lab-comet-burst.html",
+      "vuePath": "components/studio/lab-comet-burst.vue"
+    },
+    {
+      "slug": "lab-contrast-bench",
+      "title": "Contrast Bench",
+      "description": "Measure text contrast on a custom background.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-contrast-bench-offline.html",
+      "onlinePath": "components/studio/lab-contrast-bench.html",
+      "vuePath": "components/studio/lab-contrast-bench.vue"
+    },
+    {
+      "slug": "lab-twin-decks",
+      "title": "Twin Decks",
+      "description": "Load two audio files, drag platters to seek and blend using the crossfader.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-twin-decks-offline.html",
+      "onlinePath": "components/studio/lab-twin-decks.html",
+      "vuePath": "components/studio/lab-twin-decks.vue"
+    },
+    {
+      "slug": "lab-neon-keypad",
+      "title": "Neon Keypad",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-neon-keypad-offline.html",
+      "onlinePath": "components/studio/lab-neon-keypad.html",
+      "vuePath": "components/studio/lab-neon-keypad.vue"
+    },
+    {
+      "slug": "lab-jelly-garden",
+      "title": "Jelly Garden",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-jelly-garden-offline.html",
+      "onlinePath": "components/studio/lab-jelly-garden.html",
+      "vuePath": "components/studio/lab-jelly-garden.vue"
+    },
+    {
+      "slug": "lab-aperture-story",
+      "title": "Aperture Story",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-aperture-story-offline.html",
+      "onlinePath": "components/studio/lab-aperture-story.html",
+      "vuePath": "components/studio/lab-aperture-story.vue"
+    },
+    {
+      "slug": "lab-elastic-wordmark",
+      "title": "Elastic Wordmark",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-elastic-wordmark-offline.html",
+      "onlinePath": "components/studio/lab-elastic-wordmark.html",
+      "vuePath": "components/studio/lab-elastic-wordmark.vue"
+    },
+    {
+      "slug": "lab-type-scale",
+      "title": "Type Scale",
+      "description": "Build a modular font scale.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-type-scale-offline.html",
+      "onlinePath": "components/studio/lab-type-scale.html",
+      "vuePath": "components/studio/lab-type-scale.vue"
+    },
+    {
+      "slug": "lab-slice-eight",
+      "title": "Slice Eight",
+      "description": "Load your own audio, then trigger slices with the pads or keys 1–8.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-slice-eight-offline.html",
+      "onlinePath": "components/studio/lab-slice-eight.html",
+      "vuePath": "components/studio/lab-slice-eight.vue"
+    },
+    {
+      "slug": "lab-field-microphone",
+      "title": "Field Microphone",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-field-microphone-offline.html",
+      "onlinePath": "components/studio/lab-field-microphone.html",
+      "vuePath": "components/studio/lab-field-microphone.vue"
+    },
+    {
+      "slug": "lab-desert-express",
+      "title": "Desert Express",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-desert-express-offline.html",
+      "onlinePath": "components/studio/lab-desert-express.html",
+      "vuePath": "components/studio/lab-desert-express.vue"
+    },
+    {
+      "slug": "lab-split-shutter",
+      "title": "Split Shutter",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-split-shutter-offline.html",
+      "onlinePath": "components/studio/lab-split-shutter.html",
+      "vuePath": "components/studio/lab-split-shutter.vue"
+    },
+    {
+      "slug": "lab-cascading-gates",
+      "title": "Cascading Gates",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-cascading-gates-offline.html",
+      "onlinePath": "components/studio/lab-cascading-gates.html",
+      "vuePath": "components/studio/lab-cascading-gates.vue"
+    },
+    {
+      "slug": "lab-gradient-path",
+      "title": "Gradient Path",
+      "description": "Rotate and recolor a two-stop gradient.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-gradient-path-offline.html",
+      "onlinePath": "components/studio/lab-gradient-path.html",
+      "vuePath": "components/studio/lab-gradient-path.vue"
+    },
+    {
+      "slug": "lab-felt-piano",
+      "title": "Felt Piano",
+      "description": "Strike the keys for a layered, decaying piano tone.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-felt-piano-offline.html",
+      "onlinePath": "components/studio/lab-felt-piano.html",
+      "vuePath": "components/studio/lab-felt-piano.vue"
+    },
+    {
+      "slug": "lab-ion-thruster",
+      "title": "Ion Thruster",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-ion-thruster-offline.html",
+      "onlinePath": "components/studio/lab-ion-thruster.html",
+      "vuePath": "components/studio/lab-ion-thruster.vue"
+    },
+    {
+      "slug": "lab-paper-observatory",
+      "title": "Paper Observatory",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-paper-observatory-offline.html",
+      "onlinePath": "components/studio/lab-paper-observatory.html",
+      "vuePath": "components/studio/lab-paper-observatory.vue"
+    },
+    {
+      "slug": "lab-chromatic-spool",
+      "title": "Chromatic Spool",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-chromatic-spool-offline.html",
+      "onlinePath": "components/studio/lab-chromatic-spool.html",
+      "vuePath": "components/studio/lab-chromatic-spool.vue"
+    },
+    {
+      "slug": "lab-ticket-pop",
+      "title": "Ticket Pop",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-ticket-pop-offline.html",
+      "onlinePath": "components/studio/lab-ticket-pop.html",
+      "vuePath": "components/studio/lab-ticket-pop.vue"
+    },
+    {
+      "slug": "lab-shadow-forge",
+      "title": "Shadow Forge",
+      "description": "Control the blur and elevation of a floating surface.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-shadow-forge-offline.html",
+      "onlinePath": "components/studio/lab-shadow-forge.html",
+      "vuePath": "components/studio/lab-shadow-forge.vue"
+    },
+    {
+      "slug": "lab-nylon-six",
+      "title": "Nylon Six",
+      "description": "Sweep across six strings. Choose a fret before strumming.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-nylon-six-offline.html",
+      "onlinePath": "components/studio/lab-nylon-six.html",
+      "vuePath": "components/studio/lab-nylon-six.vue"
+    },
+    {
+      "slug": "lab-quartz-sensor",
+      "title": "Quartz Sensor",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-quartz-sensor-offline.html",
+      "onlinePath": "components/studio/lab-quartz-sensor.html",
+      "vuePath": "components/studio/lab-quartz-sensor.vue"
+    },
+    {
+      "slug": "lab-bamboo-passage",
+      "title": "Bamboo Passage",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-bamboo-passage-offline.html",
+      "onlinePath": "components/studio/lab-bamboo-passage.html",
+      "vuePath": "components/studio/lab-bamboo-passage.vue"
+    },
+    {
+      "slug": "lab-calendar-flip",
+      "title": "Calendar Flip",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-calendar-flip-offline.html",
+      "onlinePath": "components/studio/lab-calendar-flip.html",
+      "vuePath": "components/studio/lab-calendar-flip.vue"
+    },
+    {
+      "slug": "lab-meteor-check",
+      "title": "Meteor Check",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-meteor-check-offline.html",
+      "onlinePath": "components/studio/lab-meteor-check.html",
+      "vuePath": "components/studio/lab-meteor-check.vue"
+    },
+    {
+      "slug": "lab-corner-sculptor",
+      "title": "Corner Sculptor",
+      "description": "Shape a card using asymmetric border radii.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-corner-sculptor-offline.html",
+      "onlinePath": "components/studio/lab-corner-sculptor.html",
+      "vuePath": "components/studio/lab-corner-sculptor.vue"
+    },
+    {
+      "slug": "lab-basement-bass",
+      "title": "Basement Bass",
+      "description": "Pluck four bass strings at the selected fret.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-basement-bass-offline.html",
+      "onlinePath": "components/studio/lab-basement-bass.html",
+      "vuePath": "components/studio/lab-basement-bass.vue"
+    },
+    {
+      "slug": "lab-studio-turntable",
+      "title": "Studio Turntable",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-studio-turntable-offline.html",
+      "onlinePath": "components/studio/lab-studio-turntable.html",
+      "vuePath": "components/studio/lab-studio-turntable.vue"
+    },
+    {
+      "slug": "lab-sky-harbor",
+      "title": "Sky Harbor",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-sky-harbor-offline.html",
+      "onlinePath": "components/studio/lab-sky-harbor.html",
+      "vuePath": "components/studio/lab-sky-harbor.vue"
+    },
+    {
+      "slug": "lab-path-stitch",
+      "title": "Path Stitch",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-path-stitch-offline.html",
+      "onlinePath": "components/studio/lab-path-stitch.html",
+      "vuePath": "components/studio/lab-path-stitch.vue"
+    },
+    {
+      "slug": "lab-bloom-seal",
+      "title": "Bloom Seal",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-bloom-seal-offline.html",
+      "onlinePath": "components/studio/lab-bloom-seal.html",
+      "vuePath": "components/studio/lab-bloom-seal.vue"
+    },
+    {
+      "slug": "lab-pocket-kanban",
+      "title": "Pocket Kanban",
+      "description": "Tap tasks to advance them through three stages.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-pocket-kanban-offline.html",
+      "onlinePath": "components/studio/lab-pocket-kanban.html",
+      "vuePath": "components/studio/lab-pocket-kanban.vue"
+    },
+    {
+      "slug": "lab-velvet-organ",
+      "title": "Velvet Organ",
+      "description": "Hold multiple keys for sustained drawbar harmonics.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-velvet-organ-offline.html",
+      "onlinePath": "components/studio/lab-velvet-organ.html",
+      "vuePath": "components/studio/lab-velvet-organ.vue"
+    },
+    {
+      "slug": "lab-axial-motor",
+      "title": "Axial Motor",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-axial-motor-offline.html",
+      "onlinePath": "components/studio/lab-axial-motor.html",
+      "vuePath": "components/studio/lab-axial-motor.vue"
+    },
+    {
+      "slug": "lab-ice-shelf",
+      "title": "Ice Shelf",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-ice-shelf-offline.html",
+      "onlinePath": "components/studio/lab-ice-shelf.html",
+      "vuePath": "components/studio/lab-ice-shelf.vue"
+    },
+    {
+      "slug": "lab-ink-dissolve",
+      "title": "Ink Dissolve",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-ink-dissolve-offline.html",
+      "onlinePath": "components/studio/lab-ink-dissolve.html",
+      "vuePath": "components/studio/lab-ink-dissolve.vue"
+    },
+    {
+      "slug": "lab-orbit-menu",
+      "title": "Orbit Menu",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-orbit-menu-offline.html",
+      "onlinePath": "components/studio/lab-orbit-menu.html",
+      "vuePath": "components/studio/lab-orbit-menu.vue"
+    },
+    {
+      "slug": "lab-lap-timer",
+      "title": "Lap Timer",
+      "description": "Capture split times with a precision stopwatch.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-lap-timer-offline.html",
+      "onlinePath": "components/studio/lab-lap-timer.html",
+      "vuePath": "components/studio/lab-lap-timer.vue"
+    },
+    {
+      "slug": "lab-tine-garden",
+      "title": "Tine Garden",
+      "description": "Pluck tuned metal tines. Longer keys produce lower notes.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-tine-garden-offline.html",
+      "onlinePath": "components/studio/lab-tine-garden.html",
+      "vuePath": "components/studio/lab-tine-garden.vue"
+    },
+    {
+      "slug": "lab-fold-phone",
+      "title": "Fold Phone",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-fold-phone-offline.html",
+      "onlinePath": "components/studio/lab-fold-phone.html",
+      "vuePath": "components/studio/lab-fold-phone.vue"
+    },
+    {
+      "slug": "lab-orbit-nursery",
+      "title": "Orbit Nursery",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-orbit-nursery-offline.html",
+      "onlinePath": "components/studio/lab-orbit-nursery.html",
+      "vuePath": "components/studio/lab-orbit-nursery.vue"
+    },
+    {
+      "slug": "lab-lens-tunnel",
+      "title": "Lens Tunnel",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-lens-tunnel-offline.html",
+      "onlinePath": "components/studio/lab-lens-tunnel.html",
+      "vuePath": "components/studio/lab-lens-tunnel.vue"
+    },
+    {
+      "slug": "lab-curtain-call",
+      "title": "Curtain Call",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-curtain-call-offline.html",
+      "onlinePath": "components/studio/lab-curtain-call.html",
+      "vuePath": "components/studio/lab-curtain-call.vue"
+    },
+    {
+      "slug": "lab-aspect-lock",
+      "title": "Aspect Lock",
+      "description": "Resize an image proportionally without uploading it.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-aspect-lock-offline.html",
+      "onlinePath": "components/studio/lab-aspect-lock.html",
+      "vuePath": "components/studio/lab-aspect-lock.vue"
+    },
+    {
+      "slug": "lab-copper-handpan",
+      "title": "Copper Handpan",
+      "description": "Tap the central dome and the ring of tuned tone fields.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-copper-handpan-offline.html",
+      "onlinePath": "components/studio/lab-copper-handpan.html",
+      "vuePath": "components/studio/lab-copper-handpan.vue"
+    },
+    {
+      "slug": "lab-orbital-safe",
+      "title": "Orbital Safe",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-orbital-safe-offline.html",
+      "onlinePath": "components/studio/lab-orbital-safe.html",
+      "vuePath": "components/studio/lab-orbital-safe.vue"
+    },
+    {
+      "slug": "lab-mirror-arcade",
+      "title": "Mirror Arcade",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-mirror-arcade-offline.html",
+      "onlinePath": "components/studio/lab-mirror-arcade.html",
+      "vuePath": "components/studio/lab-mirror-arcade.vue"
+    },
+    {
+      "slug": "lab-pinboard-stack",
+      "title": "Pinboard Stack",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-pinboard-stack-offline.html",
+      "onlinePath": "components/studio/lab-pinboard-stack.html",
+      "vuePath": "components/studio/lab-pinboard-stack.vue"
+    },
+    {
+      "slug": "lab-loading-constellation",
+      "title": "Loading Constellation",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-loading-constellation-offline.html",
+      "onlinePath": "components/studio/lab-loading-constellation.html",
+      "vuePath": "components/studio/lab-loading-constellation.vue"
+    },
+    {
+      "slug": "lab-writing-lens",
+      "title": "Writing Lens",
+      "description": "Count words, characters and reading time as you type.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-writing-lens-offline.html",
+      "onlinePath": "components/studio/lab-writing-lens.html",
+      "vuePath": "components/studio/lab-writing-lens.vue"
+    },
+    {
+      "slug": "lab-night-vibraphone",
+      "title": "Night Vibraphone",
+      "description": "Strike the bars for a shimmering metal decay.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-night-vibraphone-offline.html",
+      "onlinePath": "components/studio/lab-night-vibraphone.html",
+      "vuePath": "components/studio/lab-night-vibraphone.vue"
+    },
+    {
+      "slug": "lab-arcade-stick",
+      "title": "Arcade Stick",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-arcade-stick-offline.html",
+      "onlinePath": "components/studio/lab-arcade-stick.html",
+      "vuePath": "components/studio/lab-arcade-stick.vue"
+    },
+    {
+      "slug": "lab-reef-crossing",
+      "title": "Reef Crossing",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-reef-crossing-offline.html",
+      "onlinePath": "components/studio/lab-reef-crossing.html",
+      "vuePath": "components/studio/lab-reef-crossing.vue"
+    },
+    {
+      "slug": "lab-origami-descent",
+      "title": "Origami Descent",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-origami-descent-offline.html",
+      "onlinePath": "components/studio/lab-origami-descent.html",
+      "vuePath": "components/studio/lab-origami-descent.vue"
+    },
+    {
+      "slug": "lab-folding-envelope",
+      "title": "Folding Envelope",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-folding-envelope-offline.html",
+      "onlinePath": "components/studio/lab-folding-envelope.html",
+      "vuePath": "components/studio/lab-folding-envelope.vue"
+    },
+    {
+      "slug": "lab-date-distance",
+      "title": "Date Distance",
+      "description": "Calculate elapsed days between two dates.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-date-distance-offline.html",
+      "onlinePath": "components/studio/lab-date-distance.html",
+      "vuePath": "components/studio/lab-date-distance.vue"
+    },
+    {
+      "slug": "lab-reed-bellows",
+      "title": "Reed Bellows",
+      "description": "Hold keys to hear two slightly detuned reeds.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-reed-bellows-offline.html",
+      "onlinePath": "components/studio/lab-reed-bellows.html",
+      "vuePath": "components/studio/lab-reed-bellows.vue"
+    },
+    {
+      "slug": "lab-coffee-mill",
+      "title": "Coffee Mill",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-coffee-mill-offline.html",
+      "onlinePath": "components/studio/lab-coffee-mill.html",
+      "vuePath": "components/studio/lab-coffee-mill.vue"
+    },
+    {
+      "slug": "lab-saffron-market",
+      "title": "Saffron Market",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-saffron-market-offline.html",
+      "onlinePath": "components/studio/lab-saffron-market.html",
+      "vuePath": "components/studio/lab-saffron-market.vue"
+    },
+    {
+      "slug": "lab-ribbon-scroller",
+      "title": "Ribbon Scroller",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-ribbon-scroller-offline.html",
+      "onlinePath": "components/studio/lab-ribbon-scroller.html",
+      "vuePath": "components/studio/lab-ribbon-scroller.vue"
+    },
+    {
+      "slug": "lab-slalom-bounce",
+      "title": "Slalom Bounce",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-slalom-bounce-offline.html",
+      "onlinePath": "components/studio/lab-slalom-bounce.html",
+      "vuePath": "components/studio/lab-slalom-bounce.vue"
+    },
+    {
+      "slug": "lab-unit-dial",
+      "title": "Unit Dial",
+      "description": "Convert temperature, distance or mass in either direction.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-unit-dial-offline.html",
+      "onlinePath": "components/studio/lab-unit-dial.html",
+      "vuePath": "components/studio/lab-unit-dial.vue"
+    },
+    {
+      "slug": "lab-bow-chamber",
+      "title": "Bow Chamber",
+      "description": "Sustain notes to bring in vibrato and bow texture.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-bow-chamber-offline.html",
+      "onlinePath": "components/studio/lab-bow-chamber.html",
+      "vuePath": "components/studio/lab-bow-chamber.vue"
+    },
+    {
+      "slug": "lab-reactor-tile",
+      "title": "Reactor Tile",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-reactor-tile-offline.html",
+      "onlinePath": "components/studio/lab-reactor-tile.html",
+      "vuePath": "components/studio/lab-reactor-tile.vue"
+    },
+    {
+      "slug": "lab-storm-coast",
+      "title": "Storm Coast",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-storm-coast-offline.html",
+      "onlinePath": "components/studio/lab-storm-coast.html",
+      "vuePath": "components/studio/lab-storm-coast.vue"
+    },
+    {
+      "slug": "lab-glitch-conveyor",
+      "title": "Glitch Conveyor",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-glitch-conveyor-offline.html",
+      "onlinePath": "components/studio/lab-glitch-conveyor.html",
+      "vuePath": "components/studio/lab-glitch-conveyor.vue"
+    },
+    {
+      "slug": "lab-magnet-assembly",
+      "title": "Magnet Assembly",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-magnet-assembly-offline.html",
+      "onlinePath": "components/studio/lab-magnet-assembly.html",
+      "vuePath": "components/studio/lab-magnet-assembly.vue"
+    },
+    {
+      "slug": "lab-priority-matrix",
+      "title": "Priority Matrix",
+      "description": "Place a task according to urgency and importance.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-priority-matrix-offline.html",
+      "onlinePath": "components/studio/lab-priority-matrix.html",
+      "vuePath": "components/studio/lab-priority-matrix.vue"
+    },
+    {
+      "slug": "lab-air-column",
+      "title": "Air Column",
+      "description": "Hold a pad to open a pipe and sustain its tone.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-air-column-offline.html",
+      "onlinePath": "components/studio/lab-air-column.html",
+      "vuePath": "components/studio/lab-air-column.vue"
+    },
+    {
+      "slug": "lab-sonic-driver",
+      "title": "Sonic Driver",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-sonic-driver-offline.html",
+      "onlinePath": "components/studio/lab-sonic-driver.html",
+      "vuePath": "components/studio/lab-sonic-driver.vue"
+    },
+    {
+      "slug": "lab-copper-canopy",
+      "title": "Copper Canopy",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-copper-canopy-offline.html",
+      "onlinePath": "components/studio/lab-copper-canopy.html",
+      "vuePath": "components/studio/lab-copper-canopy.vue"
+    },
+    {
+      "slug": "lab-reveal-compass",
+      "title": "Reveal Compass",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-reveal-compass-offline.html",
+      "onlinePath": "components/studio/lab-reveal-compass.html",
+      "vuePath": "components/studio/lab-reveal-compass.vue"
+    },
+    {
+      "slug": "lab-price-switch",
+      "title": "Price Switch",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-price-switch-offline.html",
+      "onlinePath": "components/studio/lab-price-switch.html",
+      "vuePath": "components/studio/lab-price-switch.vue"
+    },
+    {
+      "slug": "lab-emoji-poll",
+      "title": "Emoji Poll",
+      "description": "Run a local three-option poll and display live percentages.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-emoji-poll-offline.html",
+      "onlinePath": "components/studio/lab-emoji-poll.html",
+      "vuePath": "components/studio/lab-emoji-poll.vue"
+    },
+    {
+      "slug": "lab-quartz-harp",
+      "title": "Quartz Harp",
+      "description": "Sweep the vertical strings to play a glissando.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-quartz-harp-offline.html",
+      "onlinePath": "components/studio/lab-quartz-harp.html",
+      "vuePath": "components/studio/lab-quartz-harp.vue"
+    },
+    {
+      "slug": "lab-mirror-cube",
+      "title": "Mirror Cube",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-mirror-cube-offline.html",
+      "onlinePath": "components/studio/lab-mirror-cube.html",
+      "vuePath": "components/studio/lab-mirror-cube.vue"
+    },
+    {
+      "slug": "lab-satellite-alley",
+      "title": "Satellite Alley",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-satellite-alley-offline.html",
+      "onlinePath": "components/studio/lab-satellite-alley.html",
+      "vuePath": "components/studio/lab-satellite-alley.vue"
+    },
+    {
+      "slug": "lab-marquee-bend",
+      "title": "Marquee Bend",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-marquee-bend-offline.html",
+      "onlinePath": "components/studio/lab-marquee-bend.html",
+      "vuePath": "components/studio/lab-marquee-bend.vue"
+    },
+    {
+      "slug": "lab-kinetic-vinyl",
+      "title": "Kinetic Vinyl",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-kinetic-vinyl-offline.html",
+      "onlinePath": "components/studio/lab-kinetic-vinyl.html",
+      "vuePath": "components/studio/lab-kinetic-vinyl.vue"
+    },
+    {
+      "slug": "lab-focus-queue",
+      "title": "Focus Queue",
+      "description": "Track a work session against a list of tasks.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-focus-queue-offline.html",
+      "onlinePath": "components/studio/lab-focus-queue.html",
+      "vuePath": "components/studio/lab-focus-queue.vue"
+    },
+    {
+      "slug": "lab-pulse-laboratory",
+      "title": "Pulse Laboratory",
+      "description": "Shape the oscillator and adjust the low-pass filter.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-pulse-laboratory-offline.html",
+      "onlinePath": "components/studio/lab-pulse-laboratory.html",
+      "vuePath": "components/studio/lab-pulse-laboratory.vue"
+    },
+    {
+      "slug": "lab-cyclone-filter",
+      "title": "Cyclone Filter",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-cyclone-filter-offline.html",
+      "onlinePath": "components/studio/lab-cyclone-filter.html",
+      "vuePath": "components/studio/lab-cyclone-filter.vue"
+    },
+    {
+      "slug": "lab-dust-corridor",
+      "title": "Dust Corridor",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-dust-corridor-offline.html",
+      "onlinePath": "components/studio/lab-dust-corridor.html",
+      "vuePath": "components/studio/lab-dust-corridor.vue"
+    },
+    {
+      "slug": "lab-woven-checker",
+      "title": "Woven Checker",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-woven-checker-offline.html",
+      "onlinePath": "components/studio/lab-woven-checker.html",
+      "vuePath": "components/studio/lab-woven-checker.vue"
+    },
+    {
+      "slug": "lab-rolling-capsule",
+      "title": "Rolling Capsule",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-rolling-capsule-offline.html",
+      "onlinePath": "components/studio/lab-rolling-capsule.html",
+      "vuePath": "components/studio/lab-rolling-capsule.vue"
+    },
+    {
+      "slug": "lab-packing-list",
+      "title": "Packing List",
+      "description": "Track items by quantity before a trip.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-packing-list-offline.html",
+      "onlinePath": "components/studio/lab-packing-list.html",
+      "vuePath": "components/studio/lab-packing-list.vue"
+    },
+    {
+      "slug": "lab-tin-roof-kit",
+      "title": "Tin Roof Kit",
+      "description": "Tap pads for synthesized drums, cymbals and percussion.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-tin-roof-kit-offline.html",
+      "onlinePath": "components/studio/lab-tin-roof-kit.html",
+      "vuePath": "components/studio/lab-tin-roof-kit.vue"
+    },
+    {
+      "slug": "lab-portable-console",
+      "title": "Portable Console",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-portable-console-offline.html",
+      "onlinePath": "components/studio/lab-portable-console.html",
+      "vuePath": "components/studio/lab-portable-console.vue"
+    },
+    {
+      "slug": "lab-tulip-valley",
+      "title": "Tulip Valley",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-tulip-valley-offline.html",
+      "onlinePath": "components/studio/lab-tulip-valley.html",
+      "vuePath": "components/studio/lab-tulip-valley.vue"
+    },
+    {
+      "slug": "lab-archive-rail",
+      "title": "Archive Rail",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-archive-rail-offline.html",
+      "onlinePath": "components/studio/lab-archive-rail.html",
+      "vuePath": "components/studio/lab-archive-rail.vue"
+    },
+    {
+      "slug": "lab-shatter-type",
+      "title": "Shatter Type",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-shatter-type-offline.html",
+      "onlinePath": "components/studio/lab-shatter-type.html",
+      "vuePath": "components/studio/lab-shatter-type.vue"
+    },
+    {
+      "slug": "lab-palette-recall",
+      "title": "Palette Recall",
+      "description": "Memorize the color sequence and repeat it in order.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-palette-recall-offline.html",
+      "onlinePath": "components/studio/lab-palette-recall.html",
+      "vuePath": "components/studio/lab-palette-recall.vue"
+    },
+    {
+      "slug": "lab-step-yard",
+      "title": "Step Yard",
+      "description": "Program four drum lanes. The sequencer starts empty.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-step-yard-offline.html",
+      "onlinePath": "components/studio/lab-step-yard.html",
+      "vuePath": "components/studio/lab-step-yard.vue"
+    },
+    {
+      "slug": "lab-helix-pump",
+      "title": "Helix Pump",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-helix-pump-offline.html",
+      "onlinePath": "components/studio/lab-helix-pump.html",
+      "vuePath": "components/studio/lab-helix-pump.vue"
+    },
+    {
+      "slug": "lab-prism-rain",
+      "title": "Prism Rain",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-prism-rain-offline.html",
+      "onlinePath": "components/studio/lab-prism-rain.html",
+      "vuePath": "components/studio/lab-prism-rain.vue"
+    },
+    {
+      "slug": "lab-branch-growth",
+      "title": "Branch Growth",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-branch-growth-offline.html",
+      "onlinePath": "components/studio/lab-branch-growth.html",
+      "vuePath": "components/studio/lab-branch-growth.vue"
+    },
+    {
+      "slug": "lab-star-trail",
+      "title": "Star Trail",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-star-trail-offline.html",
+      "onlinePath": "components/studio/lab-star-trail.html",
+      "vuePath": "components/studio/lab-star-trail.vue"
+    },
+    {
+      "slug": "lab-local-image-crop",
+      "title": "Local Image Crop",
+      "description": "Frame your own image and download a square crop.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-local-image-crop-offline.html",
+      "onlinePath": "components/studio/lab-local-image-crop.html",
+      "vuePath": "components/studio/lab-local-image-crop.vue"
+    },
+    {
+      "slug": "lab-conga-circle",
+      "title": "Conga Circle",
+      "description": "Play different head tensions with open and muted strikes.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-conga-circle-offline.html",
+      "onlinePath": "components/studio/lab-conga-circle.html",
+      "vuePath": "components/studio/lab-conga-circle.vue"
+    },
+    {
+      "slug": "lab-cinema-shutter",
+      "title": "Cinema Shutter",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-cinema-shutter-offline.html",
+      "onlinePath": "components/studio/lab-cinema-shutter.html",
+      "vuePath": "components/studio/lab-cinema-shutter.vue"
+    },
+    {
+      "slug": "lab-red-planet",
+      "title": "Red Planet",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-red-planet-offline.html",
+      "onlinePath": "components/studio/lab-red-planet.html",
+      "vuePath": "components/studio/lab-red-planet.vue"
+    },
+    {
+      "slug": "lab-dune-erosion",
+      "title": "Dune Erosion",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-dune-erosion-offline.html",
+      "onlinePath": "components/studio/lab-dune-erosion.html",
+      "vuePath": "components/studio/lab-dune-erosion.vue"
+    },
+    {
+      "slug": "lab-pulse-equalizer",
+      "title": "Pulse Equalizer",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-pulse-equalizer-offline.html",
+      "onlinePath": "components/studio/lab-pulse-equalizer.html",
+      "vuePath": "components/studio/lab-pulse-equalizer.vue"
+    },
+    {
+      "slug": "lab-name-wheel",
+      "title": "Name Wheel",
+      "description": "Choose a random participant from a comma-separated list.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-name-wheel-offline.html",
+      "onlinePath": "components/studio/lab-name-wheel.html",
+      "vuePath": "components/studio/lab-name-wheel.vue"
+    },
+    {
+      "slug": "lab-orbit-theremin",
+      "title": "Orbit Theremin",
+      "description": "Drag horizontally for pitch and vertically for intensity.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-orbit-theremin-offline.html",
+      "onlinePath": "components/studio/lab-orbit-theremin.html",
+      "vuePath": "components/studio/lab-orbit-theremin.vue"
+    },
+    {
+      "slug": "lab-battery-tower",
+      "title": "Battery Tower",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-battery-tower-offline.html",
+      "onlinePath": "components/studio/lab-battery-tower.html",
+      "vuePath": "components/studio/lab-battery-tower.vue"
+    },
+    {
+      "slug": "lab-velvet-theatre",
+      "title": "Velvet Theatre",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-velvet-theatre-offline.html",
+      "onlinePath": "components/studio/lab-velvet-theatre.html",
+      "vuePath": "components/studio/lab-velvet-theatre.vue"
+    },
+    {
+      "slug": "lab-braided-ladder",
+      "title": "Braided Ladder",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-braided-ladder-offline.html",
+      "onlinePath": "components/studio/lab-braided-ladder.html",
+      "vuePath": "components/studio/lab-braided-ladder.vue"
+    },
+    {
+      "slug": "lab-card-deal",
+      "title": "Card Deal",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-card-deal-offline.html",
+      "onlinePath": "components/studio/lab-card-deal.html",
+      "vuePath": "components/studio/lab-card-deal.vue"
+    },
+    {
+      "slug": "lab-rating-mixer",
+      "title": "Rating Mixer",
+      "description": "Calculate an equally weighted score across three criteria.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-rating-mixer-offline.html",
+      "onlinePath": "components/studio/lab-rating-mixer.html",
+      "vuePath": "components/studio/lab-rating-mixer.vue"
+    },
+    {
+      "slug": "lab-chord-voicer",
+      "title": "Chord Voicer",
+      "description": "Choose a chord quality and tap a root to audition a single chord.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-chord-voicer-offline.html",
+      "onlinePath": "components/studio/lab-chord-voicer.html",
+      "vuePath": "components/studio/lab-chord-voicer.vue"
+    },
+    {
+      "slug": "lab-satellite-relay",
+      "title": "Satellite Relay",
+      "description": "Drag up to separate parts. Drag sideways to rotate.",
+      "category": "Exploded Views",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-satellite-relay-offline.html",
+      "onlinePath": "components/studio/lab-satellite-relay.html",
+      "vuePath": "components/studio/lab-satellite-relay.vue"
+    },
+    {
+      "slug": "lab-cloud-viaduct",
+      "title": "Cloud Viaduct",
+      "description": "Move across the scene or scroll to shift depth.",
+      "category": "Parallax",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-cloud-viaduct-offline.html",
+      "onlinePath": "components/studio/lab-cloud-viaduct.html",
+      "vuePath": "components/studio/lab-cloud-viaduct.vue"
+    },
+    {
+      "slug": "lab-liquid-curtain",
+      "title": "Liquid Curtain",
+      "description": "Scroll or swipe up to scrub. Arrow keys step through.",
+      "category": "Scroll Effects",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-liquid-curtain-offline.html",
+      "onlinePath": "components/studio/lab-liquid-curtain.html",
+      "vuePath": "components/studio/lab-liquid-curtain.vue"
+    },
+    {
+      "slug": "lab-warp-speed",
+      "title": "Warp Speed",
+      "description": "Replay, reverse or drag the GSAP timeline.",
+      "category": "GSAP Motion",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-warp-speed-offline.html",
+      "onlinePath": "components/studio/lab-warp-speed.html",
+      "vuePath": "components/studio/lab-warp-speed.vue"
+    },
+    {
+      "slug": "lab-grid-composer",
+      "title": "Grid Composer",
+      "description": "Generate a CSS grid with adjustable columns and spacing.",
+      "category": "Web Widgets",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-grid-composer-offline.html",
+      "onlinePath": "components/studio/lab-grid-composer.html",
+      "vuePath": "components/studio/lab-grid-composer.vue"
+    },
+    {
+      "slug": "lab-signal-monitor",
+      "title": "Signal Monitor",
+      "description": "Use a MIDI controller in Standalone or play the pads here.",
+      "category": "Instruments",
+      "source": "studio",
+      "offlinePath": "components/studio/lab-signal-monitor-offline.html",
+      "onlinePath": "components/studio/lab-signal-monitor.html",
+      "vuePath": "components/studio/lab-signal-monitor.vue"
+    },
     {
       "slug": "koi-post",
       "title": "Koi Post",

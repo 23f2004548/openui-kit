@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -76,7 +77,11 @@ function walk(d) {
       if (sm) {
         try { JSON.parse(sm[1]) } catch { specFails++ }
       }
-      if (e.name.endsWith('-offline.html') && /https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(s)) extOffline++
+      // Only the exact pinned GSAP build contains license and XML namespace URLs.
+      // Check all other inline code and markup, including changes to the vendor block.
+      const offlineContent = s.replace(/<script>(\/\*!\s*\* GSAP 3\.13\.0[\s\S]*?)<\/script>/g, (block, js) =>
+        createHash('sha256').update(js.replaceAll('\r', '')).digest('hex') === '96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6' ? '' : block)
+      if (e.name.endsWith('-offline.html') && /https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(offlineContent)) extOffline++
       if (/unpkg\.com\/vue@3\//.test(s) || (/unpkg\.com\/vue@/.test(s) && !/integrity="sha384-/.test(s))) unpinnedVue++
       if (e.name === 'index.html') {
         for (const m of s.matchAll(/(?:src|href)=["']([^"']+)["']/gi)) {
@@ -101,7 +106,7 @@ const cliTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'openui-ci-cli-'))
 const cliEnv = { ...process.env, OPENUI_REGISTRY_URL: 'http://127.0.0.1:1' }
 try {
   const rCat = spawnSync(process.execPath, [CLI, 'categories'], { cwd: cliTmp, encoding: 'utf8', env: cliEnv })
-  record('CLI', 'categories (local fallback)', rCat.status === 0 && rCat.stdout.includes('1311'))
+  record('CLI', 'categories (local fallback)', rCat.status === 0 && rCat.stdout.includes('1431'))
 
   const rBadHttp = spawnSync(process.execPath, [CLI, 'categories'], { cwd: cliTmp, encoding: 'utf8', env: { ...process.env, OPENUI_REGISTRY_URL: 'http://evil.example.com' } })
   record('CLI', 'rejects insecure http:// registry', rBadHttp.status !== 0 && /https/i.test(rBadHttp.stderr))

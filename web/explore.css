@@ -368,3 +368,8 @@ html:has(.fs-page.is-open),html:has(.sb-backdrop.is-open){overflow:hidden}
 
 .ecard__iframe[src*="components/studio/"]{width:100%;height:100%;transform:none}
 .ecard__media:has(.ecard__iframe[src*="components/studio/"]){min-height:280px}
+
+.ecard__media:has(iframe[src*="lab-twin-decks"]),.ecard__media:has(iframe[src*="lab-step-yard"]){min-height:420px}
+.ecard__media:has(iframe[src*="/lab-"]) .ecard__open{top:auto;bottom:5px;right:6px;min-height:30px;font-size:11px}
+.ecard__media:has(iframe[src*="/lab-"]){padding-bottom:42px;box-sizing:content-box}
+.ecard__media iframe[src*="/lab-"]{height:calc(100% - 42px)}

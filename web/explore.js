@@ -7,6 +7,7 @@
   const PM_PREFIX = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
 
   const FUNCTIONAL_CATS = new Set([
+    'Web Widgets', 'Instruments',
     'Analytics & KPI',
     'Forms & Auth',
     'Buttons',

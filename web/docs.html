@@ -54,7 +54,7 @@
         </div>
         <div class="sb-group">
           <div class="sb-group__title">Library</div>
-          <button type="button" class="sb-link" data-doc="packs">Browse components <span class="sb-pill">1,311</span></button>
+          <button type="button" class="sb-link" data-doc="packs">Browse components <span class="sb-pill">1,431</span></button>
           <button type="button" class="sb-link" data-doc="api">Component API &amp; Props</button>
           <button type="button" class="sb-link" data-doc="theming">Theming &amp; CSS</button>
         </div>
@@ -85,7 +85,7 @@
         <article class="doc-page is-act" data-doc="intro" data-group="Getting Started" data-title="Introduction">
           <h1>Introduction</h1>
           <p class="lead">
-            OpenUI Kit is a free, MIT-licensed, offline-first component library with <strong>1,311 unique UI components</strong>,
+            OpenUI Kit is a free, MIT-licensed, offline-first component library with <strong>1,431 unique UI components</strong>,
             a zero-dependency CLI for <code class="inline-code">npm</code>, <code class="inline-code">pnpm</code>, <code class="inline-code">yarn</code>, and <code class="inline-code">bun</code>,
             and a stdio MCP server for AI coding agents.
           </p>
@@ -372,7 +372,7 @@ blob.destroy()</code></pre>
 │       ├── package.json
 │       └── src/server.mjs         # Zero-dependency stdio JSON-RPC 2.0 MCP server
 ├── registry/
-│   └── index.json                 # Canonical registry index (1,311 entries)
+│   └── index.json                 # Canonical registry index (1,431 entries)
 ├── web/
 │   ├── index.html                 # Searchable component catalog portal
 │   ├── app.js                     # Externalized portal script (strict CSP)
@@ -393,7 +393,11 @@ blob.destroy()</code></pre>
         <!-- 5. COMPONENT PACKS -->
         <article class="doc-page" data-doc="packs" data-group="Library" data-title="Browse components">
           <h1>Browse components</h1>
-          <p>Search all 1,311 components in <a href="./explore.html">Explore</a>. Choose Creative or Functional to narrow the results.</p>
+          <h2>Using the new collections</h2>
+          <p>Choose a category in Explore. Drag the illustrations, scroll through a scene, or use arrow keys with a focused canvas. Open Standalone for full-size controls, MIDI input and downloads.</p>
+          <p>Instrument demos use Web Audio after your first interaction. Twin Decks and Slice Eight process files locally. For external keyboards, choose MIDI in and grant access in a compatible browser.</p>
+          <p>The GSAP Motion HTML demos bundle GSAP 3.13.0. For Vue components, install <code>gsap@3.13.0</code> in your project. GSAP is covered by its <a href="https://gsap.com/standard-license">standard license</a>.</p>
+          <p>Search all 1,431 components in <a href="./explore.html">Explore</a>. Choose Creative or Functional to narrow the results.</p>
           <h2 id="packs-3d">Find 3D components</h2>
           <p>Search for <a href="./explore.html?q=3d">3D</a> or choose a category in the sidebar. On a phone, open the menu and select Show results.</p>
         </article>
@@ -518,7 +522,7 @@ blob.destroy()</code></pre>
               </thead>
               <tbody>
                 <tr><td><code>init</code></td><td><code>--framework vue|html</code>, <code>--dir &lt;path&gt;</code>, <code>--registry &lt;https-url&gt;</code></td><td>Writes <code class="inline-code">openui.json</code> in the current directory.</td></tr>
-                <tr><td><code>categories</code></td><td>—</td><td>Prints all 44 categories sorted by component count.</td></tr>
+                <tr><td><code>categories</code></td><td>—</td><td>Prints all 37 categories sorted by component count.</td></tr>
                 <tr><td><code>list [filter]</code></td><td><code>--limit &lt;n&gt;</code></td><td>Lists components filtered by category.</td></tr>
                 <tr><td><code>search &lt;query&gt;</code></td><td><code>--limit &lt;n&gt;</code></td><td>Searches slugs, titles, categories, and descriptions.</td></tr>
                 <tr><td><code>info &lt;slug&gt;</code></td><td>—</td><td>Shows metadata and copy-paste install commands for all package managers.</td></tr>
@@ -621,7 +625,7 @@ npx @23f2004548/openui-kit add ai-code-block --format offline --force</code></pr
                 <tr><th>Tool</th><th>Required Args</th><th>Optional Args</th><th>Purpose</th></tr>
               </thead>
               <tbody>
-                <tr><td><code>list_categories</code></td><td>—</td><td>—</td><td>Returns total count and all 44 category counts.</td></tr>
+                <tr><td><code>list_categories</code></td><td>—</td><td>—</td><td>Returns total count and all 37 category counts.</td></tr>
                 <tr><td><code>search_components</code></td><td>—</td><td><code>query</code>, <code>category</code>, <code>source</code>, <code>limit</code></td><td>Searches the registry with filters (max 100 results).</td></tr>
                 <tr><td><code>get_component</code></td><td><code>slug</code></td><td><code>format</code> (<code>meta|offline|online|vue</code>)</td><td>Returns metadata, install commands, and optional source code.</td></tr>
                 <tr><td><code>install_component</code></td><td><code>slug</code>, <code>targetDir</code></td><td><code>format</code>, <code>overwrite</code></td><td>Writes component file to disk (respects <code class="inline-code">OPENUI_ALLOWED_ROOT</code> and refuses overwrite unless <code class="inline-code">overwrite: true</code>).</td></tr>
@@ -641,7 +645,7 @@ npx @23f2004548/openui-kit add ai-code-block --format offline --force</code></pr
           <ul>
             <li><strong>Strict CSP &amp; Zero Inline Scripts:</strong> Portal and Docs pages load external JS (<code class="inline-code">script-src 'self'</code>), set <code class="inline-code">object-src 'none'</code>, <code class="inline-code">base-uri 'none'</code>, <code class="inline-code">form-action 'none'</code>, and <code class="inline-code">Referrer-Policy: no-referrer</code>.</li>
             <li><strong>Sandboxed Previews:</strong> All live preview iframes use opaque-origin <code class="inline-code">sandbox="allow-scripts"</code> and external links include <code class="inline-code">rel="noopener noreferrer"</code>.</li>
-            <li><strong>Pinned CDN + SRI:</strong> All 1,311 online Vue HTML files pin <code class="inline-code">vue@3.5.48</code> with a verified SHA-384 <code class="inline-code">integrity</code> hash and <code class="inline-code">crossorigin="anonymous"</code>.</li>
+            <li><strong>Pinned CDN + SRI:</strong> All 1,431 online Vue HTML files pin <code class="inline-code">vue@3.5.48</code> with a verified SHA-384 <code class="inline-code">integrity</code> hash and <code class="inline-code">crossorigin="anonymous"</code>.</li>
             <li><strong>CLI &amp; MCP Guards:</strong> Enforces HTTPS remote registries (with localhost exception), 10s request timeouts, byte-size caps (<code class="inline-code">5 MB</code> / <code class="inline-code">2 MB</code>), strict <code class="inline-code">/^[a-z0-9-]+$/</code> slug validation, URL-decoded traversal rejection, overwrite protection, and <code class="inline-code">OPENUI_ALLOWED_ROOT</code> confinement.</li>
             <li><strong>Supply-Chain CI:</strong> GitHub Actions workflow pins all 4 actions to full 40-char commit SHAs, sets <code class="inline-code">persist-credentials: false</code>, and enables weekly Dependabot updates.</li>
           </ul>
@@ -761,12 +765,12 @@ npm publish --access public --provenance</code></pre>
 
     <div id="search-modal" class="modal" role="dialog" aria-modal="true" aria-label="Search documentation and components">
       <div class="modal__box">
-        <input id="search-input" type="search" class="modal__input" placeholder="Search docs &amp; 1,311 components… (↑↓ to move, Enter to open)" />
+        <input id="search-input" type="search" class="modal__input" placeholder="Search docs &amp; 1,431 components… (↑↓ to move, Enter to open)" />
         <div id="search-results" class="modal__results"></div>
       </div>
     </div>
 
-    <script src="./catalog.js?v=1311"></script>
+    <script src="./catalog.js?v=1431"></script>
     <script src="./docs.js?v=9"></script>
   </body>
 </html>

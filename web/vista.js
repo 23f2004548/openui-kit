@@ -1,6 +1,12 @@
 ;(() => {
   const button = document.querySelector('#motion')
   const groups = {
+    'Cutaways': [["lab-chrono-reserve","Chrono Reserve"],["lab-neon-keypad","Neon Keypad"],["lab-field-microphone","Field Microphone"],["lab-ion-thruster","Ion Thruster"],["lab-quartz-sensor","Quartz Sensor"]],
+    'Parallax': [["lab-lantern-straits","Lantern Straits"],["lab-jelly-garden","Jelly Garden"],["lab-desert-express","Desert Express"],["lab-paper-observatory","Paper Observatory"],["lab-bamboo-passage","Bamboo Passage"]],
+    'Scroll': [["lab-concertina","Concertina"],["lab-aperture-story","Aperture Story"],["lab-split-shutter","Split Shutter"],["lab-chromatic-spool","Chromatic Spool"],["lab-calendar-flip","Calendar Flip"]],
+    'GSAP': [["lab-comet-burst","Comet Burst"],["lab-elastic-wordmark","Elastic Wordmark"],["lab-cascading-gates","Cascading Gates"],["lab-ticket-pop","Ticket Pop"],["lab-meteor-check","Meteor Check"]],
+    'Widgets': [["lab-contrast-bench","Contrast Bench"],["lab-type-scale","Type Scale"],["lab-gradient-path","Gradient Path"],["lab-shadow-forge","Shadow Forge"],["lab-corner-sculptor","Corner Sculptor"]],
+    'Sound': [["lab-twin-decks","Twin Decks"],["lab-slice-eight","Slice Eight"],["lab-felt-piano","Felt Piano"],["lab-nylon-six","Nylon Six"],["lab-basement-bass","Basement Bass"]],
     'Worlds': [["koi-post","Koi Post"],["last-tram","Last Tram"],["estuary-chart","Estuary Chart"],["lunar-index","Lunar Index"],["after-hours","After Hours"]],
     'Design tools': [["curve-lab","Curve Lab"],["print-register","Print Register"],["pixel-foundry","Pixel Foundry"],["patchwork-press","Patchwork Press"],["pigment-desk","Pigment Desk"]],
     'Playground': [["pendulum-choir","Pendulum Choir"],["grain-vault","Grain Vault"],["relay-path","Relay Path"],["arc-court","Arc Court"],["fulcrum","Fulcrum"]],
@@ -43,6 +49,13 @@
       for (const option of filters.children) option.setAttribute('aria-pressed',String(option === choice))
       samples.replaceChildren()
       for (const item of items) addSample(item)
+      const category = ALL.find(c=>c.slug===items[0][0])?.category
+      const all = document.querySelector('#showcase a[href*="explore.html"]')
+      if(all){
+        const collection = items[0][0].startsWith('lab-')
+        all.href = './explore.html'+(collection?'?cat='+encodeURIComponent(category):'')
+        all.textContent = collection?'All 20 ↗':'View all ↗'
+      }
     }
     filters.append(choice)
   }
