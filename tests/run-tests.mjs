@@ -80,7 +80,7 @@ function walk(d) {
       // Only an exact pinned GSAP or Three.js bundle contains license and XML namespace URLs.
       // Check all other inline code and markup, including changes to the vendor block.
       const offlineContent = s.replace(/<script>([\s\S]*?)<\/script>/g, (block, js) =>
-        ['96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6', '73439d58a78b99f48cd8855fcaee68802388a28fff2332f02a3f5bfc42bb92cd'].includes(createHash('sha256').update(js.replaceAll('\r', '')).digest('hex')) ? '' : block)
+        ['96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6', '8e9bfe54885636174f54f7141967963b89cf93b66b39c7bccfaf1a170bf77bb5'].includes(createHash('sha256').update(js.replaceAll('\r', '')).digest('hex')) ? '' : block)
       if (e.name.endsWith('-offline.html') && /https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(offlineContent)) extOffline++
       if (/unpkg\.com\/vue@3\//.test(s) || (/unpkg\.com\/vue@/.test(s) && !/integrity="sha384-/.test(s))) unpinnedVue++
       if (e.name === 'index.html') {
